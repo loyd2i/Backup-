@@ -93,23 +93,41 @@ async function drawBackground(ctx: CanvasRenderingContext2D) {
   ctx.fillRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 }
 
-async function drawCover(
-  ctx: CanvasRenderingContext2D,
-  coverUrl: string | null | undefined,
-  accentColor: string,
-  x: number,
-  y: number,
-  size: number
-) {
-  ctx.save();
+function coverPath(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, radius: number) {
   ctx.beginPath();
-  const radius = 24;
   ctx.moveTo(x + radius, y);
   ctx.arcTo(x + size, y, x + size, y + size, radius);
   ctx.arcTo(x + size, y + size, x, y + size, radius);
   ctx.arcTo(x, y + size, x, y, radius);
   ctx.arcTo(x, y, x + size, y, radius);
   ctx.closePath();
+}
+
+// Pas de pochette : carré laissé transparent (le fond déjà peint derrière
+// transparaît) avec juste le logo Studiolib rond centré dedans, plutôt
+// qu'un aplat de couleur arbitraire.
+async function drawEmptyCover(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
+  try {
+    const logo = await loadImage('/logo-icon.png');
+    const logoSize = size * 0.4;
+    ctx.drawImage(logo, x + (size - logoSize) / 2, y + (size - logoSize) / 2, logoSize, logoSize);
+  } catch {
+    // Pas de logo disponible : carré simplement laissé transparent
+  }
+}
+
+async function drawCover(
+  ctx: CanvasRenderingContext2D,
+  coverUrl: string | null | undefined,
+  x: number,
+  y: number,
+  size: number
+) {
+  const radius = 24;
+  let isEmpty = false;
+
+  ctx.save();
+  coverPath(ctx, x, y, size, radius);
   ctx.clip();
 
   if (coverUrl) {
@@ -117,14 +135,23 @@ async function drawCover(
       const img = await loadImage(coverUrl);
       ctx.drawImage(img, x, y, size, size);
     } catch {
-      ctx.fillStyle = accentColor;
-      ctx.fillRect(x, y, size, size);
+      isEmpty = true;
+      await drawEmptyCover(ctx, x, y, size);
     }
   } else {
-    ctx.fillStyle = accentColor;
-    ctx.fillRect(x, y, size, size);
+    isEmpty = true;
+    await drawEmptyCover(ctx, x, y, size);
   }
   ctx.restore();
+
+  if (isEmpty) {
+    // Léger contour visible, dessiné hors du clip pour ne pas être à
+    // moitié rogné par celui-ci.
+    coverPath(ctx, x, y, size, radius);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
 }
 
 const QR_MARGIN = 40;
@@ -278,7 +305,7 @@ async function renderShareImage(opts: {
   const coverSize = 580;
   const coverX = (CANVAS_SIZE - coverSize) / 2;
   const coverY = 60;
-  await drawCover(ctx, opts.coverUrl, opts.accentColor, coverX, coverY, coverSize);
+  await drawCover(ctx, opts.coverUrl, coverX, coverY, coverSize);
 
   // Ombre légère sur tout le texte dessiné après la pochette : le fond est
   // désormais une photo (console de mixage), pas un aplat sombre uni, donc
