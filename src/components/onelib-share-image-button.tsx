@@ -49,7 +49,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 // Même typographie "urbaine" que les lecteurs publics Onelib (titre en
-// Bungee, nom d'artiste en Poppins semi-gras), lue depuis les variables CSS
+// Fjalla One, nom d'artiste en Poppins semi-gras), lue depuis les variables CSS
 // posées par next/font sur <body> pour obtenir le nom de famille réellement
 // généré, puis chargée explicitement : le bouton de partage peut être
 // actionné avant que la police ait été sollicitée ailleurs sur la page.
@@ -272,7 +272,7 @@ async function renderShareImage(opts: {
 
   await drawBackground(ctx);
 
-  const titleFont = await loadCanvasFont('--font-bungee', '700', 52, 'sans-serif');
+  const titleFont = await loadCanvasFont('--font-fjalla-one', '700', 52, 'sans-serif');
   const artistFont = await loadCanvasFont('--font-poppins', '600', 36, 'sans-serif');
 
   const coverSize = 580;

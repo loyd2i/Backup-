@@ -45,7 +45,7 @@
 
 /* Typographie urbaine des lecteurs publics Onelib (titre / nom d'artiste) */
 .font-track-title {
-  font-family: var(--font-bungee), sans-serif;
+  font-family: var(--font-fjalla-one), sans-serif;
   letter-spacing: 0.02em;
 }
 .font-track-artist {

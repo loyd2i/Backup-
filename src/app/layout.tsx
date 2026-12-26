@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Geist_Mono, Bungee, Poppins } from "next/font/google";
+import { Inter, Geist_Mono, Fjalla_One, Poppins } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { SITE_URL } from "@/lib/site-config";
@@ -15,12 +15,13 @@ const geistMono = Geist_Mono({
 });
 
 // Typographie "urbaine" pour les titres de morceau sur les lecteurs publics
-// Onelib et l'image de partage générée (titre en Bungee, nom d'artiste en
-// Poppins semi-bold). Anton essayé en premier, abandonné : ses minuscules
-// sont peu lisibles sur un vrai titre à casse mixte - Bungee ne pose pas
-// ce problème, son dessin reste net quelle que soit la casse du texte.
-const bungee = Bungee({
-  variable: "--font-bungee",
+// Onelib et l'image de partage générée (titre en Fjalla One, nom d'artiste
+// en Poppins semi-bold). Essais précédents abandonnés : Anton (minuscules
+// peu lisibles sur un titre à casse mixte), Bungee (jugé trop gras, et ses
+// variantes Inline/Hairline de la même famille soit ne réduisaient pas
+// vraiment la graisse, soit devenaient illisibles en petite taille).
+const fjallaOne = Fjalla_One({
+  variable: "--font-fjalla-one",
   subsets: ["latin"],
   weight: "400",
 });
@@ -65,7 +66,7 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${bungee.variable} ${poppins.variable} antialiased bg-background text-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} ${fjallaOne.variable} ${poppins.variable} antialiased bg-background text-foreground`}
       >
         {children}
         <Toaster />
