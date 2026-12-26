@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Music2, ExternalLink, Music, Youtube, Apple, Disc3, Disc, ListMusic, Play, Pause, Building2 } from 'lucide-react';
 import OnelibShareImageButton from './onelib-share-image-button';
+import PublicTrackPlayer from './public-track-player';
 import { isSafeHttpUrl } from '@/lib/url-safety';
 
 interface PublicCollaborator {
@@ -86,6 +87,9 @@ interface PublicTrackLinks {
   normalizedLra?: number | null;
   normalizedTruePeak?: number | null;
   previewAudioUrl?: string | null;
+  audioUrl?: string | null;
+  duration?: number | null;
+  waveformPeaks?: string | null;
   studio?: { id: string; name: string; location: string } | null;
 }
 
@@ -167,6 +171,8 @@ export default function PublicOnelibPage({ slug, onBack }: PublicOnelibPageProps
   const [scheduledPreview, setScheduledPreview] = useState<ScheduledPreview | null>(null);
   const [isPreviewPlaying, setIsPreviewPlaying] = useState(false);
   const previewAudioRef = useRef<HTMLAudioElement>(null);
+  const [playingTrackIndex, setPlayingTrackIndex] = useState<number | null>(null);
+  const collectionAudioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     (async () => {
@@ -290,22 +296,52 @@ export default function PublicOnelibPage({ slug, onBack }: PublicOnelibPageProps
           )}
 
           <div className="w-full mt-8 space-y-2 text-left">
-            {collection.tracks.map((entry, i) => (
-              <div
-                key={i}
-                className="flex items-center justify-between gap-3 bg-[#1a1a1a] border border-[#2a2a2a] rounded-xl px-4 py-3"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="text-gray-600 text-sm w-5 flex-shrink-0">{i + 1}</span>
-                  <div className="min-w-0">
-                    <p className="text-white text-sm font-medium truncate">{entry.track.title}</p>
-                    <p className="text-gray-500 text-xs truncate">{entry.track.artist}</p>
+            {collection.tracks.map((entry, i) => {
+              const isPlaying = playingTrackIndex === i;
+              return (
+                <div
+                  key={i}
+                  className={`flex items-center justify-between gap-3 bg-[#1a1a1a] border rounded-xl px-4 py-3 transition-colors ${
+                    isPlaying ? 'border-[#6366f1]' : 'border-[#2a2a2a]'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    {entry.track.audioUrl ? (
+                      <button
+                        onClick={() => {
+                          const audio = collectionAudioRef.current;
+                          if (!audio) return;
+                          if (isPlaying) {
+                            audio.pause();
+                            setPlayingTrackIndex(null);
+                          } else {
+                            audio.src = entry.track.audioUrl as string;
+                            audio.play();
+                            setPlayingTrackIndex(i);
+                          }
+                        }}
+                        className="w-7 h-7 rounded-full bg-[#6366f1] flex items-center justify-center text-white flex-shrink-0 hover:bg-[#5558e3] transition-colors"
+                      >
+                        {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
+                      </button>
+                    ) : (
+                      <span className="text-gray-600 text-sm w-7 text-center flex-shrink-0">{i + 1}</span>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-white text-sm font-medium truncate">{entry.track.title}</p>
+                      <p className="text-gray-500 text-xs truncate">{entry.track.artist}</p>
+                    </div>
                   </div>
+                  <TrackPlatformLinks track={entry.track} />
                 </div>
-                <TrackPlatformLinks track={entry.track} />
-              </div>
-            ))}
+              );
+            })}
           </div>
+
+          <audio
+            ref={collectionAudioRef}
+            onEnded={() => setPlayingTrackIndex(null)}
+          />
 
           <p className="text-gray-600 text-xs mt-10">Propulsé par Studiolib</p>
         </div>
@@ -349,6 +385,16 @@ export default function PublicOnelibPage({ slug, onBack }: PublicOnelibPageProps
 
         {release!.description && (
           <p className="text-gray-300 text-sm mt-4 leading-relaxed">{release!.description}</p>
+        )}
+
+        {track.audioUrl && (
+          <div className="w-full mt-6">
+            <PublicTrackPlayer
+              audioUrl={track.audioUrl}
+              duration={track.duration}
+              waveformPeaks={track.waveformPeaks}
+            />
+          </div>
         )}
 
         {track.normalizationStatus === 'done' && track.previewAudioUrl && (
