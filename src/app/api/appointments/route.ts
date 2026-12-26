@@ -5,6 +5,9 @@ import { ARTIST_COMMISSION_RATE, ARTIST_COMMISSION_REFUND_CUTOFF_HOURS } from '@
 import { notifyAppointmentEvent, notifyWaitlistForFreedSlot } from '@/lib/notifications';
 import { completeAppointment } from '@/lib/appointment-lifecycle';
 
+class SlotConflictError extends Error {}
+class HoursPackExhaustedError extends Error {}
+
 // GET - Rendez-vous de l'utilisateur ou du studio
 export async function GET(request: NextRequest) {
   try {
@@ -121,48 +124,91 @@ export async function POST(request: NextRequest) {
     const totalPrice = hoursPack ? null : (slotDiscount ? slotDiscount.discountedPrice : hourlyRate * parseInt(duration));
     const artistCommissionAmount = hoursPack ? null : Math.round((totalPrice as number) * ARTIST_COMMISSION_RATE * 100) / 100;
 
-    const appointment = await prisma.appointment.create({
-      data: {
-        userId: user.id,
-        studioId,
-        date: new Date(date),
-        startTime,
-        endTime,
-        duration: parseInt(duration),
-        notes,
-        totalPrice,
-        artistCommissionAmount,
-        type: bookingType,
-        status: 'pending',
-        hoursPackId: hoursPack?.id,
-      },
-      include: {
-        studio: { select: { name: true, location: true } },
-        user: { select: { name: true, email: true } }
-      }
-    });
-
-    if (slotDiscount) {
-      await prisma.slotDiscount.delete({ where: { id: slotDiscount.id } });
-    }
-
-    if (hoursPack) {
-      await prisma.hoursPack.update({
-        where: { id: hoursPack.id },
-        data: { remainingHours: { decrement: parseInt(duration) } },
-      });
-    } else {
-      // Create pre-authorization (hold) for the total price + frais de service
-      // artiste. In production, this would be a Stripe PaymentIntent with
-      // capture_method: 'manual'.
-      await prisma.preAuthorization.create({
-        data: {
-          appointmentId: appointment.id,
-          amount: (totalPrice as number) + (artistCommissionAmount as number),
-          status: 'held',
-          stripeIntentId: `pi_demo_${Date.now()}`
+    let appointment;
+    try {
+      appointment = await prisma.$transaction(async (tx) => {
+        // Disponibilité : sans ce contrôle, deux artistes peuvent réserver le
+        // même créneau et le studio confirmer les deux. On vérifie dans la
+        // même transaction que la création pour fermer la fenêtre de course.
+        const conflict = await tx.appointment.findFirst({
+          where: {
+            studioId,
+            date: new Date(date),
+            status: { in: ['pending', 'confirmed'] },
+            startTime: { lt: endTime },
+            endTime: { gt: startTime },
+          },
+        });
+        if (conflict) {
+          throw new SlotConflictError();
         }
+
+        if (hoursPack) {
+          // updateMany + condition sur remainingHours plutôt que update : le
+          // check puis décrément n'est pas atomique sinon, et le solde peut
+          // devenir négatif si deux réservations partent du même pack en
+          // même temps.
+          const decremented = await tx.hoursPack.updateMany({
+            where: { id: hoursPack.id, remainingHours: { gte: parseInt(duration) } },
+            data: { remainingHours: { decrement: parseInt(duration) } },
+          });
+          if (decremented.count === 0) {
+            throw new HoursPackExhaustedError();
+          }
+        }
+
+        const created = await tx.appointment.create({
+          data: {
+            userId: user.id,
+            studioId,
+            date: new Date(date),
+            startTime,
+            endTime,
+            duration: parseInt(duration),
+            notes,
+            totalPrice,
+            artistCommissionAmount,
+            type: bookingType,
+            status: 'pending',
+            hoursPackId: hoursPack?.id,
+          },
+          include: {
+            studio: { select: { name: true, location: true } },
+            user: { select: { name: true, email: true } }
+          }
+        });
+
+        if (slotDiscount) {
+          await tx.slotDiscount.delete({ where: { id: slotDiscount.id } });
+        }
+
+        if (!hoursPack) {
+          // Create pre-authorization (hold) for the total price + frais de
+          // service artiste. In production, this would be a Stripe
+          // PaymentIntent with capture_method: 'manual'.
+          await tx.preAuthorization.create({
+            data: {
+              appointmentId: created.id,
+              amount: (totalPrice as number) + (artistCommissionAmount as number),
+              status: 'held',
+              stripeIntentId: `pi_demo_${Date.now()}`
+            }
+          });
+        }
+
+        return created;
       });
+    } catch (error) {
+      if (error instanceof SlotConflictError) {
+        return NextResponse.json(
+          { error: 'Ce créneau vient d\'être réservé par quelqu\'un d\'autre' },
+          { status: 409 }
+        );
+      }
+      if (error instanceof HoursPackExhaustedError) {
+        return NextResponse.json({ error: 'Heures insuffisantes dans le pack' }, { status: 400 });
+      }
+      throw error;
     }
 
     // Notifie l'artiste (demande envoyée) et le studio (nouvelle demande à traiter)
