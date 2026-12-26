@@ -6,6 +6,7 @@ import QRCode from 'qrcode';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+import { isSafeFetchUrl } from '@/lib/ssrf-safety';
 
 const ROLE_LABELS: Record<string, string> = {
   compositeur: 'Compositeur',
@@ -18,11 +19,21 @@ const ROLE_LABELS: Record<string, string> = {
 async function loadImageBytes(url: string): Promise<Buffer | null> {
   try {
     if (url.startsWith('http://') || url.startsWith('https://')) {
+      // Sans ce contrôle, un utilisateur pourrait pointer la pochette vers
+      // une adresse interne (ex. l'endpoint de métadonnées cloud) et la
+      // récupérer dans le ZIP généré par le serveur (SSRF).
+      if (!(await isSafeFetchUrl(url))) return null;
       const res = await fetch(url);
       if (!res.ok) return null;
       return Buffer.from(await res.arrayBuffer());
     }
-    const filePath = path.join(process.cwd(), 'public', url.replace(/^\//, ''));
+    // Chemin local servi depuis public/ (ex. /uploads/onelib/xxx.jpg) : on
+    // vérifie que le chemin résolu reste dans public/, sinon une pochette
+    // comme "../../.env" permettrait de lire n'importe quel fichier lisible
+    // par le serveur et de le récupérer dans le ZIP généré.
+    const publicDir = path.join(process.cwd(), 'public');
+    const filePath = path.join(publicDir, url.replace(/^\//, ''));
+    if (!filePath.startsWith(publicDir + path.sep)) return null;
     return await readFile(filePath);
   } catch {
     return null;

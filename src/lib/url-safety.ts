@@ -11,3 +11,12 @@ export function isSafeHttpUrl(value: string): boolean {
     return false;
   }
 }
+
+// Pochette générée par notre propre endpoint d'upload (ex. coverUrl d'une
+// release/collection Onelib) : un chemin serveur relatif, jamais une URL
+// externe. Sans ce contrôle à l'écriture, un "../../.env" accepté tel quel
+// permettrait de lire n'importe quel fichier lisible par le serveur dès
+// qu'un kit de distribution est généré (voir les routes kit/route.ts).
+export function isSafeLocalUploadPath(value: string): boolean {
+  return value.startsWith('/uploads/') && !value.includes('..') && !value.includes('\\');
+}

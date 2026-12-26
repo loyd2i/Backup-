@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Music2, ExternalLink, Music, Youtube, Apple, Disc3, Disc, ListMusic, Play, Pause, Building2 } from 'lucide-react';
 import OnelibShareImageButton from './onelib-share-image-button';
+import { isSafeHttpUrl } from '@/lib/url-safety';
 
 interface PublicCollaborator {
   name: string;
@@ -322,7 +323,7 @@ export default function PublicOnelibPage({ slug, onBack }: PublicOnelibPageProps
     { key: 'youtube', label: 'YouTube', url: track.youtubeUrl, icon: Youtube, color: '#FF0000' },
     { key: 'deezer', label: 'Deezer', url: track.deezerUrl, icon: Disc3, color: '#A238FF' },
     { key: 'soundcloud', label: 'SoundCloud', url: release!.soundcloudUrl, icon: Music2, color: '#FF7700' },
-  ].filter(p => !!p.url);
+  ].filter(p => !!p.url && isSafeHttpUrl(p.url));
 
   return (
     <div className="min-h-screen bg-[#121212]">

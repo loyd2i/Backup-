@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { promoteReleaseIfDue } from '@/lib/onelib';
+import { isSafeHttpUrl, isSafeLocalUploadPath } from '@/lib/url-safety';
 
 // GET - Détail d'une release Onelib (propriétaire uniquement)
 export async function GET(
@@ -67,8 +68,18 @@ export async function PATCH(
     } = {};
 
     if (description !== undefined) data.description = description || null;
-    if (soundcloudUrl !== undefined) data.soundcloudUrl = soundcloudUrl || null;
-    if (coverUrl !== undefined) data.coverUrl = coverUrl || null;
+    if (soundcloudUrl !== undefined) {
+      if (soundcloudUrl && !isSafeHttpUrl(soundcloudUrl)) {
+        return NextResponse.json({ error: 'Lien SoundCloud invalide' }, { status: 400 });
+      }
+      data.soundcloudUrl = soundcloudUrl || null;
+    }
+    if (coverUrl !== undefined) {
+      if (coverUrl && !isSafeHttpUrl(coverUrl) && !isSafeLocalUploadPath(coverUrl)) {
+        return NextResponse.json({ error: 'URL de pochette invalide' }, { status: 400 });
+      }
+      data.coverUrl = coverUrl || null;
+    }
 
     if (status !== undefined) {
       if (!['draft', 'scheduled', 'published'].includes(status)) {

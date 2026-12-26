@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { promoteCollectionIfDue } from '@/lib/onelib';
+import { isSafeHttpUrl, isSafeLocalUploadPath } from '@/lib/url-safety';
 
 const TRACK_SELECT = {
   id: true, title: true, artist: true, coverUrl: true, genre: true, status: true,
@@ -81,7 +82,12 @@ export async function PATCH(
       data.title = title.trim();
     }
     if (description !== undefined) data.description = description || null;
-    if (coverUrl !== undefined) data.coverUrl = coverUrl || null;
+    if (coverUrl !== undefined) {
+      if (coverUrl && !isSafeHttpUrl(coverUrl) && !isSafeLocalUploadPath(coverUrl)) {
+        return NextResponse.json({ error: 'URL de pochette invalide' }, { status: 400 });
+      }
+      data.coverUrl = coverUrl || null;
+    }
 
     if (status !== undefined) {
       if (!['draft', 'scheduled', 'published'].includes(status)) {

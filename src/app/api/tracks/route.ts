@@ -4,6 +4,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
 import { randomBytes } from 'crypto';
+import { isSafeHttpUrl } from '@/lib/url-safety';
 
 // GET - Tracks de l'utilisateur + tracks partagées avec lui + tracks du studio (si studio owner)
 export async function GET(request: NextRequest) {
@@ -303,10 +304,18 @@ export async function PUT(request: NextRequest) {
     if (data.views !== undefined) updateData.views = data.views;
     if (data.genre !== undefined) updateData.genre = data.genre;
     if (data.releaseDate !== undefined) updateData.releaseDate = data.releaseDate ? new Date(data.releaseDate) : null;
-    if (data.spotifyUrl !== undefined) updateData.spotifyUrl = data.spotifyUrl;
-    if (data.youtubeUrl !== undefined) updateData.youtubeUrl = data.youtubeUrl;
-    if (data.appleMusicUrl !== undefined) updateData.appleMusicUrl = data.appleMusicUrl;
-    if (data.deezerUrl !== undefined) updateData.deezerUrl = data.deezerUrl;
+    for (const [field, label] of [
+      ['spotifyUrl', 'Spotify'], ['youtubeUrl', 'YouTube'],
+      ['appleMusicUrl', 'Apple Music'], ['deezerUrl', 'Deezer'],
+    ] as const) {
+      const value = data[field];
+      if (value !== undefined) {
+        if (value && !isSafeHttpUrl(value)) {
+          return NextResponse.json({ error: `Lien ${label} invalide` }, { status: 400 });
+        }
+        updateData[field] = value || null;
+      }
+    }
 
     // Caractéristiques techniques calculées par l'analyse audio en arrière-plan
     // (tempo, tonalité, loudness, waveform, style) une fois la track déjà
