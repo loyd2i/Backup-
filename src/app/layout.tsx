@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Geist_Mono, Anton, Poppins } from "next/font/google";
+import { Inter, Geist_Mono, Bungee, Poppins } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { SITE_URL } from "@/lib/site-config";
@@ -15,9 +15,12 @@ const geistMono = Geist_Mono({
 });
 
 // Typographie "urbaine" pour les titres de morceau sur les lecteurs publics
-// Onelib (titre en Anton, nom d'artiste en Poppins semi-bold).
-const anton = Anton({
-  variable: "--font-anton",
+// Onelib et l'image de partage générée (titre en Bungee, nom d'artiste en
+// Poppins semi-bold). Anton essayé en premier, abandonné : ses minuscules
+// sont peu lisibles sur un vrai titre à casse mixte - Bungee ne pose pas
+// ce problème, son dessin reste net quelle que soit la casse du texte.
+const bungee = Bungee({
+  variable: "--font-bungee",
   subsets: ["latin"],
   weight: "400",
 });
@@ -62,7 +65,7 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${anton.variable} ${poppins.variable} antialiased bg-background text-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} ${bungee.variable} ${poppins.variable} antialiased bg-background text-foreground`}
       >
         {children}
         <Toaster />

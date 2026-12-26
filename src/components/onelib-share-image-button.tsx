@@ -48,6 +48,21 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+// Même typographie "urbaine" que les lecteurs publics Onelib (titre en
+// Bungee, nom d'artiste en Poppins semi-gras), lue depuis les variables CSS
+// posées par next/font sur <body> pour obtenir le nom de famille réellement
+// généré, puis chargée explicitement : le bouton de partage peut être
+// actionné avant que la police ait été sollicitée ailleurs sur la page.
+async function loadCanvasFont(cssVar: string, weight: string, size: number, fallback: string): Promise<string> {
+  const family = getComputedStyle(document.body).getPropertyValue(cssVar).trim() || fallback;
+  try {
+    await document.fonts.load(`${weight} ${size}px ${family}`);
+  } catch {
+    // Repli silencieux sur la police système si le chargement échoue
+  }
+  return family;
+}
+
 // Fond de la page studio (console de mixage, lumière bleue) + le dégradé
 // sombre qui l'assombrit en haut/bas, pour que l'image partagée s'inscrive
 // visuellement dans l'identité Studiolib/Onelib. La fenêtre qui affiche le
@@ -257,6 +272,9 @@ async function renderShareImage(opts: {
 
   await drawBackground(ctx);
 
+  const titleFont = await loadCanvasFont('--font-bungee', '700', 52, 'sans-serif');
+  const artistFont = await loadCanvasFont('--font-poppins', '600', 36, 'sans-serif');
+
   const coverSize = 580;
   const coverX = (CANVAS_SIZE - coverSize) / 2;
   const coverY = 60;
@@ -274,12 +292,12 @@ async function renderShareImage(opts: {
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 52px sans-serif';
+  ctx.font = `700 52px ${titleFont}`;
   const titleY = coverY + coverSize + 80;
   ctx.fillText(opts.title, CANVAS_SIZE / 2, titleY, CANVAS_SIZE - 120);
 
   ctx.fillStyle = '#9ca3af';
-  ctx.font = '36px sans-serif';
+  ctx.font = `600 36px ${artistFont}`;
   ctx.fillText(opts.artistName, CANVAS_SIZE / 2, titleY + 54, CANVAS_SIZE - 120);
 
   if (opts.variant === 'teaser') {
