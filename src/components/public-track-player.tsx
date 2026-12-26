@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Play, Pause } from 'lucide-react';
-import { getWaveformBarBackground } from '@/lib/audio-analyzer';
 
 interface PublicTrackPlayerProps {
   audioUrl: string;
@@ -85,7 +84,7 @@ export default function PublicTrackPlayer({ audioUrl, duration, waveformPeaks, o
       <div className="flex items-center gap-3 mb-3">
         <button
           onClick={togglePlay}
-          className="w-11 h-11 rounded-full bg-[#6366f1] flex items-center justify-center text-white flex-shrink-0 hover:bg-[#5558e3] transition-colors"
+          className="w-11 h-11 rounded-full bg-white flex items-center justify-center text-black flex-shrink-0 hover:bg-gray-200 transition-colors"
         >
           {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
         </button>
@@ -109,11 +108,10 @@ export default function PublicTrackPlayer({ audioUrl, duration, waveformPeaks, o
             return (
               <div
                 key={i}
-                className="flex-1 rounded-full transition-all duration-150"
+                className="flex-1 rounded-full bg-white transition-opacity duration-150"
                 style={{
                   height: `${height * 44}px`,
-                  opacity: isActive ? 1 : 0.45 + height * 0.55,
-                  background: getWaveformBarBackground(height, isActive, false),
+                  opacity: isActive ? 1 : 0.25,
                 }}
               />
             );
