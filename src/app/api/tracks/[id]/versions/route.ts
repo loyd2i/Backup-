@@ -217,6 +217,14 @@ export async function DELETE(
       return NextResponse.json({ error: 'Track non trouvée' }, { status: 404 });
     }
 
+    // Sans ce contrôle, un utilisateur propriétaire d'une track quelconque
+    // pouvait supprimer n'importe quelle version d'un autre utilisateur en
+    // passant son versionId dans le corps de la requête (IDOR).
+    const version = await prisma.trackVersion.findFirst({ where: { id: versionId, trackId: id } });
+    if (!version) {
+      return NextResponse.json({ error: 'Version non trouvée' }, { status: 404 });
+    }
+
     await prisma.trackVersion.delete({
       where: { id: versionId },
     });
