@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Search, Sparkles, MapPin, Star, Filter, List, X, SlidersHorizontal, Users, Clock, ChevronRight, Navigation, Trophy } from 'lucide-react';
+import { Search, Sparkles, MapPin, Star, Filter, List, X, SlidersHorizontal, Users, Clock, ChevronRight, Navigation, Trophy, Building2 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import StudioDetail from './studio-detail';
 import EmptyState from './ui/empty-state';
@@ -39,6 +39,7 @@ interface Studio {
   latitude?: number | null;
   longitude?: number | null;
   equipment?: string | null;
+  imageUrl?: string | null;
 }
 
 interface Filters {
@@ -394,8 +395,24 @@ export default function AccueilPage() {
                 <button
                   key={studio.id}
                   onClick={() => setSelectedStudioId(studio.id)}
-                  className="bg-[#1a1a1a] rounded-2xl p-5 hover:bg-[#222] transition-all cursor-pointer border-2 border-[#2a2a2a] hover:border-[#6366f1] text-left w-full group"
+                  className="bg-[#1a1a1a] rounded-2xl overflow-hidden hover:bg-[#222] transition-all duration-200 cursor-pointer border-2 border-[#2a2a2a] hover:border-[#6366f1] hover:-translate-y-1 hover:shadow-xl hover:shadow-black/40 text-left w-full group"
                 >
+                  {/* Thumbnail */}
+                  <div className="h-32 w-full relative overflow-hidden">
+                    {studio.imageUrl ? (
+                      <img
+                        src={studio.imageUrl}
+                        alt={studio.name}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-[#6366f1]/20 to-[#f59e0b]/20 flex items-center justify-center">
+                        <Building2 className="w-10 h-10 text-gray-600" />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-5">
                   {/* Header */}
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex-1 min-w-0">
@@ -448,6 +465,7 @@ export default function AccueilPage() {
                         <p className="text-white font-medium">{studio.pricePerHour}€/h</p>
                       </div>
                     )}
+                  </div>
                   </div>
                 </button>
               ))}
