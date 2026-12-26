@@ -2,9 +2,20 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { verifyPassword, signUserSession } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export async function POST(request: NextRequest) {
   try {
+    // Sans cette limite, un mot de passe pouvait être deviné par force
+    // brute (essais illimités et immédiats depuis la même IP).
+    const ip = getClientIp(request);
+    if (!checkRateLimit(`login:${ip}`, 20, 15 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: 'Trop de tentatives, réessayez dans quelques minutes' },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const { email, password } = body;
 

@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { hashPassword } from '@/lib/auth';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 // POST - Valide un jeton de réinitialisation et met à jour le mot de passe
 export async function POST(request: NextRequest) {
   try {
+    // Les jetons sont des UUID (espace de recherche énorme), mais autant ne
+    // pas laisser un essai illimité et immédiat depuis la même IP.
+    const ip = getClientIp(request);
+    if (!checkRateLimit(`reset-password:${ip}`, 20, 15 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: 'Trop de tentatives, réessayez plus tard' },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const { token, newPassword } = body;
 

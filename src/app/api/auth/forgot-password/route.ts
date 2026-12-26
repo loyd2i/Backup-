@@ -1,11 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 // POST - Demande de réinitialisation de mot de passe.
 // Pas d'envoi d'e-mail réel (comme le reste de l'app en dev) : le lien
 // est journalisé dans EmailLog et renvoyé directement dans la réponse.
 export async function POST(request: NextRequest) {
   try {
+    // Limite les demandes en masse (spam d'e-mails vers une victime une fois
+    // l'envoi réel branché, et énumération d'adresses existantes).
+    const ip = getClientIp(request);
+    if (!checkRateLimit(`forgot-password:${ip}`, 10, 60 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: 'Trop de tentatives, réessayez plus tard' },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const { email } = body;
 

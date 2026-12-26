@@ -2,9 +2,20 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { hashPassword, signUserSession } from '@/lib/auth';
 import { cookies } from 'next/headers';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 export async function POST(request: NextRequest) {
   try {
+    // Limite la création de comptes en masse depuis la même IP (spam,
+    // automatisation de parrainage, etc.).
+    const ip = getClientIp(request);
+    if (!checkRateLimit(`register:${ip}`, 10, 60 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: 'Trop de tentatives, réessayez plus tard' },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const { email, password, name, phone, role, referralCode } = body;
 
