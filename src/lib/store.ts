@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type PageType = 'login' | 'register' | 'accueil' | 'rendezvous' | 'creations' | 'messagerie' | 'reglages' | 'forum' | 'e-studio' | 'onelib' | 'marketplace';
+export type PageType = 'landing' | 'login' | 'register' | 'accueil' | 'rendezvous' | 'creations' | 'messagerie' | 'reglages' | 'forum' | 'e-studio' | 'onelib' | 'marketplace';
 
 interface User {
   id: string;
@@ -149,7 +149,7 @@ interface AppState {
 
 export const useAppStore = create<AppState>((set, get) => ({
   // Navigation
-  currentPage: 'login',
+  currentPage: 'landing',
   setCurrentPage: (page) => set({ currentPage: page }),
 
   pendingEStudioSessionId: null,

@@ -10,12 +10,14 @@ import { User, Building2 } from 'lucide-react';
 
 interface Props {
   referralCode?: string | null;
+  initialMode?: 'login' | 'register';
+  onBack?: () => void;
 }
 
-export default function LoginPage({ referralCode }: Props) {
+export default function LoginPage({ referralCode, initialMode, onBack }: Props) {
   const setCurrentPage = useAppStore((state) => state.setCurrentPage);
   const login = useAppStore((state) => state.login);
-  const [isRegister, setIsRegister] = useState(!!referralCode);
+  const [isRegister, setIsRegister] = useState(initialMode === 'register' || !!referralCode);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [showForgotPassword, setShowForgotPassword] = useState(false);
@@ -158,6 +160,14 @@ export default function LoginPage({ referralCode }: Props) {
       <div className="fixed inset-0 z-0 pointer-events-none bg-gradient-to-b from-[#121212]/20 via-transparent to-[#121212]/40" />
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center justify-center w-full">
+      {onBack && (
+        <button
+          onClick={onBack}
+          className="absolute top-6 left-6 text-gray-400 hover:text-white text-sm transition-colors"
+        >
+          ← Retour
+        </button>
+      )}
       {/* Logo */}
       <div className="mb-10">
         <Logo variant="full" size="lg" />

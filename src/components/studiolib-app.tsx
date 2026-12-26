@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/store';
 import LoginPage from './login-page';
+import LandingPage from './landing-page';
 import AccueilPage from './accueil-page';
 import RendezvousPage from './rendezvous-page';
 import CreationsPage from './creations-page';
@@ -238,9 +239,26 @@ export default function StudiolibApp() {
     }
   }
 
-  // Show login page if not logged in
-  if (!isLoggedIn || currentPage === 'login') {
-    return <LoginPage referralCode={referralCode} />;
+  // Visiteur non connecté : montre la page d'accueil publique en premier
+  // contact (pitch du concept), sauf navigation explicite vers le formulaire
+  // de connexion/inscription, ou lien de parrainage (droit vers l'inscription).
+  if (!isLoggedIn) {
+    if (currentPage === 'login' || currentPage === 'register' || referralCode) {
+      return (
+        <LoginPage
+          referralCode={referralCode}
+          initialMode={currentPage === 'register' ? 'register' : 'login'}
+          onBack={() => setCurrentPage('landing')}
+        />
+      );
+    }
+    return (
+      <LandingPage
+        onLogin={() => setCurrentPage('login')}
+        onRegister={() => setCurrentPage('register')}
+        onExploreStudios={() => navigatePublic('vitrine')}
+      />
+    );
   }
 
   // Check if user is studio owner
