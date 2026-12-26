@@ -42,7 +42,15 @@ export async function POST(request: NextRequest) {
 
     console.log(`📧 Email simulé (password_reset) à ${user.email} : ${resetLink}`);
 
-    return NextResponse.json({ message: genericMessage, resetLink });
+    // Le lien ne doit jamais transiter par la réponse API en production : sans
+    // envoi d'e-mail réel, le seul moyen de le récupérer en dev/démo reste de
+    // le renvoyer ici, mais en prod ce serait une prise de compte instantanée
+    // pour quiconque connaît l'adresse e-mail de la victime.
+    if (process.env.NODE_ENV !== 'production') {
+      return NextResponse.json({ message: genericMessage, resetLink });
+    }
+
+    return NextResponse.json({ message: genericMessage });
   } catch (error) {
     console.error('Erreur demande réinitialisation:', error);
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 });

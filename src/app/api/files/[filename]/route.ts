@@ -8,8 +8,21 @@ export async function GET(
 ) {
   try {
     const { filename } = await params;
-    const filePath = path.join(process.cwd(), 'uploads', filename);
-    
+
+    // Le segment d'URL peut contenir un slash encodé (%2F) ou ".." : sans ce
+    // contrôle, un visiteur pourrait sortir du dossier uploads et lire
+    // n'importe quel fichier lisible par le serveur (ex. .env).
+    if (!filename || filename.includes('/') || filename.includes('\\') || filename.includes('..')) {
+      return NextResponse.json({ error: 'Fichier non trouvé' }, { status: 404 });
+    }
+
+    const uploadsDir = path.join(process.cwd(), 'uploads');
+    const filePath = path.join(uploadsDir, filename);
+
+    if (!filePath.startsWith(uploadsDir + path.sep)) {
+      return NextResponse.json({ error: 'Fichier non trouvé' }, { status: 404 });
+    }
+
     const fileBuffer = await readFile(filePath);
     
     // Determine content type based on extension
