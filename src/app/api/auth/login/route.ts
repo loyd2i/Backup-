@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
-import { verifyPassword, signUserSession } from '@/lib/auth';
+import { verifyPassword, signUserSession, needsPasswordRehash, hashPassword } from '@/lib/auth';
 import { cookies } from 'next/headers';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
@@ -46,6 +46,18 @@ export async function POST(request: NextRequest) {
         { error: 'Email ou mot de passe incorrect' },
         { status: 401 }
       );
+    }
+
+    // Migration transparente de l'ancien hachage (SHA-256 + sel fixe) vers
+    // bcrypt : ne peut se faire qu'ici, pendant qu'on a le mot de passe en
+    // clair. N'empêche pas la connexion en cas d'échec (non bloquant).
+    if (needsPasswordRehash(user.password)) {
+      try {
+        const newHash = await hashPassword(password);
+        await prisma.user.update({ where: { id: user.id }, data: { password: newHash } });
+      } catch (rehashError) {
+        console.error('Erreur migration hachage mot de passe:', rehashError);
+      }
     }
 
     // Créer le cookie de session

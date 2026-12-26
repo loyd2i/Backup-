@@ -1,10 +1,21 @@
 import { db } from './db';
 import { cookies } from 'next/headers';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import bcrypt from 'bcryptjs';
 
-// Hash simple pour les mots de passe (en production, utiliser bcrypt)
-// Updated: force cache invalidation
+const BCRYPT_ROUNDS = 12;
+
+// Nouveau format : bcrypt (sel aléatoire par mot de passe + facteur de
+// coût), bien plus résistant au brute force hors ligne qu'un simple
+// SHA-256 avec un sel fixe partagé par toute l'application (ancien format,
+// voir hashPasswordLegacy ci-dessous - encore vérifié pour les comptes pas
+// encore reconnectés depuis cette mise à jour, jamais utilisé pour créer un
+// nouveau hash).
 export async function hashPassword(password: string): Promise<string> {
+  return bcrypt.hash(password, BCRYPT_ROUNDS);
+}
+
+async function hashPasswordLegacy(password: string): Promise<string> {
   const encoder = new TextEncoder();
   const data = encoder.encode(password + 'studiolib_salt_2024');
   const hashBuffer = await crypto.subtle.digest('SHA-256', data);
@@ -12,9 +23,26 @@ export async function hashPassword(password: string): Promise<string> {
   return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+function isLegacyPasswordHash(hash: string): boolean {
+  return !hash.startsWith('$2a$') && !hash.startsWith('$2b$') && !hash.startsWith('$2y$');
+}
+
 export async function verifyPassword(password: string, hashedPassword: string): Promise<boolean> {
-  const hash = await hashPassword(password);
-  return hash === hashedPassword;
+  if (isLegacyPasswordHash(hashedPassword)) {
+    const legacyHash = await hashPasswordLegacy(password);
+    return legacyHash === hashedPassword;
+  }
+  return bcrypt.compare(password, hashedPassword);
+}
+
+// À appeler juste après une connexion réussie (voir /api/auth/login) : si le
+// mot de passe de l'utilisateur est encore dans l'ancien format, on ne peut
+// le migrer vers bcrypt qu'à cet instant précis, pendant qu'on a le mot de
+// passe en clair sous la main - impossible de rehacher après coup sans lui.
+// Permet de faire disparaître l'ancien format progressivement, sans forcer
+// une réinitialisation de masse.
+export function needsPasswordRehash(hashedPassword: string): boolean {
+  return isLegacyPasswordHash(hashedPassword);
 }
 
 // Session management
