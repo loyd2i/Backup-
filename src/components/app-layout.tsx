@@ -53,8 +53,8 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
   return (
     <div className="min-h-screen bg-[#121212] relative">
       {/* Subtle background image */}
-      <div 
-        className="fixed inset-0 z-0 pointer-events-none"
+      <div
+        className="fixed inset-0 z-0 pointer-events-none bg-pan"
         style={{
           backgroundImage: `url(${bgImage})`,
           backgroundSize: 'cover',

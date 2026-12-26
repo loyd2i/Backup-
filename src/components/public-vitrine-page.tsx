@@ -219,7 +219,7 @@ export default function PublicVitrinePage({ studioId, onBack }: PublicVitrinePag
       {/* Hero */}
       <div className="relative h-72 md:h-96 overflow-hidden">
         <div
-          className="absolute inset-0 bg-cover bg-center scale-110 blur-md"
+          className="absolute inset-0 bg-cover bg-center scale-110 blur-md bg-pan"
           style={{ backgroundImage: `url(${allPhotos[0]?.url || '/background-studio.jpg'})` }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-[#121212]/60 to-transparent" />

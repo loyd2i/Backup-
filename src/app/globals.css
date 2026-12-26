@@ -304,6 +304,21 @@ body, .overflow-y-auto, .overflow-auto {
   animation: shimmerSweep 1.8s ease-in-out infinite !important;
 }
 
+/* Léger glissement horizontal des grandes images de fond (ambiance studio,
+   bannières) - un mouvement lent et discret façon "Ken Burns", pas un
+   défilement perceptible comme tel. S'appuie sur le fait que ces images
+   sont toujours affichées en bg-cover/scale-110+ : il y a de la marge pour
+   bouger le cadrage sans jamais découvrir un bord. */
+@keyframes bgPan {
+  0%, 100% { background-position: 35% center; }
+  50% { background-position: 65% center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bg-pan {
+    animation: bgPan 26s ease-in-out infinite;
+  }
+}
+
 /* Transition d'apparition du contenu d'un onglet, à re-déclencher en
    changeant la clé React du conteneur (key={activeTab}) à chaque bascule. */
 @media (prefers-reduced-motion: no-preference) {

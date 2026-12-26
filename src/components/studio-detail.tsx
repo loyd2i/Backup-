@@ -486,7 +486,7 @@ export default function StudioDetail({ studioId, onClose }: Props) {
             {/* Hero - photo floutée en fond, titre + description incorporés */}
             <div className="relative h-52 sm:h-60 overflow-hidden">
               <div
-                className="absolute inset-0 bg-cover bg-center scale-110 blur-md"
+                className="absolute inset-0 bg-cover bg-center scale-110 blur-md bg-pan"
                 style={{ backgroundImage: `url(${heroPhotos[0]?.url || '/background-studio.jpg'})` }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1a1a1a] via-[#1a1a1a]/70 to-black/20" />

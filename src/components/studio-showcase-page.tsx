@@ -227,7 +227,7 @@ export default function StudioShowcasePage({ studioId, isOwner = false, onBook }
           onClick={() => openPhotoModal(0)}
         >
           <div
-            className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105"
+            className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105 bg-pan"
             style={{ backgroundImage: `url(${studio.imageUrl || '/background-studio.jpg'})` }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-transparent" />

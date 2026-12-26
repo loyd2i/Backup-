@@ -145,8 +145,8 @@ export default function LoginPage({ referralCode, initialMode, onBack }: Props) 
   return (
     <div className="min-h-screen bg-[#121212] flex flex-col items-center justify-center px-6 relative">
       {/* Subtle background image */}
-      <div 
-        className="fixed inset-0 z-0 pointer-events-none"
+      <div
+        className="fixed inset-0 z-0 pointer-events-none bg-pan"
         style={{
           backgroundImage: 'url(/background.jpg)',
           backgroundSize: 'cover',
