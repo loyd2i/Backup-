@@ -48,11 +48,11 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-// Même typographie "urbaine" que les lecteurs publics Onelib (titre en
-// Fjalla One, nom d'artiste en Poppins semi-gras), lue depuis les variables CSS
-// posées par next/font sur <body> pour obtenir le nom de famille réellement
-// généré, puis chargée explicitement : le bouton de partage peut être
-// actionné avant que la police ait été sollicitée ailleurs sur la page.
+// Même police que le reste de l'appli (Inter), façon Spotify/Deezer - titre
+// en gras, nom d'artiste en medium. Lue depuis la variable CSS posée par
+// next/font sur <body> pour obtenir le nom de famille réellement généré,
+// puis chargée explicitement : le bouton de partage peut être actionné
+// avant que la police ait été sollicitée ailleurs sur la page.
 async function loadCanvasFont(cssVar: string, weight: string, size: number, fallback: string): Promise<string> {
   const family = getComputedStyle(document.body).getPropertyValue(cssVar).trim() || fallback;
   try {
@@ -272,8 +272,8 @@ async function renderShareImage(opts: {
 
   await drawBackground(ctx);
 
-  const titleFont = await loadCanvasFont('--font-fjalla-one', '700', 52, 'sans-serif');
-  const artistFont = await loadCanvasFont('--font-poppins', '600', 36, 'sans-serif');
+  const titleFont = await loadCanvasFont('--font-geist-sans', '700', 52, 'sans-serif');
+  const artistFont = await loadCanvasFont('--font-geist-sans', '500', 36, 'sans-serif');
 
   const coverSize = 580;
   const coverX = (CANVAS_SIZE - coverSize) / 2;

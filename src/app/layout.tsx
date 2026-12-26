@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Geist_Mono, Fjalla_One, Poppins } from "next/font/google";
+import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { SITE_URL } from "@/lib/site-config";
@@ -12,24 +12,6 @@ const geistSans = Inter({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
-});
-
-// Typographie "urbaine" pour les titres de morceau sur les lecteurs publics
-// Onelib et l'image de partage générée (titre en Fjalla One, nom d'artiste
-// en Poppins semi-bold). Essais précédents abandonnés : Anton (minuscules
-// peu lisibles sur un titre à casse mixte), Bungee (jugé trop gras, et ses
-// variantes Inline/Hairline de la même famille soit ne réduisaient pas
-// vraiment la graisse, soit devenaient illisibles en petite taille).
-const fjallaOne = Fjalla_One({
-  variable: "--font-fjalla-one",
-  subsets: ["latin"],
-  weight: "400",
-});
-
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  weight: ["600"],
 });
 
 export const metadata: Metadata = {
@@ -66,7 +48,7 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${fjallaOne.variable} ${poppins.variable} antialiased bg-background text-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
         {children}
         <Toaster />

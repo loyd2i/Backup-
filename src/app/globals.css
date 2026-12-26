@@ -43,14 +43,14 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* Typographie urbaine des lecteurs publics Onelib (titre / nom d'artiste) */
+/* Typographie des lecteurs publics Onelib (titre / nom d'artiste) : même
+   police que le reste de l'appli (Inter), façon Spotify/Deezer - seul le
+   poids distingue le titre (gras) du nom d'artiste (medium). */
 .font-track-title {
-  font-family: var(--font-fjalla-one), sans-serif;
-  letter-spacing: 0.02em;
+  font-weight: 700;
 }
 .font-track-artist {
-  font-family: var(--font-poppins), sans-serif;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Studiolib Dark Theme */
