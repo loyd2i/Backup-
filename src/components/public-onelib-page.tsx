@@ -328,8 +328,8 @@ export default function PublicOnelibPage({ slug, onBack }: PublicOnelibPageProps
                       <span className="text-gray-600 text-sm w-7 text-center flex-shrink-0">{i + 1}</span>
                     )}
                     <div className="min-w-0">
-                      <p className="text-white text-sm font-medium truncate">{entry.track.title}</p>
-                      <p className="text-gray-500 text-xs truncate">{entry.track.artist}</p>
+                      <p className="text-white text-sm truncate font-track-title">{entry.track.title}</p>
+                      <p className="text-gray-500 text-xs truncate font-track-artist">{entry.track.artist}</p>
                     </div>
                   </div>
                   <TrackPlatformLinks track={entry.track} />
@@ -376,8 +376,8 @@ export default function PublicOnelibPage({ slug, onBack }: PublicOnelibPageProps
           )}
         </div>
 
-        <h1 className="text-2xl font-bold text-white">{track.title}</h1>
-        <p className="text-gray-400 mt-1">{track.artist}{track.genre ? ` • ${track.genre}` : ''}</p>
+        <h1 className="text-2xl text-white font-track-title">{track.title}</h1>
+        <p className="text-gray-400 mt-1 font-track-artist">{track.artist}{track.genre ? ` • ${track.genre}` : ''}</p>
         <div className="mt-3">
           <StudioCredit studio={track.studio} />
         </div>

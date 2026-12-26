@@ -43,6 +43,16 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+/* Typographie urbaine des lecteurs publics Onelib (titre / nom d'artiste) */
+.font-track-title {
+  font-family: var(--font-anton), sans-serif;
+  letter-spacing: 0.02em;
+}
+.font-track-artist {
+  font-family: var(--font-poppins), sans-serif;
+  font-weight: 600;
+}
+
 /* Studiolib Dark Theme */
 :root {
   --radius: 0.75rem;
