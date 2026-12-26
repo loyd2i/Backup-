@@ -77,7 +77,14 @@ async function refillDueOnelibSubscriptions(now: number) {
   }
 }
 
+let tickRunning = false;
+
 async function tick() {
+  // Évite qu'un tick démarre avant que le précédent soit terminé (ex. s'il a
+  // pris plus de TICK_INTERVAL_MS) : sans ce verrou, deux exécutions pourraient
+  // traiter le même rendez-vous en même temps.
+  if (tickRunning) return;
+  tickRunning = true;
   const now = Date.now();
   try {
     await sendDueReminders(now);
@@ -85,6 +92,8 @@ async function tick() {
     await refillDueOnelibSubscriptions(now);
   } catch (error) {
     console.error('Erreur scheduler rendez-vous:', error);
+  } finally {
+    tickRunning = false;
   }
 }
 
