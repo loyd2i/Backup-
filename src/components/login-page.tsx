@@ -328,6 +328,25 @@ export default function LoginPage({ referralCode }: Props) {
       </div>
       </div>
 
+      <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 pb-6 px-4">
+        {[
+          { href: '/mentions-legales', label: 'Mentions légales' },
+          { href: '/cgu', label: "CGU" },
+          { href: '/cgv', label: 'CGV' },
+          { href: '/confidentialite', label: 'Confidentialité' },
+        ].map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-gray-600 hover:text-gray-400 text-xs transition-colors"
+          >
+            {link.label}
+          </a>
+        ))}
+      </div>
+
       {showForgotPassword && (
         <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
           <div className="bg-[#1a1a1a] rounded-2xl w-full max-w-sm p-6 space-y-4">

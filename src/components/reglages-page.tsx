@@ -936,20 +936,25 @@ export default function ReglagesPage() {
 
         {/* Confidentialité */}
         <div>
-          <h2 className="text-gray-400 text-sm mb-3">Confidentialité</h2>
+          <h2 className="text-gray-400 text-sm mb-3">Confidentialité et mentions légales</h2>
           <div className="bg-[#1a1a1a] rounded-xl overflow-hidden divide-y divide-[#2a2a2a]">
-            <button disabled className="flex items-center justify-between w-full p-4 text-left opacity-50 cursor-not-allowed">
-              <span className="text-white">Politique de confidentialité</span>
-              <span className="text-[10px] uppercase tracking-wide bg-[#2a2a2a] text-gray-400 px-1.5 py-0.5 rounded">
-                Bientôt disponible
-              </span>
-            </button>
-            <button disabled className="flex items-center justify-between w-full p-4 text-left opacity-50 cursor-not-allowed">
-              <span className="text-white">Conditions d'utilisation</span>
-              <span className="text-[10px] uppercase tracking-wide bg-[#2a2a2a] text-gray-400 px-1.5 py-0.5 rounded">
-                Bientôt disponible
-              </span>
-            </button>
+            {[
+              { href: '/confidentialite', label: 'Politique de confidentialité' },
+              { href: '/cgu', label: "Conditions d'utilisation" },
+              { href: '/cgv', label: 'Conditions de vente' },
+              { href: '/mentions-legales', label: 'Mentions légales' },
+            ].map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between w-full p-4 hover:bg-[#222] transition-colors text-left"
+              >
+                <span className="text-white">{link.label}</span>
+                <ChevronRight className="w-5 h-5 text-gray-500" />
+              </a>
+            ))}
           </div>
         </div>
       </div>
