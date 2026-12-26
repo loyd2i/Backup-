@@ -1,4 +1,4 @@
-import LegalPageLayout, { Section, Pending } from './legal-page-layout';
+import LegalPageLayout, { Section } from './legal-page-layout';
 import { LEGAL_ENTITY, LEGAL_LAST_UPDATED } from '@/lib/legal-config';
 
 export default function CgvPage() {
@@ -106,7 +106,7 @@ export default function CgvPage() {
       <Section title="10. Réclamation">
         <p>
           Toute réclamation relative à une transaction peut être adressée à{' '}
-          <Pending>{LEGAL_ENTITY.email}</Pending>. Pour un litige portant sur une session en
+          {LEGAL_ENTITY.email}. Pour un litige portant sur une session en
           studio physique, Studiolib peut fournir l&apos;horodatage exact de la réservation à
           titre de preuve ; voir aussi le mécanisme de signalement disponible après chaque
           session.

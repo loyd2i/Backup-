@@ -7,9 +7,8 @@ export default function ConfidentialitePage() {
       <Section title="1. Responsable du traitement">
         <p>
           Le responsable du traitement des données personnelles collectées sur Studiolib est{' '}
-          <Pending>{LEGAL_ENTITY.fullName}</Pending>, entreprise individuelle (voir Mentions
-          légales). Pour toute question relative à vos données, vous pouvez nous contacter à{' '}
-          <Pending>{LEGAL_ENTITY.email}</Pending>.
+          {LEGAL_ENTITY.fullName}, entreprise individuelle (voir Mentions légales). Pour toute
+          question relative à vos données, vous pouvez nous contacter à {LEGAL_ENTITY.email}.
         </p>
       </Section>
 
@@ -93,7 +92,7 @@ export default function ConfidentialitePage() {
           d&apos;effacement, de limitation, d&apos;opposition et de portabilité sur vos données.
           Plusieurs de ces actions sont directement disponibles depuis votre espace Réglages
           (modification du profil, changement de mot de passe). Pour toute autre demande,
-          contactez-nous à <Pending>{LEGAL_ENTITY.email}</Pending>. Vous disposez également du
+          contactez-nous à {LEGAL_ENTITY.email}. Vous disposez également du
           droit d&apos;introduire une réclamation auprès de la CNIL (www.cnil.fr).
         </p>
       </Section>

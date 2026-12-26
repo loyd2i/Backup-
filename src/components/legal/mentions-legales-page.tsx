@@ -6,23 +6,20 @@ export default function MentionsLegalesPage() {
     <LegalPageLayout title="Mentions légales" updatedAt={LEGAL_LAST_UPDATED}>
       <Section title="Éditeur du site">
         <p>
-          Le site Studiolib est édité par <Pending>{LEGAL_ENTITY.fullName}</Pending>, entreprise
-          individuelle (auto-entrepreneur), immatriculée sous le numéro SIRET{' '}
-          <Pending>{LEGAL_ENTITY.siret}</Pending>, dont le siège est situé{' '}
-          <Pending>{LEGAL_ENTITY.address}</Pending>.
+          Le site Studiolib est édité par {LEGAL_ENTITY.fullName}, entreprise individuelle,
+          immatriculée sous le numéro SIRET {LEGAL_ENTITY.siret} (SIREN {LEGAL_ENTITY.siren}),
+          dont le siège est situé {LEGAL_ENTITY.address}.
         </p>
-        <p>{LEGAL_ENTITY.vatStatus}.</p>
+        <p>Activité : {LEGAL_ENTITY.activity}.</p>
+        <p>N° de TVA intracommunautaire : {LEGAL_ENTITY.vatNumber}.</p>
         <p>
-          Contact : <Pending>{LEGAL_ENTITY.email}</Pending>
-          {LEGAL_ENTITY.phone && <> — <Pending>{LEGAL_ENTITY.phone}</Pending></>}
+          Contact : {LEGAL_ENTITY.email}
+          {LEGAL_ENTITY.phone && <> — {LEGAL_ENTITY.phone}</>}
         </p>
       </Section>
 
       <Section title="Directeur de la publication">
-        <p>
-          <Pending>{LEGAL_ENTITY.fullName}</Pending>, en qualité d&apos;exploitant individuel de
-          Studiolib.
-        </p>
+        <p>{LEGAL_ENTITY.fullName}, en qualité d&apos;exploitant individuel de Studiolib.</p>
       </Section>
 
       <Section title="Hébergement">

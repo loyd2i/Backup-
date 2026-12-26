@@ -1,4 +1,4 @@
-import LegalPageLayout, { Section, Pending } from './legal-page-layout';
+import LegalPageLayout, { Section } from './legal-page-layout';
 import { LEGAL_ENTITY, LEGAL_LAST_UPDATED } from '@/lib/legal-config';
 
 export default function CguPage() {
@@ -8,7 +8,7 @@ export default function CguPage() {
         <p>
           Les présentes Conditions Générales d&apos;Utilisation (CGU) régissent l&apos;accès et
           l&apos;usage du site et de l&apos;application Studiolib, édités par{' '}
-          <Pending>{LEGAL_ENTITY.fullName}</Pending> (voir Mentions légales). Studiolib est une
+          {LEGAL_ENTITY.fullName} (voir Mentions légales). Studiolib est une
           plateforme indépendante mettant en relation des studios d&apos;enregistrement et des
           artistes, et proposant des outils de réservation, de collaboration à distance
           (E-Studio), de gestion de créations musicales, de distribution (Onelib) et une
