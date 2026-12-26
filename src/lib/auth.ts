@@ -1,5 +1,6 @@
 import { db } from './db';
 import { cookies } from 'next/headers';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 
 // Hash simple pour les mots de passe (en production, utiliser bcrypt)
 // Updated: force cache invalidation
@@ -22,6 +23,41 @@ export async function createSession(userId: string): Promise<string> {
   return token;
 }
 
+// Signature du cookie de session : sans elle, le cookie n'est que l'ID brut
+// de l'utilisateur et n'importe qui peut le remplacer par celui d'un autre
+// pour se connecter à sa place, sans mot de passe.
+const DEV_FALLBACK_SESSION_SECRET = 'studiolib-dev-only-insecure-secret';
+
+function getSessionSecret(): string {
+  const secret = process.env.SESSION_SECRET;
+  if (secret) return secret;
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET doit être défini en production');
+  }
+  return DEV_FALLBACK_SESSION_SECRET;
+}
+
+export function signUserSession(userId: string): string {
+  const signature = createHmac('sha256', getSessionSecret()).update(userId).digest('hex');
+  return `${userId}.${signature}`;
+}
+
+function verifyUserSession(cookieValue: string): string | null {
+  const separatorIndex = cookieValue.lastIndexOf('.');
+  if (separatorIndex === -1) return null;
+
+  const userId = cookieValue.slice(0, separatorIndex);
+  const signature = cookieValue.slice(separatorIndex + 1);
+  const expected = createHmac('sha256', getSessionSecret()).update(userId).digest('hex');
+
+  const signatureBuffer = Buffer.from(signature, 'hex');
+  const expectedBuffer = Buffer.from(expected, 'hex');
+  if (signatureBuffer.length !== expectedBuffer.length) return null;
+  if (!timingSafeEqual(signatureBuffer, expectedBuffer)) return null;
+
+  return userId;
+}
+
 export async function getCurrentUser(): Promise<{
   id: string; email: string; name: string; role: string; phone?: string | null; avatar?: string | null;
   bio?: string | null; city?: string | null; genre?: string | null;
@@ -29,8 +65,11 @@ export async function getCurrentUser(): Promise<{
 } | null> {
   try {
     const cookieStore = await cookies();
-    const userId = cookieStore.get('user_id')?.value;
+    const sessionCookie = cookieStore.get('user_id')?.value;
 
+    if (!sessionCookie) return null;
+
+    const userId = verifyUserSession(sessionCookie);
     if (!userId) return null;
 
     const user = await db.user.findUnique({
