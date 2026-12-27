@@ -105,6 +105,17 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
       />
       {/* Dark overlay for better contrast */}
       <div className={`fixed inset-0 z-0 pointer-events-none bg-gradient-to-b ${bgOverlay}`} />
+      {/* Lueur bleu/violet "Néon Studio" par-dessus la photo, en mode screen
+          pour l'éclairer sans la cacher - garde l'image telle quelle. */}
+      <div
+        className="fixed inset-0 z-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 70% 50% at 10% 0%, rgba(37,99,235,0.35), transparent 60%), ' +
+            'radial-gradient(ellipse 60% 45% at 100% 100%, rgba(124,58,237,0.22), transparent 60%)',
+          mixBlendMode: 'screen',
+        }}
+      />
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-64 bg-[#1a1a1a] border-r border-[#2a2a2a] flex-col z-40">
         {/* Logo - Cliquable pour revenir au menu */}

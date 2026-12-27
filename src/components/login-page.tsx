@@ -158,6 +158,17 @@ export default function LoginPage({ referralCode, initialMode, onBack }: Props) 
       />
       {/* Dark overlay for better contrast */}
       <div className="fixed inset-0 z-0 pointer-events-none bg-gradient-to-b from-[#121212]/20 via-transparent to-[#121212]/40" />
+      {/* Lueur bleu/violet "Néon Studio" par-dessus la photo, en mode screen
+          pour l'éclairer sans la cacher - garde l'image telle quelle. */}
+      <div
+        className="fixed inset-0 z-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 70% 50% at 10% 0%, rgba(37,99,235,0.35), transparent 60%), ' +
+            'radial-gradient(ellipse 60% 45% at 100% 100%, rgba(124,58,237,0.22), transparent 60%)',
+          mixBlendMode: 'screen',
+        }}
+      />
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center justify-center w-full">
       {onBack && (
