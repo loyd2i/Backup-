@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Image as ImageIcon, X, Download, Loader2, Calendar, Users } from 'lucide-react';
+import { Image as ImageIcon, X, Download, Loader2, Calendar, Users, Share2 } from 'lucide-react';
 
 export type ShareImageVariant = 'teaser' | 'live' | 'team';
 
@@ -414,6 +414,8 @@ export default function OnelibShareImageButton({
   const [error, setError] = useState(false);
   const [onAllPlatforms, setOnAllPlatforms] = useState(distributionLive);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [canShareFiles, setCanShareFiles] = useState(false);
 
   const meta = VARIANT_LABELS[variant];
   const Icon = meta.icon;
@@ -451,11 +453,45 @@ export default function OnelibShareImageButton({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Erreur QR code');
       setQrDataUrl(data.dataUrl);
+      setShareUrl(data.url || null);
       await generate(data.dataUrl, onAllPlatforms);
     } catch (e) {
       console.error('Erreur génération image de partage:', e);
       setError(true);
       setIsLoading(false);
+    }
+  };
+
+  // Partage natif disponible seulement si le navigateur sait partager des
+  // fichiers (essentiellement mobile) - sondé une fois avec un fichier
+  // factice, sans attendre que l'image soit générée.
+  useEffect(() => {
+    const probe = new File([new Uint8Array([0])], 'probe.png', { type: 'image/png' });
+    setCanShareFiles(
+      typeof navigator !== 'undefined' &&
+      typeof navigator.canShare === 'function' &&
+      navigator.canShare({ files: [probe] })
+    );
+  }, []);
+
+  const handleNativeShare = async () => {
+    if (!imageUrl) return;
+    try {
+      const blob = await (await fetch(imageUrl)).blob();
+      const file = new File([blob], `onelib-${variant}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`, {
+        type: 'image/png',
+      });
+      await navigator.share({
+        title: `${title} - ${artistName}`,
+        text: `${title} par ${artistName} sur Studiolib`,
+        url: shareUrl || undefined,
+        files: [file],
+      });
+    } catch (e) {
+      // AbortError = l'utilisateur a juste annulé le partage, rien à signaler.
+      if ((e as Error)?.name !== 'AbortError') {
+        console.error('Erreur partage natif:', e);
+      }
     }
   };
 
@@ -515,11 +551,26 @@ export default function OnelibShareImageButton({
                     </label>
                   )}
 
+                  {canShareFiles && (
+                    <button
+                      onClick={handleNativeShare}
+                      className="flex items-center gap-2 w-full justify-center text-sm px-3 py-2.5 rounded-lg text-white hover:opacity-90 transition-colors mb-2"
+                      style={{ backgroundColor: accentColor }}
+                    >
+                      <Share2 className="w-4 h-4" />
+                      Partager (Instagram, TikTok...)
+                    </button>
+                  )}
+
                   <a
                     href={imageUrl}
                     download={`onelib-${variant}-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`}
-                    className="flex items-center gap-2 w-full justify-center text-sm px-3 py-2.5 rounded-lg text-white hover:opacity-90 transition-colors"
-                    style={{ backgroundColor: accentColor }}
+                    className={`flex items-center gap-2 w-full justify-center text-sm px-3 py-2.5 rounded-lg transition-colors ${
+                      canShareFiles
+                        ? 'text-gray-300 bg-[#2a2a2a] hover:bg-[#3a3a3a]'
+                        : 'text-white hover:opacity-90'
+                    }`}
+                    style={canShareFiles ? undefined : { backgroundColor: accentColor }}
                   >
                     <Download className="w-4 h-4" />
                     Télécharger (1080×1080)
