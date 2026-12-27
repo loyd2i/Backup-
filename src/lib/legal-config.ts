@@ -3,7 +3,9 @@
 //
 // Reste à compléter avant toute mise en ligne réelle (et avant toute demande
 // de compte Stripe, qui vérifie ces pages) : l'hébergeur de production, pas
-// encore choisi, et un médiateur de la consommation.
+// encore choisi, un médiateur de la consommation, et une adresse de
+// domiciliation (l'adresse personnelle du dirigeant ne doit jamais être
+// publiée sur le site).
 export const LEGAL_ENTITY = {
   // Nom et prénom de l'entrepreneur individuel (identité légale, pas
   // forcément la marque "Studiolib")
@@ -13,7 +15,10 @@ export const LEGAL_ENTITY = {
   siren: '888 724 937',
   siret: '888 724 937 00022',
   activity: 'Enregistrement sonore et édition musicale (code APE/NAF 5920Z)',
-  address: '9 G rue du Truchet, 38450 Vif',
+  // Volontairement non renseignée : l'adresse réelle du siège (domicile du
+  // dirigeant) ne doit jamais apparaître publiquement. À remplacer par une
+  // adresse de domiciliation commerciale avant mise en ligne.
+  address: "[Adresse de domiciliation à renseigner]",
   email: 'l.hamonnais@gmail.com',
   phone: '',
   vatNumber: 'FR37888724937',

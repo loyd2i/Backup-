@@ -8,7 +8,7 @@ export default function MentionsLegalesPage() {
         <p>
           Le site Studiolib est édité par {LEGAL_ENTITY.fullName}, entreprise individuelle,
           immatriculée sous le numéro SIRET {LEGAL_ENTITY.siret} (SIREN {LEGAL_ENTITY.siren}),
-          dont le siège est situé {LEGAL_ENTITY.address}.
+          dont le siège est situé <Pending>{LEGAL_ENTITY.address}</Pending>.
         </p>
         <p>Activité : {LEGAL_ENTITY.activity}.</p>
         <p>N° de TVA intracommunautaire : {LEGAL_ENTITY.vatNumber}.</p>
