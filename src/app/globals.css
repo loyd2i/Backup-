@@ -68,25 +68,25 @@
   --secondary-foreground: #ffffff;
   --muted: #151d36;
   --muted-foreground: #8f97ad;
-  --accent: #2563eb;
+  --accent: #2952d9;
   --accent-foreground: #ffffff;
   --destructive: #ef4444;
   --border: #1a2340;
   --input: #151d36;
-  --ring: #2563eb;
-  --chart-1: #2563eb;
+  --ring: #2952d9;
+  --chart-1: #2952d9;
   --chart-2: #22c55e;
   --chart-3: #ca8a04;
   --chart-4: #ef4444;
   --chart-5: #8b5cf6;
   --sidebar: #0d1424;
   --sidebar-foreground: #ffffff;
-  --sidebar-primary: #2563eb;
+  --sidebar-primary: #2952d9;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #151d36;
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #1a2340;
-  --sidebar-ring: #2563eb;
+  --sidebar-ring: #2952d9;
 }
 
 /* Stripe pattern background for login */
@@ -178,34 +178,32 @@
 .border-\[\#1a1a1a\] { border-color: #0d1424 !important; }
 .border-\[\#4a4a4a\] { border-color: #2d3a70 !important; }
 
-/* Accent indigo -> bleu "Néon Studio", dominante bleu vif + touche violette
-   conservée sur les dégradés (au lieu d'aplatir tout dans la même teinte). */
-.bg-\[\#6366f1\] { background-color: #2563eb !important; }
-.bg-\[\#5558e3\] { background-color: #1d4ed8 !important; }
-.hover\:bg-\[\#5558e3\]:hover { background-color: #1d4ed8 !important; }
-.border-\[\#6366f1\] { border-color: #3b82f6 !important; }
-.text-\[\#6366f1\] { color: #60a5fa !important; }
-.text-\[\#818cf8\] { color: #93c5fd !important; }
-.ring-\[\#6366f1\] { --tw-ring-color: #2563eb !important; }
-.from-\[\#6366f1\] { --tw-gradient-from: #2563eb !important; }
-.to-\[\#6366f1\] { --tw-gradient-to: #2563eb !important; }
+/* Accent indigo -> bleu nuit sérieux, moins violet */
+.bg-\[\#6366f1\] { background-color: #2952d9 !important; }
+.bg-\[\#5558e3\] { background-color: #2145b8 !important; }
+.hover\:bg-\[\#5558e3\]:hover { background-color: #2145b8 !important; }
+.border-\[\#6366f1\] { border-color: #4f74e8 !important; }
+.text-\[\#6366f1\] { color: #5b82f2 !important; }
+.text-\[\#818cf8\] { color: #7fa0f5 !important; }
+.ring-\[\#6366f1\] { --tw-ring-color: #2952d9 !important; }
+.from-\[\#6366f1\] { --tw-gradient-from: #2952d9 !important; }
+.to-\[\#6366f1\] { --tw-gradient-to: #2952d9 !important; }
 
-/* Dégradés violets (to-[#8b5cf6], via-[#7c3aed]) : gardés comme vrai violet
-   pour que les dégradés se lisent bleu -> violet plutôt qu'aplatis en une
-   seule teinte. */
-.to-\[\#8b5cf6\] { --tw-gradient-to: #8b5cf6 !important; }
-.via-\[\#7c3aed\] { --tw-gradient-via: #7c3aed !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
-.text-\[\#8b5cf6\] { color: #a78bfa !important; }
+/* Dégradés violets (to-[#8b5cf6], via-[#7c3aed]) utilisés pour les états actifs
+   du menu et un bandeau promo : ramenés dans la même famille bleu nuit. */
+.to-\[\#8b5cf6\] { --tw-gradient-to: #2145b8 !important; }
+.via-\[\#7c3aed\] { --tw-gradient-via: #2547c4 !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+.text-\[\#8b5cf6\] { color: #5b82f2 !important; }
 
 /* Variantes avec opacité (badges, halos) de l'accent indigo */
-.bg-\[\#6366f1\]\/5 { background-color: color-mix(in oklab, #2563eb 5%, transparent) !important; }
-.bg-\[\#6366f1\]\/10 { background-color: color-mix(in oklab, #2563eb 10%, transparent) !important; }
-.bg-\[\#6366f1\]\/15 { background-color: color-mix(in oklab, #2563eb 15%, transparent) !important; }
-.bg-\[\#6366f1\]\/20 { background-color: color-mix(in oklab, #2563eb 20%, transparent) !important; }
-.bg-\[\#6366f1\]\/30 { background-color: color-mix(in oklab, #2563eb 30%, transparent) !important; }
-.bg-\[\#6366f1\]\/50 { background-color: color-mix(in oklab, #2563eb 50%, transparent) !important; }
-.border-\[\#6366f1\]\/30 { border-color: color-mix(in oklab, #3b82f6 30%, transparent) !important; }
-.border-\[\#6366f1\]\/50 { border-color: color-mix(in oklab, #3b82f6 50%, transparent) !important; }
+.bg-\[\#6366f1\]\/5 { background-color: color-mix(in oklab, #2952d9 5%, transparent) !important; }
+.bg-\[\#6366f1\]\/10 { background-color: color-mix(in oklab, #2952d9 10%, transparent) !important; }
+.bg-\[\#6366f1\]\/15 { background-color: color-mix(in oklab, #2952d9 15%, transparent) !important; }
+.bg-\[\#6366f1\]\/20 { background-color: color-mix(in oklab, #2952d9 20%, transparent) !important; }
+.bg-\[\#6366f1\]\/30 { background-color: color-mix(in oklab, #2952d9 30%, transparent) !important; }
+.bg-\[\#6366f1\]\/50 { background-color: color-mix(in oklab, #2952d9 50%, transparent) !important; }
+.border-\[\#6366f1\]\/30 { border-color: color-mix(in oklab, #4f74e8 30%, transparent) !important; }
+.border-\[\#6366f1\]\/50 { border-color: color-mix(in oklab, #4f74e8 50%, transparent) !important; }
 
 /* Accent ambre -> jaune plus sérieux, moins orange */
 .bg-\[\#f59e0b\] { background-color: #ca8a04 !important; }
@@ -228,9 +226,9 @@
 /* Boutons dont la couleur est calculée en JS (style inline accentColor) :
    le navigateur normalise le hex en rgb() dans l'attribut style, d'où ce
    ciblage par sélecteur d'attribut plutôt que par classe. */
-[style*="background-color: rgb(99, 102, 241)"] { background-color: #2563eb !important; }
+[style*="background-color: rgb(99, 102, 241)"] { background-color: #2952d9 !important; }
 [style*="background-color: rgb(245, 158, 11)"] { background-color: #ca8a04 !important; }
-[style*="color: rgb(99, 102, 241)"]:not([style*="background-color: rgb(99, 102, 241)"]) { color: #60a5fa !important; }
+[style*="color: rgb(99, 102, 241)"]:not([style*="background-color: rgb(99, 102, 241)"]) { color: #5b82f2 !important; }
 [style*="color: rgb(245, 158, 11)"]:not([style*="background-color: rgb(245, 158, 11)"]) { color: #d6a90f !important; }
 
 /* Bordures : gris neutre -> bleu ardoise (assombri) */
@@ -238,7 +236,7 @@
 .border-\[\#3a3a3a\] { border-color: #26326a !important; }
 .hover\:border-\[\#3a3a3a\]:hover { border-color: #26326a !important; }
 .hover\:border-\[\#4a4a4a\]:hover { border-color: #2d3a70 !important; }
-.hover\:border-\[\#6366f1\]:hover { border-color: #60a5fa !important; }
+.hover\:border-\[\#6366f1\]:hover { border-color: #5f82f0 !important; }
 
 /* Effet de relief : les cartes (fond + bordure) ressortent du fond */
 .border-\[\#2a2a2a\], .border-\[\#3a3a3a\] {
@@ -331,4 +329,192 @@ body, .overflow-y-auto, .overflow-auto {
 @keyframes tabFadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   THÈMES OPTIONNELS (Réglages > Apparence)
+   Le thème par défaut ("bleu nuit", ci-dessus) reste inchangé et
+   s'applique quand aucun data-theme n'est posé sur <html>, ou que sa
+   valeur est "default". Chaque thème alternatif ne fait que surcharger
+   les mêmes classes avec ses propres couleurs - même mécanisme que le
+   bloc "bleu nuit", juste scopé sous un sélecteur html[data-theme=...]
+   plus spécifique pour gagner sur les règles non scopées ci-dessus.
+   Logos et photos de fond ne sont jamais touchés par un thème.
+   ============================================================ */
+
+/* Calque de lueur/texture au-dessus des photos de fond existantes
+   (app-layout, connexion) - invisible par défaut, chaque thème lui
+   donne son propre traitement ci-dessous. */
+.theme-glow { background: none; }
+
+/* ---------- A. Console Noir : noir chaud + accent cuivre/ambre ---------- */
+html[data-theme="console-noir"] {
+  --background: #0a0a0b;
+  --card: #15120d;
+  --popover: #15120d;
+  --secondary: #211c14;
+  --muted: #211c14;
+  --muted-foreground: #a9987e;
+  --accent: #c2762f;
+  --border: #2b2419;
+  --input: #211c14;
+  --ring: #c2762f;
+  --chart-1: #c2762f;
+  --chart-5: #c2762f;
+  --sidebar: #15120d;
+  --sidebar-primary: #c2762f;
+  --sidebar-accent: #211c14;
+  --sidebar-border: #2b2419;
+  --sidebar-ring: #c2762f;
+}
+html[data-theme="console-noir"] .bg-\[\#121212\] { background-color: #0a0a0b !important; }
+html[data-theme="console-noir"] .bg-\[\#1a1a1a\] { background-color: #15120d !important; }
+html[data-theme="console-noir"] .bg-\[\#2a2a2a\] { background-color: #211c14 !important; }
+html[data-theme="console-noir"] .bg-\[\#3a3a3a\] { background-color: #2b2419 !important; }
+html[data-theme="console-noir"] .hover\:bg-\[\#1a1a1a\]:hover { background-color: #15120d !important; }
+html[data-theme="console-noir"] .hover\:bg-\[\#2a2a2a\]:hover { background-color: #211c14 !important; }
+html[data-theme="console-noir"] .hover\:bg-\[\#3a3a3a\]:hover { background-color: #2b2419 !important; }
+html[data-theme="console-noir"] .bg-\[\#2a2a3a\] { background-color: #201a12 !important; }
+html[data-theme="console-noir"] .bg-\[\#222\] { background-color: #0d0b08 !important; }
+html[data-theme="console-noir"] .hover\:bg-\[\#222\]:hover { background-color: #0d0b08 !important; }
+html[data-theme="console-noir"] .bg-\[\#0d0d0d\] { background-color: #060504 !important; }
+html[data-theme="console-noir"] .border-\[\#1a1a1a\] { border-color: #15120d !important; }
+html[data-theme="console-noir"] .border-\[\#4a4a4a\] { border-color: #3a2f1f !important; }
+html[data-theme="console-noir"] .border-\[\#2a2a2a\] { border-color: #2b2419 !important; }
+html[data-theme="console-noir"] .border-\[\#3a3a3a\] { border-color: #3a2f1f !important; }
+html[data-theme="console-noir"] .hover\:border-\[\#3a3a3a\]:hover { border-color: #3a2f1f !important; }
+html[data-theme="console-noir"] .hover\:border-\[\#4a4a4a\]:hover { border-color: #4a3a24 !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\] { background-color: #c2762f !important; }
+html[data-theme="console-noir"] .bg-\[\#5558e3\] { background-color: #a05f22 !important; }
+html[data-theme="console-noir"] .hover\:bg-\[\#5558e3\]:hover { background-color: #a05f22 !important; }
+html[data-theme="console-noir"] .border-\[\#6366f1\] { border-color: #d98e3f !important; }
+html[data-theme="console-noir"] .hover\:border-\[\#6366f1\]:hover { border-color: #d98e3f !important; }
+html[data-theme="console-noir"] .text-\[\#6366f1\] { color: #e0a25a !important; }
+html[data-theme="console-noir"] .text-\[\#818cf8\] { color: #e0a25a !important; }
+html[data-theme="console-noir"] .ring-\[\#6366f1\] { --tw-ring-color: #c2762f !important; }
+html[data-theme="console-noir"] .from-\[\#6366f1\] { --tw-gradient-from: #c2762f !important; }
+html[data-theme="console-noir"] .to-\[\#6366f1\] { --tw-gradient-to: #c2762f !important; }
+html[data-theme="console-noir"] .to-\[\#8b5cf6\] { --tw-gradient-to: #a05f22 !important; }
+html[data-theme="console-noir"] .via-\[\#7c3aed\] { --tw-gradient-via: #8a4f1c !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html[data-theme="console-noir"] .text-\[\#8b5cf6\] { color: #e0a25a !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\]\/5 { background-color: color-mix(in oklab, #c2762f 5%, transparent) !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\]\/10 { background-color: color-mix(in oklab, #c2762f 10%, transparent) !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\]\/15 { background-color: color-mix(in oklab, #c2762f 15%, transparent) !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\]\/20 { background-color: color-mix(in oklab, #c2762f 20%, transparent) !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\]\/30 { background-color: color-mix(in oklab, #c2762f 30%, transparent) !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\]\/50 { background-color: color-mix(in oklab, #c2762f 50%, transparent) !important; }
+html[data-theme="console-noir"] .border-\[\#6366f1\]\/30 { border-color: color-mix(in oklab, #d98e3f 30%, transparent) !important; }
+html[data-theme="console-noir"] .border-\[\#6366f1\]\/50 { border-color: color-mix(in oklab, #d98e3f 50%, transparent) !important; }
+html[data-theme="console-noir"] [style*="background-color: rgb(99, 102, 241)"] { background-color: #c2762f !important; }
+html[data-theme="console-noir"] [style*="color: rgb(99, 102, 241)"]:not([style*="background-color: rgb(99, 102, 241)"]) { color: #e0a25a !important; }
+html[data-theme="console-noir"] .theme-glow {
+  background-image:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(194,118,47,0.25), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+}
+
+/* ---------- B. Néon Studio : dégradé bleu/violet + glassmorphism ---------- */
+html[data-theme="neon-studio"] {
+  --accent: #2563eb;
+  --ring: #2563eb;
+  --chart-1: #2563eb;
+  --sidebar-primary: #2563eb;
+  --sidebar-ring: #2563eb;
+}
+html[data-theme="neon-studio"] .bg-\[\#6366f1\] { background-color: #2563eb !important; }
+html[data-theme="neon-studio"] .bg-\[\#5558e3\] { background-color: #1d4ed8 !important; }
+html[data-theme="neon-studio"] .hover\:bg-\[\#5558e3\]:hover { background-color: #1d4ed8 !important; }
+html[data-theme="neon-studio"] .border-\[\#6366f1\] { border-color: #3b82f6 !important; }
+html[data-theme="neon-studio"] .hover\:border-\[\#6366f1\]:hover { border-color: #60a5fa !important; }
+html[data-theme="neon-studio"] .text-\[\#6366f1\] { color: #60a5fa !important; }
+html[data-theme="neon-studio"] .text-\[\#818cf8\] { color: #93c5fd !important; }
+html[data-theme="neon-studio"] .ring-\[\#6366f1\] { --tw-ring-color: #2563eb !important; }
+html[data-theme="neon-studio"] .from-\[\#6366f1\] { --tw-gradient-from: #2563eb !important; }
+html[data-theme="neon-studio"] .to-\[\#6366f1\] { --tw-gradient-to: #2563eb !important; }
+html[data-theme="neon-studio"] .to-\[\#8b5cf6\] { --tw-gradient-to: #8b5cf6 !important; }
+html[data-theme="neon-studio"] .via-\[\#7c3aed\] { --tw-gradient-via: #7c3aed !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html[data-theme="neon-studio"] .text-\[\#8b5cf6\] { color: #a78bfa !important; }
+html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/5 { background-color: color-mix(in oklab, #2563eb 5%, transparent) !important; }
+html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/10 { background-color: color-mix(in oklab, #2563eb 10%, transparent) !important; }
+html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/15 { background-color: color-mix(in oklab, #2563eb 15%, transparent) !important; }
+html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/20 { background-color: color-mix(in oklab, #2563eb 20%, transparent) !important; }
+html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/30 { background-color: color-mix(in oklab, #2563eb 30%, transparent) !important; }
+html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/50 { background-color: color-mix(in oklab, #2563eb 50%, transparent) !important; }
+html[data-theme="neon-studio"] .border-\[\#6366f1\]\/30 { border-color: color-mix(in oklab, #3b82f6 30%, transparent) !important; }
+html[data-theme="neon-studio"] .border-\[\#6366f1\]\/50 { border-color: color-mix(in oklab, #3b82f6 50%, transparent) !important; }
+html[data-theme="neon-studio"] [style*="background-color: rgb(99, 102, 241)"] { background-color: #2563eb !important; }
+html[data-theme="neon-studio"] [style*="color: rgb(99, 102, 241)"]:not([style*="background-color: rgb(99, 102, 241)"]) { color: #60a5fa !important; }
+html[data-theme="neon-studio"] .theme-glow {
+  background-image:
+    radial-gradient(ellipse 70% 50% at 10% 0%, rgba(37,99,235,0.35), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 100% 100%, rgba(124,58,237,0.22), transparent 60%);
+  mix-blend-mode: screen;
+}
+
+/* ---------- C. Studio Minimal : noir sobre + indigo précis, sans violet ---------- */
+html[data-theme="minimal"] {
+  --background: #0a0a0a;
+  --card: #141414;
+  --popover: #141414;
+  --secondary: #1e1e1e;
+  --muted: #1e1e1e;
+  --accent: #4f46e5;
+  --border: #1e1e1e;
+  --input: #1e1e1e;
+  --ring: #4f46e5;
+  --chart-1: #4f46e5;
+  --chart-5: #4f46e5;
+  --sidebar: #141414;
+  --sidebar-primary: #4f46e5;
+  --sidebar-accent: #1e1e1e;
+  --sidebar-border: #1e1e1e;
+  --sidebar-ring: #4f46e5;
+}
+html[data-theme="minimal"] .bg-\[\#121212\] { background-color: #0a0a0a !important; }
+html[data-theme="minimal"] .bg-\[\#1a1a1a\] { background-color: #141414 !important; }
+html[data-theme="minimal"] .bg-\[\#2a2a2a\] { background-color: #1e1e1e !important; }
+html[data-theme="minimal"] .bg-\[\#3a3a3a\] { background-color: #282828 !important; }
+html[data-theme="minimal"] .hover\:bg-\[\#1a1a1a\]:hover { background-color: #141414 !important; }
+html[data-theme="minimal"] .hover\:bg-\[\#2a2a2a\]:hover { background-color: #1e1e1e !important; }
+html[data-theme="minimal"] .hover\:bg-\[\#3a3a3a\]:hover { background-color: #282828 !important; }
+html[data-theme="minimal"] .bg-\[\#2a2a3a\] { background-color: #1c1c1e !important; }
+html[data-theme="minimal"] .bg-\[\#222\] { background-color: #0c0c0c !important; }
+html[data-theme="minimal"] .hover\:bg-\[\#222\]:hover { background-color: #0c0c0c !important; }
+html[data-theme="minimal"] .bg-\[\#0d0d0d\] { background-color: #070707 !important; }
+html[data-theme="minimal"] .border-\[\#1a1a1a\] { border-color: #141414 !important; }
+html[data-theme="minimal"] .border-\[\#4a4a4a\] { border-color: #333333 !important; }
+html[data-theme="minimal"] .border-\[\#2a2a2a\] { border-color: #1e1e1e !important; }
+html[data-theme="minimal"] .border-\[\#3a3a3a\] { border-color: #282828 !important; }
+html[data-theme="minimal"] .hover\:border-\[\#3a3a3a\]:hover { border-color: #282828 !important; }
+html[data-theme="minimal"] .hover\:border-\[\#4a4a4a\]:hover { border-color: #333333 !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\] { background-color: #4f46e5 !important; }
+html[data-theme="minimal"] .bg-\[\#5558e3\] { background-color: #4338ca !important; }
+html[data-theme="minimal"] .hover\:bg-\[\#5558e3\]:hover { background-color: #4338ca !important; }
+html[data-theme="minimal"] .border-\[\#6366f1\] { border-color: #6366f1 !important; }
+html[data-theme="minimal"] .hover\:border-\[\#6366f1\]:hover { border-color: #818cf8 !important; }
+html[data-theme="minimal"] .text-\[\#6366f1\] { color: #818cf8 !important; }
+html[data-theme="minimal"] .text-\[\#818cf8\] { color: #818cf8 !important; }
+html[data-theme="minimal"] .ring-\[\#6366f1\] { --tw-ring-color: #4f46e5 !important; }
+html[data-theme="minimal"] .from-\[\#6366f1\] { --tw-gradient-from: #4f46e5 !important; }
+html[data-theme="minimal"] .to-\[\#6366f1\] { --tw-gradient-to: #4f46e5 !important; }
+html[data-theme="minimal"] .to-\[\#8b5cf6\] { --tw-gradient-to: #4338ca !important; }
+html[data-theme="minimal"] .via-\[\#7c3aed\] { --tw-gradient-via: #4f46e5 !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html[data-theme="minimal"] .text-\[\#8b5cf6\] { color: #818cf8 !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\]\/5 { background-color: color-mix(in oklab, #4f46e5 5%, transparent) !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\]\/10 { background-color: color-mix(in oklab, #4f46e5 10%, transparent) !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\]\/15 { background-color: color-mix(in oklab, #4f46e5 15%, transparent) !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\]\/20 { background-color: color-mix(in oklab, #4f46e5 20%, transparent) !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\]\/30 { background-color: color-mix(in oklab, #4f46e5 30%, transparent) !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\]\/50 { background-color: color-mix(in oklab, #4f46e5 50%, transparent) !important; }
+html[data-theme="minimal"] .border-\[\#6366f1\]\/30 { border-color: color-mix(in oklab, #6366f1 30%, transparent) !important; }
+html[data-theme="minimal"] .border-\[\#6366f1\]\/50 { border-color: color-mix(in oklab, #6366f1 50%, transparent) !important; }
+html[data-theme="minimal"] [style*="background-color: rgb(99, 102, 241)"] { background-color: #4f46e5 !important; }
+html[data-theme="minimal"] [style*="color: rgb(99, 102, 241)"]:not([style*="background-color: rgb(99, 102, 241)"]) { color: #818cf8 !important; }
+html[data-theme="minimal"] .theme-glow {
+  background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black, transparent 70%);
 }

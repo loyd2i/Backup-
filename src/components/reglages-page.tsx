@@ -21,8 +21,13 @@ import {
   Sparkles,
   Bell,
   Gift,
+  Palette,
+  LayoutGrid,
+  Rows3,
 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
+import { THEMES, type ThemeId, getStoredTheme, applyTheme } from '@/lib/theme';
+import { type NavStyle, getStoredNavStyle, setStoredNavStyle } from '@/lib/nav-preference';
 import { PLATFORM_COMMISSION_RATE, ARTIST_COMMISSION_RATE } from '@/lib/tax-config';
 import { SUBSCRIPTION_PLANS, type SubscriptionPlan } from '@/lib/subscription-config';
 import { ONELIB_SUBSCRIPTION_PLANS, type OnelibSubscriptionPlan } from '@/lib/onelib-config';
@@ -84,6 +89,8 @@ export default function ReglagesPage() {
   const [pushLoading, setPushLoading] = useState(false);
   const [pushError, setPushError] = useState<string | null>(null);
   const [pushSupported, setPushSupported] = useState(false);
+  const [selectedTheme, setSelectedTheme] = useState<ThemeId>('default');
+  const [navStyle, setNavStyle] = useState<NavStyle>('bars');
   const [referralData, setReferralData] = useState<{
     referralCode: string;
     referrals: { id: string; referredUserName: string; referredUserRole: string; isActive: boolean; createdAt: string }[];
@@ -108,6 +115,23 @@ export default function ReglagesPage() {
       if (data.referralCode) setReferralData(data);
     }).catch(() => {});
   }, [user]);
+
+  // Lu après montage seulement (localStorage) pour que le rendu serveur et
+  // le premier rendu client restent identiques.
+  useEffect(() => {
+    setSelectedTheme(getStoredTheme());
+    setNavStyle(getStoredNavStyle());
+  }, []);
+
+  const handleSelectTheme = (id: ThemeId) => {
+    setSelectedTheme(id);
+    applyTheme(id);
+  };
+
+  const handleSelectNavStyle = (style: NavStyle) => {
+    setNavStyle(style);
+    setStoredNavStyle(style);
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -644,6 +668,81 @@ export default function ReglagesPage() {
           </div>
         </div>
       )}
+
+      {/* Apparence */}
+      <div className="mb-8 bg-[#1a1a1a] rounded-xl p-6 border border-[#2a2a2a]">
+        <h2 className="text-white font-semibold mb-1 flex items-center gap-2">
+          <Palette className="w-5 h-5 text-[#6366f1]" />
+          Apparence
+        </h2>
+        <p className="text-gray-500 text-sm mb-4">
+          Choisis le thème visuel de l&apos;application sur cet appareil. Logos et photos restent les mêmes.
+        </p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {THEMES.map((theme) => {
+            const isActive = selectedTheme === theme.id;
+            return (
+              <button
+                key={theme.id}
+                onClick={() => handleSelectTheme(theme.id)}
+                className={`text-left rounded-xl border p-3 transition-colors ${
+                  isActive ? 'border-[#6366f1] bg-[#6366f1]/10' : 'border-[#2a2a2a] hover:border-[#3a3a3a]'
+                }`}
+              >
+                <div className="flex gap-1 mb-2">
+                  {theme.swatches.map((hex, i) => (
+                    <span
+                      key={i}
+                      className="w-5 h-5 rounded-full border border-white/10"
+                      style={{ backgroundColor: hex }}
+                    />
+                  ))}
+                </div>
+                <p className="text-white text-sm font-medium">{theme.name}</p>
+                <p className="text-gray-500 text-xs mt-0.5">{theme.description}</p>
+                {isActive && (
+                  <p className="text-[#6366f1] text-xs font-medium mt-2 flex items-center gap-1">
+                    <Check className="w-3 h-3" /> Actif
+                  </p>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-6 pt-6 border-t border-[#2a2a2a]">
+          <p className="text-white font-medium text-sm mb-1">Navigation mobile</p>
+          <p className="text-gray-500 text-xs mb-3">
+            Visible uniquement sur téléphone - la barre latérale desktop ne change pas.
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              onClick={() => handleSelectNavStyle('bars')}
+              className={`flex items-center gap-2 rounded-xl border p-3 transition-colors ${
+                navStyle === 'bars' ? 'border-[#6366f1] bg-[#6366f1]/10' : 'border-[#2a2a2a] hover:border-[#3a3a3a]'
+              }`}
+            >
+              <Rows3 className="w-4 h-4 text-gray-300 flex-shrink-0" />
+              <span className="text-left">
+                <span className="text-white text-sm font-medium block">Barres classiques</span>
+                <span className="text-gray-500 text-xs">Onglets en bas (actuel)</span>
+              </span>
+            </button>
+            <button
+              onClick={() => handleSelectNavStyle('grid')}
+              className={`flex items-center gap-2 rounded-xl border p-3 transition-colors ${
+                navStyle === 'grid' ? 'border-[#6366f1] bg-[#6366f1]/10' : 'border-[#2a2a2a] hover:border-[#3a3a3a]'
+              }`}
+            >
+              <LayoutGrid className="w-4 h-4 text-gray-300 flex-shrink-0" />
+              <span className="text-left">
+                <span className="text-white text-sm font-medium block">Menu carré</span>
+                <span className="text-gray-500 text-xs">Bouton flottant, façon iPhone</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* Notifications push */}
       {pushSupported && (

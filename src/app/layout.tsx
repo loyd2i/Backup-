@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { SITE_URL } from "@/lib/site-config";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 
 const geistSans = Inter({
   variable: "--font-geist-sans",
@@ -50,6 +52,12 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
+        {/* Pose data-theme avant le premier rendu pour éviter un flash du
+            thème par défaut si l'utilisateur a choisi un autre thème
+            (Réglages > Apparence). Next.js hisse ce script dans <head>. */}
+        <Script id="theme-init" strategy="beforeInteractive">
+          {THEME_INIT_SCRIPT}
+        </Script>
         {children}
         <Toaster />
       </body>

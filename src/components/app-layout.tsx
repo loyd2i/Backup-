@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useAppStore, PageType } from '@/lib/store';
 import { Home, Calendar, Music, MessageSquare, Settings, Menu, X, MessageCircle, Building2, Users, FileText, BarChart3, Cast, Share2, ShoppingBag } from 'lucide-react';
 import NotificationBell from './notification-bell';
+import MobileGridNav from './mobile-grid-nav';
+import { getStoredNavStyle, NAV_STYLE_CHANGE_EVENT, type NavStyle } from '@/lib/nav-preference';
 
 // Petit badge rouge façon "non lus", réutilisé sur l'icône Messagerie (vrais
 // messages non lus) et Forum Son (réponses non lues à vos posts, dérivées
@@ -48,6 +50,29 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
   const navItems = isStudioMode ? studioNavItems : artistNavItems;
   const [messagesUnread, setMessagesUnread] = useState(0);
   const [forumUnread, setForumUnread] = useState(0);
+  const [navStyle, setNavStyle] = useState<NavStyle>('bars');
+
+  // Lu après montage seulement (localStorage) pour que le rendu serveur et
+  // le premier rendu client restent identiques.
+  useEffect(() => {
+    setNavStyle(getStoredNavStyle());
+    const handleChange = (e: Event) => setNavStyle((e as CustomEvent<NavStyle>).detail);
+    window.addEventListener(NAV_STYLE_CHANGE_EVENT, handleChange);
+    return () => window.removeEventListener(NAV_STYLE_CHANGE_EVENT, handleChange);
+  }, []);
+
+  // Les 5 destinations principales + les 4 raccourcis d'en-tête (Forum,
+  // E-Studio, Onelib, Marketplace), réunis pour le menu carré mobile.
+  const gridNavItems = [
+    ...navItems.map((item) => ({
+      ...item,
+      badge: item.id === 'messagerie' ? messagesUnread : undefined,
+    })),
+    { id: 'forum' as PageType, label: 'Forum Son', icon: MessageCircle, badge: forumUnread },
+    { id: 'e-studio' as PageType, label: 'E-Studio', icon: Cast },
+    { id: 'onelib' as PageType, label: 'Onelib', icon: Share2 },
+    { id: 'marketplace' as PageType, label: 'Marketplace', icon: ShoppingBag },
+  ];
 
   useEffect(() => {
     if (!user) return;
@@ -105,17 +130,10 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
       />
       {/* Dark overlay for better contrast */}
       <div className={`fixed inset-0 z-0 pointer-events-none bg-gradient-to-b ${bgOverlay}`} />
-      {/* Lueur bleu/violet "Néon Studio" par-dessus la photo, en mode screen
-          pour l'éclairer sans la cacher - garde l'image telle quelle. */}
-      <div
-        className="fixed inset-0 z-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 70% 50% at 10% 0%, rgba(37,99,235,0.35), transparent 60%), ' +
-            'radial-gradient(ellipse 60% 45% at 100% 100%, rgba(124,58,237,0.22), transparent 60%)',
-          mixBlendMode: 'screen',
-        }}
-      />
+      {/* Lueur/texture par-dessus la photo, propre à chaque thème choisi en
+          Réglages > Apparence (voir .theme-glow dans globals.css) - invisible
+          par défaut, ne remplace jamais la photo elle-même. */}
+      <div className="fixed inset-0 z-0 pointer-events-none theme-glow" />
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex fixed left-0 top-0 bottom-0 w-64 bg-[#1a1a1a] border-r border-[#2a2a2a] flex-col z-40">
         {/* Logo - Cliquable pour revenir au menu */}
@@ -256,7 +274,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
             )}
             <button
               onClick={() => handleNavClick('forum')}
-              className={`p-2 rounded-lg transition-colors ${
+              className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : ''} ${
                 currentPage === 'forum'
                   ? 'bg-[#6366f1] text-white'
                   : 'text-gray-400 hover:text-white hover:bg-[#2a2a2a]'
@@ -269,7 +287,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
             </button>
             <button
               onClick={() => handleNavClick('e-studio')}
-              className={`p-2 rounded-lg transition-colors ${
+              className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : ''} ${
                 currentPage === 'e-studio'
                   ? 'bg-[#6366f1] text-white'
                   : 'text-gray-400 hover:text-white hover:bg-[#2a2a2a]'
@@ -280,7 +298,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
             </button>
             <button
               onClick={() => handleNavClick('onelib')}
-              className={`p-2 rounded-lg transition-colors ${
+              className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : ''} ${
                 currentPage === 'onelib'
                   ? 'bg-[#6366f1] text-white'
                   : 'text-gray-400 hover:text-white hover:bg-[#2a2a2a]'
@@ -291,7 +309,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
             </button>
             <button
               onClick={() => handleNavClick('marketplace')}
-              className={`p-2 rounded-lg transition-colors ${
+              className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : ''} ${
                 currentPage === 'marketplace'
                   ? 'bg-[#6366f1] text-white'
                   : 'text-gray-400 hover:text-white hover:bg-[#2a2a2a]'
@@ -303,7 +321,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
             <NotificationBell />
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="p-2 text-white hover:bg-[#2a2a2a] rounded-lg transition-colors lg:hidden"
+              className={`p-2 text-white hover:bg-[#2a2a2a] rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden' : 'lg:hidden'}`}
             >
               {sidebarOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -311,8 +329,8 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
         </div>
       </header>
 
-      {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
+      {/* Mobile Sidebar Overlay - remplacé par le menu carré flottant en navStyle "grid" */}
+      {navStyle === 'bars' && sidebarOpen && (
         <div
           className="lg:hidden fixed inset-0 bg-black/50 z-40"
           onClick={() => setSidebarOpen(false)}
@@ -321,7 +339,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
 
       {/* Mobile Sidebar */}
       <aside
-        className={`lg:hidden fixed top-0 right-0 bottom-0 w-64 bg-[#1a1a1a] z-50 transform transition-transform duration-300 ${
+        className={`${navStyle === 'grid' ? 'hidden' : 'lg:hidden'} fixed top-0 right-0 bottom-0 w-64 bg-[#1a1a1a] z-50 transform transition-transform duration-300 ${
           sidebarOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
@@ -428,35 +446,46 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
         </div>
       </main>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-[#1a1a1a] border-t border-[#2a2a2a] px-2 py-2 z-40">
-        <div className="flex justify-around items-center max-w-lg mx-auto">
-          {navItems.slice(0, 5).map((item) => {
-            const Icon = item.icon;
-            const isActive = currentPage === item.id;
+      {/* Mobile Bottom Navigation - remplacée par le menu carré flottant en navStyle "grid" */}
+      {navStyle === 'bars' && (
+        <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-[#1a1a1a] border-t border-[#2a2a2a] px-2 py-2 z-40">
+          <div className="flex justify-around items-center max-w-lg mx-auto">
+            {navItems.slice(0, 5).map((item) => {
+              const Icon = item.icon;
+              const isActive = currentPage === item.id;
 
-            return (
-              <button
-                key={item.id}
-                onClick={() => handleNavClick(item.id)}
-                className={`flex flex-col items-center justify-center py-2 px-2 rounded-lg transition-all ${
-                  isActive
-                    ? isStudioMode ? 'text-[#f59e0b]' : 'text-[#6366f1]'
-                    : 'text-gray-500 hover:text-gray-300'
-                }`}
-              >
-                <span className="relative">
-                  <Icon className={`w-5 h-5 mb-1 ${isActive ? 'stroke-[2.5]' : ''}`} />
-                  {item.id === 'messagerie' && <NavUnreadBadge count={messagesUnread} />}
-                </span>
-                <span className={`text-[10px] ${isActive ? 'font-medium' : ''}`}>
-                  {item.label.split(' ')[0]}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleNavClick(item.id)}
+                  className={`flex flex-col items-center justify-center py-2 px-2 rounded-lg transition-all ${
+                    isActive
+                      ? isStudioMode ? 'text-[#f59e0b]' : 'text-[#6366f1]'
+                      : 'text-gray-500 hover:text-gray-300'
+                  }`}
+                >
+                  <span className="relative">
+                    <Icon className={`w-5 h-5 mb-1 ${isActive ? 'stroke-[2.5]' : ''}`} />
+                    {item.id === 'messagerie' && <NavUnreadBadge count={messagesUnread} />}
+                  </span>
+                  <span className={`text-[10px] ${isActive ? 'font-medium' : ''}`}>
+                    {item.label.split(' ')[0]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
+
+      {navStyle === 'grid' && (
+        <MobileGridNav
+          items={gridNavItems}
+          currentPage={currentPage}
+          isStudioMode={isStudioMode}
+          onNavigate={handleNavClick}
+        />
+      )}
     </div>
   );
 }

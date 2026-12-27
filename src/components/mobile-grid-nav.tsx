@@ -1,0 +1,87 @@
+'use client';
+
+import { useState } from 'react';
+import { LayoutGrid, X } from 'lucide-react';
+import { PageType } from '@/lib/store';
+
+export interface GridNavItem {
+  id: PageType;
+  label: string;
+  icon: React.ElementType;
+  badge?: number;
+}
+
+interface Props {
+  items: GridNavItem[];
+  currentPage: PageType;
+  isStudioMode?: boolean;
+  onNavigate: (page: PageType) => void;
+}
+
+// Bouton flottant façon "AssistiveTouch" iOS : un carré qui s'ouvre sur une
+// grille d'icônes carrées plutôt que la barre d'onglets classique - pensé
+// pour mobile (voir Réglages > Apparence > Navigation), la sidebar desktop
+// n'est jamais concernée.
+export default function MobileGridNav({ items, currentPage, isStudioMode = false, onNavigate }: Props) {
+  const [open, setOpen] = useState(false);
+  const accent = isStudioMode ? '#f59e0b' : '#6366f1';
+
+  const handleSelect = (page: PageType) => {
+    onNavigate(page);
+    setOpen(false);
+  };
+
+  return (
+    <>
+      {open && (
+        <div
+          className="lg:hidden fixed inset-0 bg-black/60 z-40"
+          onClick={() => setOpen(false)}
+        />
+      )}
+
+      {open && (
+        <div className="lg:hidden fixed inset-x-6 bottom-24 z-50 tab-fade-in">
+          <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-3xl p-5 shadow-2xl max-w-sm mx-auto">
+            <div className="grid grid-cols-3 gap-4">
+              {items.map((item) => {
+                const Icon = item.icon;
+                const isActive = currentPage === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleSelect(item.id)}
+                    className="flex flex-col items-center gap-1.5"
+                  >
+                    <span
+                      className="relative w-14 h-14 rounded-2xl flex items-center justify-center transition-colors"
+                      style={{ backgroundColor: isActive ? accent : '#2a2a2a' }}
+                    >
+                      <Icon className={`w-6 h-6 ${isActive ? 'text-white stroke-[2.5]' : 'text-gray-300'}`} />
+                      {!!item.badge && item.badge > 0 && (
+                        <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-[#ef4444] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                          {item.badge > 9 ? '9+' : item.badge}
+                        </span>
+                      )}
+                    </span>
+                    <span className={`text-[11px] text-center leading-tight ${isActive ? 'text-white font-medium' : 'text-gray-400'}`}>
+                      {item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="lg:hidden fixed bottom-6 right-6 z-50 w-14 h-14 rounded-2xl bg-[#1a1a1a]/90 backdrop-blur-md border border-[#3a3a3a] shadow-2xl flex items-center justify-center active:scale-95 transition-transform"
+        aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+      >
+        {open ? <X className="w-6 h-6 text-white" /> : <LayoutGrid className="w-6 h-6" style={{ color: accent }} />}
+      </button>
+    </>
+  );
+}
