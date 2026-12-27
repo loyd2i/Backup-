@@ -90,6 +90,7 @@ export async function getCurrentUser(): Promise<{
   id: string; email: string; name: string; role: string; phone?: string | null; avatar?: string | null;
   bio?: string | null; city?: string | null; genre?: string | null;
   instagram?: string | null; spotify?: string | null; soundcloud?: string | null; youtube?: string | null; website?: string | null;
+  backgroundUrl?: string | null; onboardingSeenAt?: Date | null;
 } | null> {
   try {
     const cookieStore = await cookies();
@@ -106,6 +107,7 @@ export async function getCurrentUser(): Promise<{
         id: true, email: true, name: true, role: true, phone: true, avatar: true,
         bio: true, city: true, genre: true,
         instagram: true, spotify: true, soundcloud: true, youtube: true, website: true,
+        backgroundUrl: true, onboardingSeenAt: true,
       }
     });
 

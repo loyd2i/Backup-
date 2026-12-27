@@ -9,6 +9,8 @@ interface User {
   role: string;
   phone?: string | null;
   avatar?: string | null;
+  backgroundUrl?: string | null;
+  onboardingSeenAt?: string | null;
 }
 
 interface Studio {

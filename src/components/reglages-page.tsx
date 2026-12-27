@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   User,
   Mail,
@@ -24,10 +24,13 @@ import {
   Palette,
   LayoutGrid,
   Rows3,
+  Image as ImageIcon,
+  HelpCircle,
 } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import { THEMES, type ThemeId, getStoredTheme, applyTheme } from '@/lib/theme';
 import { type NavStyle, getStoredNavStyle, setStoredNavStyle } from '@/lib/nav-preference';
+import { ONBOARDING_REPLAY_EVENT } from '@/lib/onboarding';
 import { PLATFORM_COMMISSION_RATE, ARTIST_COMMISSION_RATE } from '@/lib/tax-config';
 import { SUBSCRIPTION_PLANS, type SubscriptionPlan } from '@/lib/subscription-config';
 import { ONELIB_SUBSCRIPTION_PLANS, type OnelibSubscriptionPlan } from '@/lib/onelib-config';
@@ -91,6 +94,8 @@ export default function ReglagesPage() {
   const [pushSupported, setPushSupported] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState<ThemeId>('default');
   const [navStyle, setNavStyle] = useState<NavStyle>('bars');
+  const [isUploadingBackground, setIsUploadingBackground] = useState(false);
+  const backgroundInputRef = useRef<HTMLInputElement>(null);
   const [referralData, setReferralData] = useState<{
     referralCode: string;
     referrals: { id: string; referredUserName: string; referredUserRole: string; isActive: boolean; createdAt: string }[];
@@ -379,6 +384,40 @@ export default function ReglagesPage() {
     }
   };
 
+  const handleBackgroundSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setIsUploadingBackground(true);
+    try {
+      const uploadData = new FormData();
+      uploadData.append('file', file);
+      const res = await fetch('/api/user/upload', { method: 'POST', body: uploadData });
+      if (res.ok) {
+        const data = await res.json();
+        if (user) setUser({ ...user, backgroundUrl: data.url });
+      }
+    } catch (error) {
+      console.error('Erreur upload fond:', error);
+    } finally {
+      setIsUploadingBackground(false);
+    }
+  };
+
+  const handleRemoveBackground = async () => {
+    try {
+      await fetch('/api/user', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ backgroundUrl: null }),
+      });
+      if (user) setUser({ ...user, backgroundUrl: null });
+    } catch (error) {
+      console.error('Erreur suppression fond:', error);
+    }
+  };
+
   const handleLogout = async () => {
     try {
       await fetch('/api/auth/logout', { method: 'POST' });
@@ -460,6 +499,12 @@ export default function ReglagesPage() {
         { icon: Shield, label: 'Chiffrement des données', comingSoon: true },
       ],
     },
+    {
+      title: 'Aide',
+      items: [
+        { icon: HelpCircle, label: 'Revoir le didacticiel', action: () => window.dispatchEvent(new CustomEvent(ONBOARDING_REPLAY_EVENT)) },
+      ],
+    },
   ];
 
   return (
@@ -532,6 +577,46 @@ export default function ReglagesPage() {
               <>
                 <div className="pt-2 border-t border-[#2a2a2a]">
                   <p className="text-gray-400 text-sm mb-3">Fiche publique artiste</p>
+                </div>
+                <div>
+                  <label className="text-gray-400 text-sm mb-2 block flex items-center gap-2">
+                    <ImageIcon className="w-4 h-4" /> Fond d&apos;écran personnalisé
+                  </label>
+                  <p className="text-gray-500 text-xs mb-3">
+                    Remplace le fond bleu par défaut de l&apos;application. Visible uniquement par vous.
+                  </p>
+                  <input
+                    ref={backgroundInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleBackgroundSelected}
+                  />
+                  <div className="flex items-center gap-3">
+                    {user?.backgroundUrl && (
+                      <div className="w-20 aspect-video bg-[#2a2a2a] rounded-lg overflow-hidden flex-shrink-0">
+                        <div
+                          className="w-full h-full bg-cover bg-center"
+                          style={{ backgroundImage: `url(${user.backgroundUrl})` }}
+                        />
+                      </div>
+                    )}
+                    <button
+                      onClick={() => backgroundInputRef.current?.click()}
+                      disabled={isUploadingBackground}
+                      className="px-4 py-2 bg-[#2a2a2a] text-white text-sm rounded-lg hover:bg-[#3a3a3a] transition-colors disabled:opacity-50"
+                    >
+                      {isUploadingBackground ? 'Envoi...' : user?.backgroundUrl ? 'Changer' : 'Ajouter une photo'}
+                    </button>
+                    {user?.backgroundUrl && (
+                      <button
+                        onClick={handleRemoveBackground}
+                        className="px-3 py-2 text-gray-400 text-sm rounded-lg hover:text-white hover:bg-[#2a2a2a] transition-colors"
+                      >
+                        Retirer
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label className="text-gray-400 text-sm mb-2 block">Bio</label>

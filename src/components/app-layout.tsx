@@ -5,7 +5,9 @@ import { useAppStore, PageType } from '@/lib/store';
 import { Home, Calendar, Music, MessageSquare, Settings, Menu, X, MessageCircle, Building2, Users, FileText, BarChart3, Cast, Share2, ShoppingBag } from 'lucide-react';
 import NotificationBell from './notification-bell';
 import MobileGridNav from './mobile-grid-nav';
+import OnboardingTour from './onboarding-tour';
 import { getStoredNavStyle, NAV_STYLE_CHANGE_EVENT, type NavStyle } from '@/lib/nav-preference';
+import { ONBOARDING_REPLAY_EVENT } from '@/lib/onboarding';
 
 // Petit badge rouge façon "non lus", réutilisé sur l'icône Messagerie (vrais
 // messages non lus) et Forum Son (réponses non lues à vos posts, dérivées
@@ -45,12 +47,27 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
   const currentPage = useAppStore((state) => state.currentPage);
   const setCurrentPage = useAppStore((state) => state.setCurrentPage);
   const user = useAppStore((state) => state.user);
+  const setUser = useAppStore((state) => state.setUser);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navItems = isStudioMode ? studioNavItems : artistNavItems;
   const [messagesUnread, setMessagesUnread] = useState(0);
   const [forumUnread, setForumUnread] = useState(0);
   const [navStyle, setNavStyle] = useState<NavStyle>('bars');
+  const [studioBackgroundUrl, setStudioBackgroundUrl] = useState<string | null>(null);
+
+  // En mode studio, le fond personnalisé appartient au studio (pas à
+  // l'utilisateur) : on va chercher celui que ce studio_owner possède.
+  useEffect(() => {
+    if (!isStudioMode || !user) return;
+    fetch('/api/studios')
+      .then((res) => res.json())
+      .then((data) => {
+        const owned = (data.studios || []).find((s: { ownerId?: string; backgroundUrl?: string | null }) => s.ownerId === user.id);
+        setStudioBackgroundUrl(owned?.backgroundUrl || null);
+      })
+      .catch(() => {});
+  }, [isStudioMode, user]);
 
   // Lu après montage seulement (localStorage) pour que le rendu serveur et
   // le premier rendu client restent identiques.
@@ -60,6 +77,37 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
     window.addEventListener(NAV_STYLE_CHANGE_EVENT, handleChange);
     return () => window.removeEventListener(NAV_STYLE_CHANGE_EVENT, handleChange);
   }, []);
+
+  // Didacticiel d'accueil : affiché une seule fois, à la toute première
+  // connexion (onboardingSeenAt encore vide côté serveur), et rouvrable à
+  // tout moment depuis Réglages > Revoir le didacticiel (voir onboarding.ts).
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  useEffect(() => {
+    if (user && !user.onboardingSeenAt) setShowOnboarding(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
+
+  useEffect(() => {
+    const handleReplay = () => setShowOnboarding(true);
+    window.addEventListener(ONBOARDING_REPLAY_EVENT, handleReplay);
+    return () => window.removeEventListener(ONBOARDING_REPLAY_EVENT, handleReplay);
+  }, []);
+
+  const handleCloseOnboarding = () => {
+    setShowOnboarding(false);
+    if (user && !user.onboardingSeenAt) {
+      fetch('/api/user', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ markOnboardingSeen: true }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.user) setUser({ ...user, onboardingSeenAt: data.user.onboardingSeenAt });
+        })
+        .catch(() => {});
+    }
+  };
 
   // Les 5 destinations principales + les 4 raccourcis d'en-tête (Forum,
   // E-Studio, Onelib, Marketplace), réunis pour le menu carré mobile.
@@ -109,7 +157,9 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
   };
 
   // Background image based on mode
-  const bgImage = isStudioMode ? '/background-studio.jpg' : '/background.jpg';
+  const bgImage = isStudioMode
+    ? (studioBackgroundUrl || '/background-studio.jpg')
+    : (user?.backgroundUrl || '/background.jpg');
   const bgOverlay = isStudioMode 
     ? 'from-[#121212]/30 via-transparent to-[#121212]/50' 
     : 'from-[#121212]/20 via-transparent to-[#121212]/40';
@@ -274,7 +324,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
             )}
             <button
               onClick={() => handleNavClick('forum')}
-              className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : ''} ${
+              className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : 'hidden sm:inline-flex'} ${
                 currentPage === 'forum'
                   ? 'bg-[#6366f1] text-white'
                   : 'text-gray-400 hover:text-white hover:bg-[#2a2a2a]'
@@ -287,7 +337,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
             </button>
             <button
               onClick={() => handleNavClick('e-studio')}
-              className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : ''} ${
+              className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : 'hidden sm:inline-flex'} ${
                 currentPage === 'e-studio'
                   ? 'bg-[#6366f1] text-white'
                   : 'text-gray-400 hover:text-white hover:bg-[#2a2a2a]'
@@ -298,7 +348,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
             </button>
             <button
               onClick={() => handleNavClick('onelib')}
-              className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : ''} ${
+              className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : 'hidden sm:inline-flex'} ${
                 currentPage === 'onelib'
                   ? 'bg-[#6366f1] text-white'
                   : 'text-gray-400 hover:text-white hover:bg-[#2a2a2a]'
@@ -309,7 +359,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
             </button>
             <button
               onClick={() => handleNavClick('marketplace')}
-              className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : ''} ${
+              className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : 'hidden sm:inline-flex'} ${
                 currentPage === 'marketplace'
                   ? 'bg-[#6366f1] text-white'
                   : 'text-gray-400 hover:text-white hover:bg-[#2a2a2a]'
@@ -485,6 +535,10 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
           isStudioMode={isStudioMode}
           onNavigate={handleNavClick}
         />
+      )}
+
+      {showOnboarding && (
+        <OnboardingTour isStudioMode={isStudioMode} onClose={handleCloseOnboarding} />
       )}
     </div>
   );

@@ -40,10 +40,14 @@ export async function POST(
     await writeFile(path.join(uploadsDir, fileName), buffer);
 
     const url = `/uploads/studios/${fileName}`;
+    const data =
+      type === 'cover' ? { coverUrl: url }
+      : type === 'background' ? { backgroundUrl: url }
+      : { imageUrl: url };
     const updated = await prisma.studio.update({
       where: { id: studio.id },
-      data: type === 'cover' ? { coverUrl: url } : { imageUrl: url },
-      select: { id: true, imageUrl: true, coverUrl: true },
+      data,
+      select: { id: true, imageUrl: true, coverUrl: true, backgroundUrl: true },
     });
 
     return NextResponse.json({ url, studio: updated });

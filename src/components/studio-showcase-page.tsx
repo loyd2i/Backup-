@@ -4,10 +4,11 @@ import { useEffect, useState, useRef } from 'react';
 import {
   MapPin, Star, Clock, Phone, Globe, Instagram, Twitter, Facebook, Youtube, Music, Headphones,
   Camera, Calendar, ChevronLeft, ChevronRight, X, Plus, GripVertical, Pencil, ExternalLink,
-  Share2, Heart, Play, Pause
+  Share2, Heart, Play, Pause, Palette, Image as ImageIcon
 } from 'lucide-react';
 import { SUPPORTED_COUNTRIES } from '@/lib/tax-config';
 import VerifiedBadge from './ui/verified-badge';
+import { getStudioAccentVars, STUDIO_ACCENT_PRESETS } from '@/lib/accent-color';
 
 interface StudioPhoto {
   id: string;
@@ -48,6 +49,8 @@ interface Studio {
   eStudioPricePerHour?: number | null;
   rating: number;
   imageUrl: string | null;
+  backgroundUrl: string | null;
+  accentColor: string | null;
   equipment: string | null;
   capacity: number | null;
   phone: string | null;
@@ -217,8 +220,13 @@ export default function StudioShowcasePage({ studioId, isOwner = false, onBook }
     ...(studio.photos || []).sort((a, b) => a.order - b.order)
   ];
 
+  const { accent: studioAccent, accentHover: studioAccentHover } = getStudioAccentVars(studio.accentColor);
+
   return (
-    <div className="min-h-screen bg-[#121212]">
+    <div
+      className="studio-accent-scope min-h-screen bg-[#121212]"
+      style={{ '--studio-accent': studioAccent, '--studio-accent-hover': studioAccentHover } as React.CSSProperties}
+    >
       <audio ref={audioRef} onEnded={() => setPlayingTrack(null)} />
 
       {/* Hero Section with Photo Gallery */}
@@ -230,7 +238,7 @@ export default function StudioShowcasePage({ studioId, isOwner = false, onBook }
         >
           <div
             className="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105 bg-pan"
-            style={{ backgroundImage: `url(${studio.imageUrl || '/background-studio.jpg'})` }}
+            style={{ backgroundImage: `url(${studio.backgroundUrl || studio.imageUrl || '/background-studio.jpg'})` }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-transparent" />
 
@@ -623,6 +631,7 @@ function StudioEditModal({
     legalStatus: studio.legalStatus || '',
     vatNumber: studio.vatNumber || '',
     vatExempt: studio.vatExempt || false,
+    accentColor: studio.accentColor || '',
     eStudioPricePerHour: String(studio.eStudioPricePerHour ?? studio.pricePerHour),
     website: studio.website || '',
     instagram: studio.instagram || '',
@@ -638,6 +647,8 @@ function StudioEditModal({
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [isUploadingGalleryPhoto, setIsUploadingGalleryPhoto] = useState(false);
   const galleryInputRef = useRef<HTMLInputElement>(null);
+  const [isUploadingBackground, setIsUploadingBackground] = useState(false);
+  const backgroundInputRef = useRef<HTMLInputElement>(null);
 
   const handlePhotoSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -698,6 +709,46 @@ function StudioEditModal({
       onSave();
     } catch (error) {
       console.error('Erreur suppression photo galerie:', error);
+    }
+  };
+
+  const handleBackgroundSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setIsUploadingBackground(true);
+    try {
+      const uploadData = new FormData();
+      uploadData.append('file', file);
+      uploadData.append('type', 'background');
+      const res = await fetch(`/api/studios/${studio.id}/upload`, {
+        method: 'POST',
+        body: uploadData,
+      });
+      if (res.ok) {
+        onSave();
+      } else {
+        const data = await res.json().catch(() => ({}));
+        console.error('Erreur upload fond:', data.error);
+      }
+    } catch (error) {
+      console.error('Erreur upload fond:', error);
+    } finally {
+      setIsUploadingBackground(false);
+    }
+  };
+
+  const handleRemoveBackground = async () => {
+    try {
+      await fetch(`/api/studios/${studio.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ backgroundUrl: null }),
+      });
+      onSave();
+    } catch (error) {
+      console.error('Erreur suppression fond:', error);
     }
   };
 
@@ -826,6 +877,35 @@ function StudioEditModal({
                   onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                   className="w-full bg-[#2a2a2a] text-white rounded-lg p-3 border border-[#3a3a3a] min-h-[100px]"
                 />
+              </div>
+              <div>
+                <label className="text-gray-400 text-sm mb-2 block">Couleur de ma fiche</label>
+                <p className="text-gray-500 text-xs mb-3">
+                  S&apos;affiche sur votre fiche publique et dans la fenêtre que voient les artistes, quel que soit le thème qu&apos;ils ont choisi.
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {STUDIO_ACCENT_PRESETS.map((hex) => (
+                    <button
+                      key={hex}
+                      type="button"
+                      onClick={() => setFormData(prev => ({ ...prev, accentColor: hex }))}
+                      className={`w-8 h-8 rounded-full border-2 transition-transform ${
+                        (formData.accentColor || STUDIO_ACCENT_PRESETS[0]) === hex ? 'border-white scale-110' : 'border-transparent'
+                      }`}
+                      style={{ backgroundColor: hex }}
+                      aria-label={hex}
+                    />
+                  ))}
+                  <label className="w-8 h-8 rounded-full border-2 border-dashed border-gray-500 flex items-center justify-center cursor-pointer overflow-hidden relative">
+                    <input
+                      type="color"
+                      value={formData.accentColor || '#6366f1'}
+                      onChange={(e) => setFormData(prev => ({ ...prev, accentColor: e.target.value }))}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                    <Palette className="w-4 h-4 text-gray-400 pointer-events-none" />
+                  </label>
+                </div>
               </div>
               <div>
                 <label className="text-gray-400 text-sm mb-2 block">Équipement</label>
@@ -1068,6 +1148,47 @@ function StudioEditModal({
                       <Plus className="w-8 h-8 text-gray-500" />
                     )}
                   </button>
+                </div>
+              </div>
+
+              <div className="pt-6 border-t border-[#2a2a2a]">
+                <p className="text-white font-medium text-sm mb-1 flex items-center gap-2">
+                  <ImageIcon className="w-4 h-4" /> Fond d&apos;écran personnalisé
+                </p>
+                <p className="text-gray-400 text-sm mb-3">
+                  Remplace le fond bleu par défaut, dans l&apos;application comme sur votre fiche publique.
+                </p>
+                <input
+                  ref={backgroundInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleBackgroundSelected}
+                />
+                <div className="flex items-center gap-3">
+                  {studio.backgroundUrl && (
+                    <div className="w-24 aspect-video bg-[#2a2a2a] rounded-lg overflow-hidden relative flex-shrink-0">
+                      <div
+                        className="w-full h-full bg-cover bg-center"
+                        style={{ backgroundImage: `url(${studio.backgroundUrl})` }}
+                      />
+                    </div>
+                  )}
+                  <button
+                    onClick={() => backgroundInputRef.current?.click()}
+                    disabled={isUploadingBackground}
+                    className="px-4 py-2 bg-[#2a2a2a] text-white text-sm rounded-lg hover:bg-[#3a3a3a] transition-colors disabled:opacity-50"
+                  >
+                    {isUploadingBackground ? 'Envoi...' : studio.backgroundUrl ? 'Changer' : 'Ajouter une photo'}
+                  </button>
+                  {studio.backgroundUrl && (
+                    <button
+                      onClick={handleRemoveBackground}
+                      className="px-3 py-2 text-gray-400 text-sm rounded-lg hover:text-white hover:bg-[#2a2a2a] transition-colors"
+                    >
+                      Retirer
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

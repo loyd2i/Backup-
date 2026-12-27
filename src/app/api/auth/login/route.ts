@@ -76,7 +76,9 @@ export async function POST(request: NextRequest) {
         name: user.name,
         role: user.role,
         phone: user.phone,
-        avatar: user.avatar
+        avatar: user.avatar,
+        backgroundUrl: user.backgroundUrl,
+        onboardingSeenAt: user.onboardingSeenAt
       },
       message: 'Connexion réussie'
     });

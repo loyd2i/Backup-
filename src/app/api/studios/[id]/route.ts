@@ -179,7 +179,15 @@ export async function PATCH(
       return NextResponse.json({ error: 'Statut juridique invalide' }, { status: 400 });
     }
 
+    if (body.accentColor !== undefined && body.accentColor !== null && body.accentColor !== '' && !/^#[0-9a-fA-F]{6}$/.test(body.accentColor)) {
+      return NextResponse.json({ error: 'Couleur invalide (format hex attendu)' }, { status: 400 });
+    }
+
     const data: Record<string, unknown> = {};
+    // backgroundUrl ne se fixe que via /api/studios/[id]/upload (qui contrôle
+    // le fichier) ; seule une remise à null (retrait de la photo) est
+    // acceptée ici, pour ne pas permettre d'y mettre une URL arbitraire.
+    if (body.backgroundUrl === null) data.backgroundUrl = null;
     // Le badge "Studio vérifié" n'est valable que pour le SIRET exact qui a
     // été confirmé - un changement de SIRET doit repasser par une nouvelle
     // vérification plutôt que de garder le badge pour un numéro différent.
@@ -193,6 +201,7 @@ export async function PATCH(
     ]) {
       if (body[field] !== undefined) data[field] = body[field];
     }
+    if (body.accentColor !== undefined) data.accentColor = body.accentColor || null;
 
     if (body.eStudioPricePerHour !== undefined) {
       if (body.eStudioPricePerHour === null) {

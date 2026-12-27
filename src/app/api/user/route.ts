@@ -49,6 +49,13 @@ export async function PUT(request: NextRequest) {
         ...(soundcloud !== undefined ? { soundcloud } : {}),
         ...(youtube !== undefined ? { youtube } : {}),
         ...(website !== undefined ? { website } : {}),
+        // backgroundUrl ne se fixe que via /api/user/upload (qui contrôle le
+        // fichier) ; seule une remise à null (retrait de la photo) est
+        // acceptée ici, pour ne pas permettre d'y mettre une URL arbitraire.
+        ...(body.backgroundUrl === null ? { backgroundUrl: null } : {}),
+        // Posé une fois le didacticiel d'accueil fermé (voir onboarding-tour.tsx)
+        // pour qu'il ne se réaffiche plus automatiquement aux connexions suivantes.
+        ...(body.markOnboardingSeen === true ? { onboardingSeenAt: new Date() } : {}),
       }
     });
 
@@ -68,6 +75,8 @@ export async function PUT(request: NextRequest) {
         soundcloud: updated.soundcloud,
         youtube: updated.youtube,
         website: updated.website,
+        backgroundUrl: updated.backgroundUrl,
+        onboardingSeenAt: updated.onboardingSeenAt,
       }
     });
   } catch (error) {

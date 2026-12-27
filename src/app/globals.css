@@ -518,3 +518,34 @@ html[data-theme="minimal"] .theme-glow {
   mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black, transparent 70%);
   -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black, transparent 70%);
 }
+
+/* ===================================================================
+   COULEUR D'ACCENT PAR STUDIO (voir src/lib/accent-color.ts)
+   Portée au wrapper .studio-accent-scope posé sur studio-detail.tsx et
+   studio-showcase-page.tsx, avec --studio-accent/--studio-accent-hover
+   fixées en style inline depuis studio.accentColor. Gagne toujours sur
+   le thème global choisi par le visiteur (spécificité CSS supérieure
+   grâce au sélecteur [style]), car l'identité du studio doit rester
+   visible quel que soit le thème de qui consulte sa fiche.
+   =================================================================== */
+.studio-accent-scope[style] .bg-\[\#6366f1\] { background-color: var(--studio-accent) !important; }
+.studio-accent-scope[style] .bg-\[\#6366f1\]\/5 { background-color: color-mix(in oklab, var(--studio-accent) 5%, transparent) !important; }
+.studio-accent-scope[style] .bg-\[\#6366f1\]\/10 { background-color: color-mix(in oklab, var(--studio-accent) 10%, transparent) !important; }
+.studio-accent-scope[style] .bg-\[\#6366f1\]\/20 { background-color: color-mix(in oklab, var(--studio-accent) 20%, transparent) !important; }
+.studio-accent-scope[style] .bg-\[\#5558e3\] { background-color: var(--studio-accent-hover) !important; }
+.studio-accent-scope[style] .hover\:bg-\[\#6366f1\]:hover { background-color: var(--studio-accent) !important; }
+.studio-accent-scope[style] .hover\:bg-\[\#6366f1\]\/5:hover { background-color: color-mix(in oklab, var(--studio-accent) 5%, transparent) !important; }
+.studio-accent-scope[style] .hover\:bg-\[\#6366f1\]\/10:hover { background-color: color-mix(in oklab, var(--studio-accent) 10%, transparent) !important; }
+.studio-accent-scope[style] .hover\:bg-\[\#5558e3\]:hover { background-color: var(--studio-accent-hover) !important; }
+.studio-accent-scope[style] .text-\[\#6366f1\] { color: var(--studio-accent) !important; }
+.studio-accent-scope[style] .border-\[\#6366f1\] { border-color: var(--studio-accent) !important; }
+.studio-accent-scope[style] .border-\[\#6366f1\]\/40 { border-color: color-mix(in oklab, var(--studio-accent) 40%, transparent) !important; }
+.studio-accent-scope[style] .border-\[\#6366f1\]\/50 { border-color: color-mix(in oklab, var(--studio-accent) 50%, transparent) !important; }
+.studio-accent-scope[style] .hover\:border-\[\#6366f1\]:hover { border-color: var(--studio-accent) !important; }
+.studio-accent-scope[style] .hover\:border-\[\#6366f1\]\/50:hover { border-color: color-mix(in oklab, var(--studio-accent) 50%, transparent) !important; }
+.studio-accent-scope[style] .from-\[\#6366f1\] { --tw-gradient-from: var(--studio-accent) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.studio-accent-scope[style] .from-\[\#6366f1\]\/20 { --tw-gradient-from: color-mix(in oklab, var(--studio-accent) 20%, transparent) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.studio-accent-scope[style] .to-\[\#8b5cf6\] { --tw-gradient-to: var(--studio-accent-hover) !important; }
+.studio-accent-scope[style] .to-\[\#8b5cf6\]\/10 { --tw-gradient-to: color-mix(in oklab, var(--studio-accent-hover) 10%, transparent) !important; }
+.studio-accent-scope[style] .shadow-\[\#6366f1\]\/20 { --tw-shadow-color: color-mix(in oklab, var(--studio-accent) 20%, transparent) !important; }
+.studio-accent-scope[style] .shadow-\[\#6366f1\]\/30 { --tw-shadow-color: color-mix(in oklab, var(--studio-accent) 30%, transparent) !important; }

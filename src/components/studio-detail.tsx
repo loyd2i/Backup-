@@ -5,6 +5,7 @@ import { useAppStore } from '@/lib/store';
 import { MapPin, Star, Clock, Phone, ChevronLeft, ChevronRight, Calendar, AlertCircle, Users, Wrench, Check, Gift, Camera, X } from 'lucide-react';
 import { ARTIST_COMMISSION_RATE } from '@/lib/tax-config';
 import VerifiedBadge from './ui/verified-badge';
+import { getStudioAccentVars } from '@/lib/accent-color';
 
 interface Studio {
   id: string;
@@ -21,6 +22,7 @@ interface Studio {
   isVerified?: boolean;
   capacity?: number | null;
   imageUrl?: string | null;
+  accentColor?: string | null;
   photos?: { id: string; url: string; caption: string | null; order: number }[];
   latitude?: number | null;
   longitude?: number | null;
@@ -456,9 +458,14 @@ export default function StudioDetail({ studioId, onClose }: Props) {
     ...(studio.photos || []).slice().sort((a, b) => a.order - b.order),
   ];
 
+  const { accent: studioAccent, accentHover: studioAccentHover } = getStudioAccentVars(studio.accentColor);
+
   return (
     <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-[#1a1a1a] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div
+        className="studio-accent-scope bg-[#1a1a1a] rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+        style={{ '--studio-accent': studioAccent, '--studio-accent-hover': studioAccentHover } as React.CSSProperties}
+      >
         {/* Header */}
         <div className="sticky top-0 bg-[#1a1a1a] border-b border-[#2a2a2a] p-4 flex items-center justify-between z-10">
           <button onClick={onClose} className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors">

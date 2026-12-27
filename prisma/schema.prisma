@@ -29,6 +29,12 @@ model User {
   soundcloud   String?
   youtube      String?
   website      String?
+  backgroundUrl String? // Photo de fond personnalisée (app + vitrine), remplace le fond bleu par défaut
+
+  // Didacticiel d'accueil : posé après la première fermeture (ou "ne plus
+  // afficher"), permet aussi de forcer un nouveau passage depuis Réglages
+  // en le remettant à null.
+  onboardingSeenAt DateTime?
 
   // Solde des ventes marketplace (sample packs / instrus), commission
   // plateforme déjà déduite - voir MarketplaceItem/MarketplacePurchase.
@@ -115,6 +121,8 @@ model Studio {
   views         Int      @default(0) // Nombre de visites de la fiche publique
   imageUrl      String?
   coverUrl      String?  // Image de couverture (bannière vitrine)
+  backgroundUrl String?  // Photo de fond personnalisée (app + vitrine), remplace le fond bleu par défaut
+  accentColor   String?  // Couleur d'accent propre au studio (hex), affichée sur sa fiche quelle que soit le thème du visiteur
   equipment     String?  // Équipement disponible
   capacity      Int?     // Nombre de personnes max
   latitude      Float?   // Coordonnée GPS pour la carte
