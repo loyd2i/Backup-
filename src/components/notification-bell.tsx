@@ -2,6 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Bell, Check } from 'lucide-react';
+import { useAppStore } from '@/lib/store';
+
+// Section vers laquelle chaque type de notification mène au clic - pas de
+// lien profond vers la conversation/le post précis pour l'instant, juste la
+// bonne section plutôt qu'un clic qui ne fait rien.
+const NOTIFICATION_TARGET_PAGE: Record<string, 'messagerie' | 'forum'> = {
+  new_message: 'messagerie',
+  forum_reply: 'forum',
+};
 
 interface NotificationItem {
   id: string;
@@ -19,6 +28,7 @@ interface NotificationItem {
 const POLL_INTERVAL_MS = 30_000;
 
 export default function NotificationBell() {
+  const setCurrentPage = useAppStore((state) => state.setCurrentPage);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
@@ -117,7 +127,14 @@ export default function NotificationBell() {
               {notifications.map((n) => (
                 <button
                   key={n.id}
-                  onClick={() => !n.readAt && markAsRead(n.id)}
+                  onClick={() => {
+                    if (!n.readAt) markAsRead(n.id);
+                    const target = NOTIFICATION_TARGET_PAGE[n.type];
+                    if (target) {
+                      setCurrentPage(target);
+                      setIsOpen(false);
+                    }
+                  }}
                   className={`w-full text-left p-3 hover:bg-[#222] transition-colors ${!n.readAt ? 'bg-[#6366f1]/5' : ''}`}
                 >
                   <div className="flex items-start gap-2">

@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+import { notifyNewMessage } from '@/lib/notifications';
 import { writeFile, mkdir } from 'fs/promises';
 import { existsSync } from 'fs';
 import path from 'path';
 
-// GET - Messages de l'utilisateur (optionnellement filtrés sur une conversation via ?userId=)
+// GET - Messages de l'utilisateur (optionnellement filtrés sur une conversation via ?userId=).
+// Ouvrir une conversation (userId fourni) marque aussitôt comme lus les
+// messages reçus de cet interlocuteur, pour que le badge de non-lus se
+// mette à jour sans action supplémentaire côté client.
 export async function GET(request: NextRequest) {
   try {
     const user = await getCurrentUser();
@@ -15,6 +19,13 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url);
     const userId = searchParams.get('userId');
+
+    if (userId) {
+      await prisma.message.updateMany({
+        where: { senderId: userId, receiverId: user.id, isRead: false },
+        data: { isRead: true },
+      });
+    }
 
     const messages = await prisma.message.findMany({
       where: userId
@@ -38,7 +49,25 @@ export async function GET(request: NextRequest) {
       orderBy: { createdAt: 'desc' }
     });
 
-    return NextResponse.json({ messages });
+    if (userId) {
+      return NextResponse.json({ messages });
+    }
+
+    // Mode liste des conversations : compte des non-lus par interlocuteur,
+    // pour afficher un vrai badge plutôt qu'un 0 systématique.
+    const unreadRows = await prisma.message.groupBy({
+      by: ['senderId'],
+      where: { receiverId: user.id, isRead: false },
+      _count: { _all: true },
+    });
+    const unreadByPartner: Record<string, number> = {};
+    let totalUnread = 0;
+    for (const row of unreadRows) {
+      unreadByPartner[row.senderId] = row._count._all;
+      totalUnread += row._count._all;
+    }
+
+    return NextResponse.json({ messages, unreadByPartner, totalUnread });
   } catch (error) {
     console.error('Erreur récupération messages:', error);
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 });
@@ -156,6 +185,12 @@ export async function POST(request: NextRequest) {
         });
       }
     }
+
+    // Notifie le destinataire (centre in-app + push) - ne doit jamais faire
+    // échouer l'envoi du message lui-même en cas de souci côté notification.
+    notifyNewMessage(messageData.receiverId, message.sender.name, messageData.content).catch((err) => {
+      console.error('Erreur notification nouveau message:', err);
+    });
 
     // Return message with attachments
     const fullMessage = await prisma.message.findUnique({

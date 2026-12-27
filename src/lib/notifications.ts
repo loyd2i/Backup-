@@ -192,3 +192,24 @@ export async function notifyReferralActive(referrerId: string): Promise<void> {
     smsMessage: 'Studiolib : ton filleul est actif ! Pense à lui faire profiter de ton offre de parrainage si tu en proposes une.',
   });
 }
+
+// Notifications légères (centre in-app + push) pour la messagerie et le
+// forum : pas de piste email/SMS ici, ce formalisme (voir dispatch()
+// ci-dessus) ne concerne que le cycle de vie réglementé d'un rendez-vous.
+function truncate(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+export async function notifyNewMessage(receiverId: string, senderName: string, preview: string): Promise<void> {
+  const title = `Nouveau message de ${senderName}`;
+  const body = truncate(preview, 120);
+  await prisma.notification.create({ data: { userId: receiverId, type: 'new_message', title, body } });
+  await sendPushToUser(receiverId, { title, body, url: '/' });
+}
+
+export async function notifyForumReply(postAuthorId: string, commenterName: string, postTitle: string): Promise<void> {
+  const title = `${commenterName} a répondu à votre post`;
+  const body = truncate(postTitle, 120);
+  await prisma.notification.create({ data: { userId: postAuthorId, type: 'forum_reply', title, body } });
+  await sendPushToUser(postAuthorId, { title, body, url: '/' });
+}

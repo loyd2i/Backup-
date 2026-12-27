@@ -1,9 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAppStore, PageType } from '@/lib/store';
 import { Home, Calendar, Music, MessageSquare, Settings, Menu, X, MessageCircle, Building2, Users, FileText, BarChart3, Cast, Share2, ShoppingBag } from 'lucide-react';
 import NotificationBell from './notification-bell';
+
+// Petit badge rouge façon "non lus", réutilisé sur l'icône Messagerie (vrais
+// messages non lus) et Forum Son (réponses non lues à vos posts, dérivées
+// du centre de notifications). Sondage léger : pas de temps réel, mais ça
+// suffit à donner une impression de vie sans websocket.
+function NavUnreadBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span className="absolute -top-1.5 -right-1.5 min-w-[16px] h-4 px-1 bg-[#ef4444] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+      {count > 9 ? '9+' : count}
+    </span>
+  );
+}
 
 interface Props {
   children: React.ReactNode;
@@ -33,6 +46,32 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const navItems = isStudioMode ? studioNavItems : artistNavItems;
+  const [messagesUnread, setMessagesUnread] = useState(0);
+  const [forumUnread, setForumUnread] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    const fetchBadges = async () => {
+      try {
+        const [messagesRes, notifRes] = await Promise.all([
+          fetch('/api/messages'),
+          fetch('/api/notifications'),
+        ]);
+        const messagesData = await messagesRes.json();
+        setMessagesUnread(messagesData.totalUnread || 0);
+        const notifData = await notifRes.json();
+        const unreadForumReplies = (notifData.notifications || []).filter(
+          (n: { type: string; readAt: string | null }) => n.type === 'forum_reply' && !n.readAt
+        ).length;
+        setForumUnread(unreadForumReplies);
+      } catch {
+        // best-effort : les badges restent simplement à leur dernière valeur connue
+      }
+    };
+    fetchBadges();
+    const interval = setInterval(fetchBadges, 30_000);
+    return () => clearInterval(interval);
+  }, [user]);
 
   const handleNavClick = (page: PageType) => {
     setCurrentPage(page);
@@ -103,7 +142,10 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
                         : 'text-gray-400 hover:bg-[#2a2a2a] hover:text-white'
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
+                    <span className="relative">
+                      <Icon className="w-4 h-4" />
+                      {item.id === 'messagerie' && <NavUnreadBadge count={messagesUnread} />}
+                    </span>
                     <span className="font-medium text-sm">{item.label}</span>
                   </button>
                 </li>
@@ -121,7 +163,10 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
                   : 'bg-[#2a2a2a] text-white hover:bg-[#3a3a3a]'
               }`}
             >
-              <MessageCircle className="w-4 h-4" />
+              <span className="relative">
+                <MessageCircle className="w-4 h-4" />
+                <NavUnreadBadge count={forumUnread} />
+              </span>
               <span className="font-medium text-sm">Forum Son</span>
             </button>
             <button
@@ -206,7 +251,10 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
                   : 'text-gray-400 hover:text-white hover:bg-[#2a2a2a]'
               }`}
             >
-              <MessageCircle className="w-5 h-5" />
+              <span className="relative">
+                <MessageCircle className="w-5 h-5" />
+                <NavUnreadBadge count={forumUnread} />
+              </span>
             </button>
             <button
               onClick={() => handleNavClick('e-studio')}
@@ -298,7 +346,10 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
                         : 'text-gray-400 hover:bg-[#2a2a2a] hover:text-white'
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
+                    <span className="relative">
+                      <Icon className="w-4 h-4" />
+                      {item.id === 'messagerie' && <NavUnreadBadge count={messagesUnread} />}
+                    </span>
                     <span className="font-medium text-sm">{item.label}</span>
                   </button>
                 </li>
@@ -316,7 +367,10 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
                   : 'text-gray-400 hover:bg-[#2a2a2a] hover:text-white'
               }`}
             >
-              <MessageCircle className="w-4 h-4" />
+              <span className="relative">
+                <MessageCircle className="w-4 h-4" />
+                <NavUnreadBadge count={forumUnread} />
+              </span>
               <span className="font-medium text-sm">Forum Son</span>
             </button>
             <button
@@ -380,7 +434,10 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
                     : 'text-gray-500 hover:text-gray-300'
                 }`}
               >
-                <Icon className={`w-5 h-5 mb-1 ${isActive ? 'stroke-[2.5]' : ''}`} />
+                <span className="relative">
+                  <Icon className={`w-5 h-5 mb-1 ${isActive ? 'stroke-[2.5]' : ''}`} />
+                  {item.id === 'messagerie' && <NavUnreadBadge count={messagesUnread} />}
+                </span>
                 <span className={`text-[10px] ${isActive ? 'font-medium' : ''}`}>
                   {item.label.split(' ')[0]}
                 </span>

@@ -23,6 +23,7 @@ interface ForumPost {
   views: number;
   isPinned: boolean;
   createdAt: string;
+  lastActivityAt: string;
   author: { id: string; name: string; avatar?: string | null };
   category: { id: string; name: string; slug: string };
   _count?: { comments: number; likes: number };
@@ -115,12 +116,26 @@ export default function ForumPage() {
 
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString('fr-FR', { 
-      day: 'numeric', 
+    return date.toLocaleDateString('fr-FR', {
+      day: 'numeric',
       month: 'short',
       hour: '2-digit',
       minute: '2-digit'
     });
+  };
+
+  // Relatif pour les évènements récents (ça donne une impression de vie),
+  // date absolue au-delà d'une semaine pour rester lisible.
+  const formatRelative = (dateStr: string) => {
+    const diffMs = Date.now() - new Date(dateStr).getTime();
+    const minutes = Math.floor(diffMs / 60_000);
+    if (minutes < 1) return "à l'instant";
+    if (minutes < 60) return `il y a ${minutes} min`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `il y a ${hours}h`;
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `il y a ${days}j`;
+    return formatDate(dateStr);
   };
 
   if (selectedSlug) {
@@ -308,7 +323,9 @@ export default function ForumPage() {
                     <span className="font-medium text-gray-300">{post.author.name}</span>
                     <span className="flex items-center gap-1">
                       <Clock className="w-3 h-3" />
-                      {formatDate(post.createdAt)}
+                      {new Date(post.lastActivityAt).getTime() - new Date(post.createdAt).getTime() > 60_000
+                        ? `Actif ${formatRelative(post.lastActivityAt)}`
+                        : formatRelative(post.createdAt)}
                     </span>
                     <span className="flex items-center gap-1">
                       <Eye className="w-3 h-3" />

@@ -732,21 +732,25 @@ model ForumCategory {
 
 // Post du forum
 model ForumPost {
-  id          String        @id @default(cuid())
-  title       String
-  content     String
-  slug        String        @unique
-  authorId    String
-  author      User          @relation(fields: [authorId], references: [id])
-  categoryId  String
-  category    ForumCategory @relation(fields: [categoryId], references: [id])
-  views       Int           @default(0)
-  isPinned    Boolean       @default(false)
-  isLocked    Boolean       @default(false)
-  comments    ForumComment[]
-  likes       ForumLike[]
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id             String        @id @default(cuid())
+  title          String
+  content        String
+  slug           String        @unique
+  authorId       String
+  author         User          @relation(fields: [authorId], references: [id])
+  categoryId     String
+  category       ForumCategory @relation(fields: [categoryId], references: [id])
+  views          Int           @default(0)
+  isPinned       Boolean       @default(false)
+  isLocked       Boolean       @default(false)
+  comments       ForumComment[]
+  likes          ForumLike[]
+  // Date du dernier commentaire (ou de la création si aucun) - sert à trier
+  // par activité récente plutôt que par date de création, pour qu'un vieux
+  // post qui reprend vie remonte dans la liste.
+  lastActivityAt DateTime      @default(now())
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 }
 
 // Commentaire sur un post

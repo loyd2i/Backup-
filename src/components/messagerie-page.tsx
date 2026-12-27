@@ -66,7 +66,19 @@ export default function MessageriePage() {
 
   useEffect(() => {
     fetchConversations();
+    // Sondage léger pour que la liste de conversations (et ses badges de
+    // non-lus) se mette à jour sans rechargement manuel de la page.
+    const interval = setInterval(fetchConversations, 15_000);
+    return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    // Tant qu'une conversation est ouverte, on la re-sonde pour faire
+    // apparaître les nouveaux messages sans action de l'utilisateur.
+    if (!selectedConversation) return;
+    const interval = setInterval(() => fetchMessages(selectedConversation), 8_000);
+    return () => clearInterval(interval);
+  }, [selectedConversation]);
 
   useEffect(() => {
     scrollToBottom();
@@ -123,6 +135,8 @@ export default function MessageriePage() {
       const convos: Conversation[] = [];
       const seenPartners = new Set<string>();
 
+      const unreadByPartner: Record<string, number> = data.unreadByPartner || {};
+
       data.messages?.forEach((msg: Message) => {
         const partner = msg.sender.id === currentUser?.id ? msg.receiver : msg.sender;
         if (!seenPartners.has(partner.id)) {
@@ -133,7 +147,7 @@ export default function MessageriePage() {
             role: partner.role,
             lastMessage: msg.content,
             lastMessageTime: msg.createdAt,
-            unreadCount: 0,
+            unreadCount: unreadByPartner[partner.id] || 0,
           });
         }
       });
@@ -150,7 +164,15 @@ export default function MessageriePage() {
     try {
       const res = await fetch(`/api/messages?userId=${userId}`);
       const data = await res.json();
-      setMessages(data.messages || []);
+      const fetched: Message[] = data.messages || [];
+      // Évite de redéclencher le défilement automatique (et un re-rendu
+      // inutile) à chaque sondage quand rien de nouveau n'est arrivé.
+      setMessages(prev => {
+        if (prev.length === fetched.length && prev[0]?.id === fetched[0]?.id) {
+          return prev;
+        }
+        return fetched;
+      });
     } catch (error) {
       console.error('Error fetching messages:', error);
     }
@@ -159,6 +181,10 @@ export default function MessageriePage() {
   const handleSelectConversation = (conversationId: string) => {
     setSelectedConversation(conversationId);
     fetchMessages(conversationId);
+    // Le GET ci-dessus marque les messages de cet interlocuteur comme lus
+    // côté serveur - on reflète ça tout de suite dans le badge, sans
+    // attendre le prochain sondage de la liste.
+    setConversations(prev => prev.map(c => c.id === conversationId ? { ...c, unreadCount: 0 } : c));
   };
 
   const handleFiles = (files: File[]) => {

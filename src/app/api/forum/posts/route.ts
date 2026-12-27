@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
       },
       orderBy: [
         { isPinned: 'desc' },
-        { createdAt: 'desc' }
+        { lastActivityAt: 'desc' }
       ],
       take: 20
     });

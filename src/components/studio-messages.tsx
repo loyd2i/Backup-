@@ -40,12 +40,33 @@ export default function StudioMessages() {
   const [messageInput, setMessageInput] = useState('');
   const [isLoading, setIsLoading] = useState(true);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [unreadByClient, setUnreadByClient] = useState<Record<string, number>>({});
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const fetchUnreadCounts = async () => {
+    try {
+      const res = await fetch('/api/messages');
+      const data = await res.json();
+      setUnreadByClient(data.unreadByPartner || {});
+    } catch {
+      // le badge reste simplement à sa dernière valeur connue
+    }
+  };
+
   useEffect(() => {
     fetchClients();
+    fetchUnreadCounts();
+    // Sondage léger : met à jour les badges de non-lus sans rechargement manuel.
+    const interval = setInterval(fetchUnreadCounts, 15_000);
+    return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    if (!selectedClient) return;
+    const interval = setInterval(() => fetchMessages(selectedClient.id), 8_000);
+    return () => clearInterval(interval);
+  }, [selectedClient]);
 
   useEffect(() => {
     scrollToBottom();
@@ -72,7 +93,15 @@ export default function StudioMessages() {
     try {
       const res = await fetch(`/api/messages?userId=${clientId}`);
       const data = await res.json();
-      setMessages(data.messages || []);
+      const fetched: Message[] = data.messages || [];
+      // Évite un re-rendu (et un défilement forcé) à chaque sondage si rien
+      // de nouveau n'est arrivé.
+      setMessages(prev => {
+        if (prev.length === fetched.length && prev[0]?.id === fetched[0]?.id) {
+          return prev;
+        }
+        return fetched;
+      });
     } catch (error) {
       console.error('Error fetching messages:', error);
     }
@@ -81,6 +110,9 @@ export default function StudioMessages() {
   const handleSelectClient = (client: Client) => {
     setSelectedClient(client);
     fetchMessages(client.id);
+    // Le GET ci-dessus marque les messages de ce client comme lus côté
+    // serveur - reflet immédiat dans le badge, sans attendre le sondage.
+    setUnreadByClient(prev => ({ ...prev, [client.id]: 0 }));
   };
 
   const handleSendMessage = async (e: React.FormEvent) => {
@@ -206,6 +238,11 @@ export default function StudioMessages() {
                     </p>
                   )}
                 </div>
+                {!!unreadByClient[client.id] && (
+                  <span className="flex-shrink-0 min-w-[20px] h-5 px-1.5 bg-[#ef4444] text-white text-xs font-bold rounded-full flex items-center justify-center">
+                    {unreadByClient[client.id] > 9 ? '9+' : unreadByClient[client.id]}
+                  </span>
+                )}
               </button>
             ))
           )}
@@ -424,6 +461,11 @@ export default function StudioMessages() {
                   <p className="text-white font-medium truncate">{client.name}</p>
                   <p className="text-gray-500 text-sm truncate">{client.email}</p>
                 </div>
+                {!!unreadByClient[client.id] && (
+                  <span className="flex-shrink-0 min-w-[20px] h-5 px-1.5 bg-[#ef4444] text-white text-xs font-bold rounded-full flex items-center justify-center">
+                    {unreadByClient[client.id] > 9 ? '9+' : unreadByClient[client.id]}
+                  </span>
+                )}
               </button>
             ))}
           </div>

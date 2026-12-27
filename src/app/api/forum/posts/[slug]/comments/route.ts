@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+import { notifyForumReply } from '@/lib/notifications';
 
 // GET - Commentaires d'un post (par slug du post), pas d'auth requise.
 export async function GET(
@@ -43,7 +44,10 @@ export async function POST(
     }
 
     const { slug } = await params;
-    const post = await prisma.forumPost.findUnique({ where: { slug }, select: { id: true } });
+    const post = await prisma.forumPost.findUnique({
+      where: { slug },
+      select: { id: true, title: true, authorId: true }
+    });
     if (!post) {
       return NextResponse.json({ error: 'Sujet non trouvé' }, { status: 404 });
     }
@@ -64,6 +68,18 @@ export async function POST(
         author: { select: { id: true, name: true, avatar: true } }
       }
     });
+
+    await prisma.forumPost.update({
+      where: { id: post.id },
+      data: { lastActivityAt: new Date() }
+    });
+
+    // Pas de notification quand on répond à son propre post.
+    if (post.authorId !== user.id) {
+      notifyForumReply(post.authorId, user.name, post.title).catch((err) => {
+        console.error('Erreur notification réponse forum:', err);
+      });
+    }
 
     return NextResponse.json({ comment, message: 'Commentaire publié' }, { status: 201 });
   } catch (error) {
