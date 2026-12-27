@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Search, Sparkles, MapPin, Star, Filter, List, X, SlidersHorizontal, Users, Clock, ChevronRight, Navigation, Trophy, Building2, Copy, Check, Gift } from 'lucide-react';
+import { Search, Sparkles, MapPin, Star, Filter, List, X, SlidersHorizontal, Users, Clock, ChevronRight, Navigation, Trophy, Building2, Copy, Check, Gift, Music } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import StudioDetail from './studio-detail';
 import EmptyState from './ui/empty-state';
@@ -59,6 +59,7 @@ export default function AccueilPage() {
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [referralCode, setReferralCode] = useState<string | null>(null);
   const [referralLinkCopied, setReferralLinkCopied] = useState(false);
+  const [recommendedStudios, setRecommendedStudios] = useState<Studio[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStudioId, setSelectedStudioId] = useState<string | null>(null);
@@ -88,6 +89,13 @@ export default function AccueilPage() {
     fetch('/api/referrals')
       .then((res) => res.json())
       .then((data) => { if (data.referralCode) setReferralCode(data.referralCode); })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    fetch('/api/studios/recommended')
+      .then((res) => res.json())
+      .then((data) => { if (data.studios) setRecommendedStudios(data.studios); })
       .catch(() => {});
   }, []);
 
@@ -227,6 +235,49 @@ export default function AccueilPage() {
               {referralLinkCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               {referralLinkCopied ? 'Lien copié' : 'Copier mon lien d\'invitation'}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Recommandation par style musical - dérivée des tracks déjà
+          travaillées dans chaque studio (jamais auto-déclarée par le
+          studio), comparée au genre musical renseigné par l'artiste dans
+          Réglages. N'apparaît que si une vraie correspondance existe. */}
+      {recommendedStudios.length > 0 && (
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-3">
+            <Music className="w-4 h-4 text-[#6366f1]" />
+            <h2 className="text-white font-semibold">D&apos;après ton style musical</h2>
+          </div>
+          <div className="flex gap-4 overflow-x-auto pb-2 -mx-1 px-1">
+            {recommendedStudios.map((studio) => (
+              <button
+                key={studio.id}
+                onClick={() => setSelectedStudioId(studio.id)}
+                className="flex-shrink-0 w-56 bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl overflow-hidden text-left hover:border-[#6366f1]/50 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/40 transition-all duration-200"
+              >
+                <div
+                  className="h-24 bg-cover bg-center flex items-center justify-center"
+                  style={
+                    studio.imageUrl
+                      ? { backgroundImage: `url(${studio.imageUrl})` }
+                      : { background: 'linear-gradient(135deg, #6366f133, #8b5cf633)' }
+                  }
+                >
+                  {!studio.imageUrl && <Building2 className="w-7 h-7 text-white/40" />}
+                </div>
+                <div className="p-3.5">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <h3 className="text-white font-medium text-sm truncate">{studio.name}</h3>
+                    {studio.isVerified && <VerifiedBadge className="w-3.5 h-3.5" />}
+                  </div>
+                  <div className="flex items-center gap-1 text-gray-500 text-xs">
+                    <MapPin className="w-3 h-3 flex-shrink-0" />
+                    <span className="truncate">{studio.location}</span>
+                  </div>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
       )}
