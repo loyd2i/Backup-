@@ -2,9 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { notifyNewMessage } from '@/lib/notifications';
-import { writeFile, mkdir } from 'fs/promises';
-import { existsSync } from 'fs';
-import path from 'path';
+import { putObject } from '@/lib/storage';
 
 // GET - Messages de l'utilisateur (optionnellement filtrés sur une conversation via ?userId=).
 // Ouvrir une conversation (userId fourni) marque aussitôt comme lus les
@@ -149,23 +147,17 @@ export async function POST(request: NextRequest) {
 
     // Handle file uploads
     if (files.length > 0) {
-      const uploadsDir = path.join(process.cwd(), 'uploads');
-      if (!existsSync(uploadsDir)) {
-        await mkdir(uploadsDir, { recursive: true });
-      }
-
       for (const { file, name } of files) {
         // Generate unique filename
         const timestamp = Date.now();
         const randomStr = Math.random().toString(36).substring(7);
         const ext = file.name.split('.').pop();
         const fileName = `${timestamp}-${randomStr}.${ext}`;
-        const filePath = path.join(uploadsDir, fileName);
 
         // Write file
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
-        await writeFile(filePath, buffer);
+        const fileUrl = await putObject(`files/${fileName}`, buffer, file.type);
 
         // Determine file type
         let fileType = 'document';
@@ -179,7 +171,7 @@ export async function POST(request: NextRequest) {
             messageId: message.id,
             fileName: file.name,
             fileType,
-            fileUrl: `/api/files/${fileName}`,
+            fileUrl,
             fileSize: file.size
           }
         });

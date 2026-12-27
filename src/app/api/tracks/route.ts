@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
+import { putObject } from '@/lib/storage';
 import { randomBytes } from 'crypto';
 import { isSafeHttpUrl } from '@/lib/url-safety';
 
@@ -156,20 +155,14 @@ export async function POST(request: NextRequest) {
     // Handle audio file upload
     if (audioFile && audioFile.size > 0) {
       try {
-        const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'tracks');
-        await mkdir(uploadsDir, { recursive: true });
-
         const timestamp = Date.now();
         const randomStr = Math.random().toString(36).substring(7);
         const ext = audioFile.name.split('.').pop() || 'mp3';
         const fileName = `${timestamp}-${randomStr}.${ext}`;
-        const filePath = path.join(uploadsDir, fileName);
 
         const bytes = await audioFile.arrayBuffer();
         const buffer = Buffer.from(bytes);
-        await writeFile(filePath, buffer);
-
-        audioUrl = `/uploads/tracks/${fileName}`;
+        audioUrl = await putObject(`tracks/${fileName}`, buffer, audioFile.type);
       } catch (fileError) {
         console.error('Erreur sauvegarde fichier:', fileError);
       }

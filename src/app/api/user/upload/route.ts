@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
+import { putObject } from '@/lib/storage';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,15 +22,10 @@ export async function POST(request: NextRequest) {
     if (file.size > 10 * 1024 * 1024)
       return NextResponse.json({ error: 'Image trop lourde (10 Mo max)' }, { status: 400 });
 
-    const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'users');
-    await mkdir(uploadsDir, { recursive: true });
-
     const ext = file.name.split('.').pop() || 'jpg';
     const fileName = `${user.id}-background-${Date.now()}-${Math.random().toString(36).slice(7)}.${ext}`;
     const buffer = Buffer.from(await file.arrayBuffer());
-    await writeFile(path.join(uploadsDir, fileName), buffer);
-
-    const url = `/uploads/users/${fileName}`;
+    const url = await putObject(`users/${fileName}`, buffer, file.type);
     const updated = await prisma.user.update({
       where: { id: user.id },
       data: { backgroundUrl: url },

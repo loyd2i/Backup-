@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
-import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
+import { putObject } from '@/lib/storage';
 
 // GET /api/tracks/:id/versions - Get all versions of a track
 export async function GET(
@@ -81,14 +81,9 @@ export async function POST(
 
     if (audioFile) {
       // Save audio file
-      const uploadsDir = path.join(process.cwd(), 'public', 'audio');
-      await mkdir(uploadsDir, { recursive: true });
-
       const fileName = `${id}-v${nextVersion}-${Date.now()}${path.extname(audioFile.name)}`;
-      const filePath = path.join(uploadsDir, fileName);
-      const bytes = new Uint8Array(await audioFile.arrayBuffer());
-      await writeFile(filePath, bytes);
-      audioUrl = `/audio/${fileName}`;
+      const bytes = Buffer.from(await audioFile.arrayBuffer());
+      audioUrl = await putObject(`audio/${fileName}`, bytes, audioFile.type);
     }
 
     // Create version

@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { writeFile, mkdir } from 'fs/promises';
-import { existsSync } from 'fs';
-import path from 'path';
+import { putObject } from '@/lib/storage';
 import { getCurrentUser } from '@/lib/auth';
 
 // Allowlist stricte par type MIME plutôt que de faire confiance à
@@ -44,22 +42,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Fichier trop volumineux (50 Mo max)' }, { status: 400 });
     }
 
-    // Create uploads directory if it doesn't exist
-    const uploadsDir = path.join(process.cwd(), 'uploads');
-    if (!existsSync(uploadsDir)) {
-      await mkdir(uploadsDir, { recursive: true });
-    }
-
     // Generate unique filename
     const timestamp = Date.now();
     const randomStr = Math.random().toString(36).substring(7);
     const fileName = `${timestamp}-${randomStr}.${ext}`;
-    const filePath = path.join(uploadsDir, fileName);
 
     // Write file
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
-    await writeFile(filePath, buffer);
+    const fileUrl = await putObject(`files/${fileName}`, buffer, file.type);
 
     // Determine file type
     let fileType = 'document';
@@ -72,7 +63,7 @@ export async function POST(request: NextRequest) {
       file: {
         fileName: file.name,
         fileType,
-        fileUrl: `/api/files/${fileName}`,
+        fileUrl,
         fileSize: file.size
       }
     });

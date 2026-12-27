@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
+import { putObject } from '@/lib/storage';
 import { ONELIB_TOKEN_PRICE } from '@/lib/onelib-config';
 import { hasUnlimitedNormalization, consumeNormalizationToken } from '@/lib/onelib-tokens';
 
@@ -91,17 +90,15 @@ export async function PUT(
       return NextResponse.json({ error: 'Extrait audio requis' }, { status: 400 });
     }
 
-    const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'previews');
-    await mkdir(uploadsDir, { recursive: true });
     const fileName = `${id}-preview-${Date.now()}.wav`;
     const buffer = Buffer.from(await audioFile.arrayBuffer());
-    await writeFile(path.join(uploadsDir, fileName), buffer);
+    const previewAudioUrl = await putObject(`previews/${fileName}`, buffer, audioFile.type || 'audio/wav');
 
     const updated = await prisma.track.update({
       where: { id },
       data: {
         normalizationStatus: 'done',
-        previewAudioUrl: `/uploads/previews/${fileName}`,
+        previewAudioUrl,
         previewStartSeconds: startSeconds ? parseFloat(startSeconds) : null,
         normalizedLufs: lufs ? parseFloat(lufs) : null,
         normalizedLra: lra ? parseFloat(lra) : null,

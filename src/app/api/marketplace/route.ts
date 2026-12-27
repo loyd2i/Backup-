@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
+import { putObject } from '@/lib/storage';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 
@@ -68,18 +67,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Un fichier audio est requis' }, { status: 400 });
     }
 
-    const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'marketplace');
-    await mkdir(uploadsDir, { recursive: true });
-
     const timestamp = Date.now();
     const randomStr = Math.random().toString(36).substring(7);
     const ext = audioFile.name.split('.').pop() || 'mp3';
     const fileName = `${timestamp}-${randomStr}.${ext}`;
-    const filePath = path.join(uploadsDir, fileName);
 
     const bytes = await audioFile.arrayBuffer();
     const buffer = Buffer.from(bytes);
-    await writeFile(filePath, buffer);
+    const audioUrl = await putObject(`marketplace/${fileName}`, buffer, audioFile.type);
 
     const item = await prisma.marketplaceItem.create({
       data: {
@@ -88,7 +83,7 @@ export async function POST(request: NextRequest) {
         description: description || null,
         category,
         price: priceNum,
-        audioUrl: `/uploads/marketplace/${fileName}`,
+        audioUrl,
       },
     });
 
