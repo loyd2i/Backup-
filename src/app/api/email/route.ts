@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+import { sendTransactionalEmail } from '@/lib/email';
 
 // Email types
 type EmailType = 'confirmation' | 'reminder' | 'reminder_3h' | 'cancellation' | 'invoice';
@@ -14,10 +15,17 @@ interface EmailData {
   userId: string;
 }
 
-// Simulated email sending - in production, connect to SendGrid, Mailgun, etc.
+// Envoi réel via Resend si RESEND_API_KEY est configurée, sinon simulation
+// (journal EmailLog uniquement) - voir src/lib/email.ts.
 async function sendEmail(data: EmailData): Promise<{ success: boolean; error?: string }> {
   try {
-    // Log the email in database
+    const hasRealProvider = Boolean(process.env.RESEND_API_KEY);
+    const result = hasRealProvider
+      ? await sendTransactionalEmail({ to: data.to, subject: data.subject, html: data.html })
+      : { delivered: false };
+
+    const delivered = !hasRealProvider || result.delivered;
+
     await prisma.emailLog.create({
       data: {
         userId: data.userId,
@@ -25,21 +33,16 @@ async function sendEmail(data: EmailData): Promise<{ success: boolean; error?: s
         type: data.type,
         appointmentId: data.appointmentId,
         subject: data.subject,
-        status: 'sent'
+        status: delivered ? 'sent' : 'failed'
       }
     });
 
-    // In production, you would send actual email here:
-    // Example with a hypothetical email service:
-    // await emailService.send({
-    //   to: data.to,
-    //   subject: data.subject,
-    //   html: data.html
-    // });
+    if (hasRealProvider && !result.delivered) {
+      return { success: false, error: result.error || 'Échec de l\'envoi' };
+    }
 
-    console.log(`📧 Email sent: ${data.type} to ${data.to}`);
-    console.log(`Subject: ${data.subject}`);
-    
+    console.log(`📧 Email ${hasRealProvider ? 'envoyé' : 'simulé'}: ${data.type} à ${data.to}`);
+
     return { success: true };
   } catch (error) {
     console.error('Error sending email:', error);

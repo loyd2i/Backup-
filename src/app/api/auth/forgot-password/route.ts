@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { sendTransactionalEmail } from '@/lib/email';
 
 // POST - Demande de réinitialisation de mot de passe.
-// Pas d'envoi d'e-mail réel (comme le reste de l'app en dev) : le lien
-// est journalisé dans EmailLog et renvoyé directement dans la réponse.
+// Envoi réel via Resend si RESEND_API_KEY est configurée. Sinon (dev, ou
+// instance pas encore branchée) : le lien est seulement journalisé dans
+// EmailLog et renvoyé directement dans la réponse (voir plus bas, hors prod
+// uniquement - en prod sans fournisseur configuré le lien reste introuvable,
+// c'est pourquoi configurer Resend avant la mise en ligne est indispensable).
 export async function POST(request: NextRequest) {
   try {
     // Limite les demandes en masse (spam d'e-mails vers une victime une fois
@@ -40,18 +44,41 @@ export async function POST(request: NextRequest) {
     });
 
     const resetLink = `${request.nextUrl.origin}/reset-password?token=${token}`;
+    const subject = 'Réinitialisation de votre mot de passe Studiolib';
+    const hasRealProvider = Boolean(process.env.RESEND_API_KEY);
+
+    const result = hasRealProvider
+      ? await sendTransactionalEmail({
+          to: user.email,
+          subject,
+          html: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #1a1a1a; padding: 30px; border-radius: 10px;">
+              <h1 style="color: #6366f1; text-align: center;">Réinitialisation de mot de passe</h1>
+              <p style="color: #fff; font-size: 16px;">Bonjour ${user.name},</p>
+              <p style="color: #ccc;">Une demande de réinitialisation de mot de passe a été effectuée pour votre compte Studiolib.</p>
+              <p style="text-align: center; margin: 30px 0;">
+                <a href="${resetLink}" style="background: #6366f1; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Réinitialiser mon mot de passe</a>
+              </p>
+              <p style="color: #666; font-size: 13px;">Ce lien expire dans 1 heure. Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.</p>
+              <p style="color: #666; text-align: center; margin-top: 30px;">Studiolib</p>
+            </div>
+          `,
+        })
+      : { delivered: false };
+
+    const delivered = !hasRealProvider || result.delivered;
 
     await prisma.emailLog.create({
       data: {
         userId: user.id,
         email: user.email,
         type: 'password_reset',
-        subject: 'Réinitialisation de votre mot de passe Studiolib',
-        status: 'sent'
+        subject,
+        status: delivered ? 'sent' : 'failed'
       }
     });
 
-    console.log(`📧 Email simulé (password_reset) à ${user.email} : ${resetLink}`);
+    console.log(`📧 Email ${hasRealProvider ? 'envoyé' : 'simulé'} (password_reset) à ${user.email} : ${resetLink}`);
 
     // Le lien ne doit jamais transiter par la réponse API en production : sans
     // envoi d'e-mail réel, le seul moyen de le récupérer en dev/démo reste de
