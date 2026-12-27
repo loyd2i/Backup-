@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { Search, Sparkles, MapPin, Star, Filter, List, X, SlidersHorizontal, Users, Clock, ChevronRight, Navigation, Trophy, Building2 } from 'lucide-react';
+import { Search, Sparkles, MapPin, Star, Filter, List, X, SlidersHorizontal, Users, Clock, ChevronRight, Navigation, Trophy, Building2, Copy, Check, Gift } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import StudioDetail from './studio-detail';
 import EmptyState from './ui/empty-state';
@@ -55,6 +55,8 @@ export default function AccueilPage() {
   const [studios, setStudios] = useState<Studio[]>([]);
   const [pointsData, setPointsData] = useState<PointsData | null>(null);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [referralLinkCopied, setReferralLinkCopied] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedStudioId, setSelectedStudioId] = useState<string | null>(null);
@@ -79,6 +81,21 @@ export default function AccueilPage() {
       .then((data) => { if (data.points !== undefined) setPointsData(data); })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    fetch('/api/referrals')
+      .then((res) => res.json())
+      .then((data) => { if (data.referralCode) setReferralCode(data.referralCode); })
+      .catch(() => {});
+  }, []);
+
+  const copyReferralLink = () => {
+    if (!referralCode) return;
+    navigator.clipboard.writeText(`${window.location.origin}/?ref=${referralCode}`).then(() => {
+      setReferralLinkCopied(true);
+      setTimeout(() => setReferralLinkCopied(false), 2000);
+    });
+  };
 
   const fetchStudios = async () => {
     try {
@@ -182,6 +199,33 @@ export default function AccueilPage() {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Parrainage - mis en avant ici plutôt qu'enfoui dans Réglages, pour
+          que quelqu'un le découvre sans avoir à aller le chercher. */}
+      {referralCode && (
+        <div className="mb-6 bg-gradient-to-r from-[#6366f1]/10 to-[#8b5cf6]/10 rounded-2xl border border-[#6366f1]/30 p-5">
+          <div className="flex items-start sm:items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-[#6366f1]/20 flex items-center justify-center flex-shrink-0">
+                <Gift className="w-5 h-5 text-[#6366f1]" />
+              </div>
+              <div>
+                <p className="text-white font-semibold">Parraine un ami</p>
+                <p className="text-gray-400 text-xs">
+                  On te préviendra dès que la personne invitée mène sa première session à terme
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={copyReferralLink}
+              className="flex items-center gap-2 bg-[#6366f1] hover:bg-[#5558e0] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors flex-shrink-0"
+            >
+              {referralLinkCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {referralLinkCopied ? 'Lien copié' : 'Copier mon lien d\'invitation'}
+            </button>
+          </div>
         </div>
       )}
 
