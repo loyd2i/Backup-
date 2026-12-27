@@ -145,6 +145,14 @@ model Studio {
   vatNumber     String?  // Numéro de TVA intracommunautaire (sociétés assujetties)
   vatExempt     Boolean  @default(false) // Franchise en base de TVA (art. 293 B du CGI), courant en auto-entrepreneur
 
+  // Badge "Studio vérifié" : posé quand /api/studios/[id]/verify-siret a
+  // confirmé ce SIRET précis comme actif auprès de la base officielle des
+  // entreprises. verifiedSiret trace QUEL numéro a été confirmé, pour
+  // invalider automatiquement le badge si le studio modifie son SIRET
+  // affiché sans le re-vérifier (voir PATCH /api/studios/[id]).
+  isVerified    Boolean  @default(false)
+  verifiedSiret String?
+
   // Offre de parrainage définie librement par le studio (texte, ex: "1h
   // offerte"), affichée sur sa fiche publique. La plateforme ne fait que
   // tracer les filleuls (voir Referral) - c'est au studio de définir et

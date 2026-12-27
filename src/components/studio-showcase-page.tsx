@@ -7,6 +7,7 @@ import {
   Share2, Heart, Play, Pause
 } from 'lucide-react';
 import { SUPPORTED_COUNTRIES } from '@/lib/tax-config';
+import VerifiedBadge from './ui/verified-badge';
 
 interface StudioPhoto {
   id: string;
@@ -63,6 +64,7 @@ interface Studio {
   legalStatus: string | null;
   vatNumber: string | null;
   vatExempt: boolean;
+  isVerified?: boolean;
   photos: StudioPhoto[];
   links: StudioLink[];
 }
@@ -283,7 +285,10 @@ export default function StudioShowcasePage({ studioId, isOwner = false, onBook }
           {/* Name & Type */}
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-white">{studio.name}</h1>
+              <h1 className="text-2xl font-bold text-white flex items-center gap-1.5">
+                {studio.name}
+                {studio.isVerified && <VerifiedBadge className="w-5 h-5" />}
+              </h1>
               <div className="flex items-center gap-3 mt-1">
                 <span className="text-gray-400 text-sm">{studio.type === 'professionnel' ? 'Studio Professionnel' : 'Home Studio'}</span>
                 <span className="flex items-center gap-1 text-yellow-400 text-sm">
@@ -914,7 +919,10 @@ function StudioEditModal({
 
                 {siretCheck.status === 'found' && (
                   <div className="mt-2 bg-green-500/10 border border-green-500/30 rounded-lg p-3">
-                    <p className="text-green-400 text-sm font-medium">✓ SIRET actif — {siretCheck.legalName}</p>
+                    <p className="text-green-400 text-sm font-medium flex items-center gap-1.5">
+                      <VerifiedBadge className="w-4 h-4" /> SIRET actif — {siretCheck.legalName}
+                    </p>
+                    <p className="text-gray-400 text-xs mt-1">Le badge "Studio vérifié" est maintenant affiché sur votre fiche.</p>
                     {siretCheck.address && <p className="text-gray-400 text-xs mt-1">{siretCheck.address}</p>}
                     <button type="button" onClick={applySiretSuggestion} className="text-xs text-[#6366f1] hover:underline mt-2">
                       Utiliser cette raison sociale{siretCheck.vatNumber ? ' et ce n° de TVA' : ''}

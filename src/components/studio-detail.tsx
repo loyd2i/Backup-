@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/store';
 import { MapPin, Star, Clock, Phone, ChevronLeft, ChevronRight, Calendar, AlertCircle, Users, Wrench, Check, Gift, Camera, X } from 'lucide-react';
 import { ARTIST_COMMISSION_RATE } from '@/lib/tax-config';
+import VerifiedBadge from './ui/verified-badge';
 
 interface Studio {
   id: string;
@@ -17,6 +18,7 @@ interface Studio {
   rating: number;
   equipment?: string | null;
   referralOffer?: string | null;
+  isVerified?: boolean;
   capacity?: number | null;
   imageUrl?: string | null;
   photos?: { id: string; url: string; caption: string | null; order: number }[];
@@ -501,7 +503,10 @@ export default function StudioDetail({ studioId, onClose }: Props) {
               )}
 
               <div className="absolute bottom-0 left-0 right-0 p-5">
-                <h1 className="text-2xl font-bold text-white mb-1">{studio.name}</h1>
+                <h1 className="text-2xl font-bold text-white mb-1 flex items-center gap-1.5">
+                  {studio.name}
+                  {studio.isVerified && <VerifiedBadge className="w-5 h-5" />}
+                </h1>
                 {studio.description && (
                   <p className="text-gray-300 text-sm line-clamp-2">{studio.description}</p>
                 )}

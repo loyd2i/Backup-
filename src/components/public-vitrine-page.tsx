@@ -7,6 +7,7 @@ import {
   Eye, ArrowLeft, Mail, QrCode, Copy, Check
 } from 'lucide-react';
 import { isSafeHttpUrl } from '@/lib/url-safety';
+import VerifiedBadge from './ui/verified-badge';
 
 interface StudioPhoto {
   id: string;
@@ -86,6 +87,7 @@ interface Studio {
   spotify: string | null;
   soundcloud: string | null;
   referralOffer: string | null;
+  isVerified?: boolean;
   photos: StudioPhoto[];
   links: StudioLink[];
   pricingTiers: PricingTier[];
@@ -266,7 +268,10 @@ export default function PublicVitrinePage({ studioId, onBack }: PublicVitrinePag
                 <span className="text-white text-sm font-semibold">{studio.rating.toFixed(1)}</span>
               </div>
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-1">{studio.name}</h1>
+            <h1 className="text-3xl md:text-4xl font-bold text-white mb-1 flex items-center gap-2">
+              {studio.name}
+              {studio.isVerified && <VerifiedBadge className="w-6 h-6" />}
+            </h1>
             <div className="flex items-center gap-1.5 text-gray-300 text-sm mb-2">
               <MapPin className="w-4 h-4" />
               <span>{studio.location}{studio.address ? ` — ${studio.address}` : ''}</span>

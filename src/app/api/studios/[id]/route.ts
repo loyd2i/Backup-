@@ -180,6 +180,12 @@ export async function PATCH(
     }
 
     const data: Record<string, unknown> = {};
+    // Le badge "Studio vérifié" n'est valable que pour le SIRET exact qui a
+    // été confirmé - un changement de SIRET doit repasser par une nouvelle
+    // vérification plutôt que de garder le badge pour un numéro différent.
+    if (body.siret !== undefined && body.siret !== studio.siret) {
+      data.isVerified = false;
+    }
     for (const field of [
       'name', 'description', 'equipment', 'phone', 'country', 'referralOffer',
       'website', 'instagram', 'twitter', 'facebook', 'youtube', 'spotify', 'soundcloud',

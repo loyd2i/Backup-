@@ -6,6 +6,7 @@ import { Search, Sparkles, MapPin, Star, Filter, List, X, SlidersHorizontal, Use
 import { useAppStore } from '@/lib/store';
 import StudioDetail from './studio-detail';
 import EmptyState from './ui/empty-state';
+import VerifiedBadge from './ui/verified-badge';
 import AdBanners from './ad-banners';
 import type { MapStudio } from './studios-map';
 
@@ -40,6 +41,7 @@ interface Studio {
   longitude?: number | null;
   equipment?: string | null;
   imageUrl?: string | null;
+  isVerified?: boolean;
 }
 
 interface Filters {
@@ -464,6 +466,7 @@ export default function AccueilPage() {
                         <h3 className="text-white font-semibold text-lg group-hover:text-[#6366f1] transition-colors truncate">
                           {studio.name}
                         </h3>
+                        {studio.isVerified && <VerifiedBadge />}
                       </div>
                       <div className="flex items-center gap-1 text-gray-500 text-sm">
                         <MapPin className="w-3.5 h-3.5 flex-shrink-0" />

@@ -59,9 +59,22 @@ export async function GET(
       const etablissement = entreprise.matching_etablissements?.find((e) => e.siret === siret);
       if (!etablissement) continue;
 
+      const active = entreprise.etat_administratif === 'A' && etablissement.etat_administratif === 'A';
+
+      // Pose le badge "Studio vérifié" dès qu'un SIRET actif est confirmé
+      // auprès de la base officielle - verifiedSiret trace ce numéro précis
+      // pour invalider automatiquement le badge si le studio le modifie
+      // ensuite sans le re-vérifier (voir PATCH /api/studios/[id]).
+      if (active) {
+        await prisma.studio.update({
+          where: { id: studio.id },
+          data: { isVerified: true, verifiedSiret: siret },
+        });
+      }
+
       return NextResponse.json({
         found: true,
-        active: entreprise.etat_administratif === 'A' && etablissement.etat_administratif === 'A',
+        active,
         legalName: entreprise.nom_raison_sociale,
         address: etablissement.adresse,
         vatNumber: entreprise.tva?.[0] || null,

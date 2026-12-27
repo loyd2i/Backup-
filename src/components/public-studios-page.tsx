@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Search, MapPin, Star, Building2, Clock, Music, Users, ChevronRight, Headphones, SlidersHorizontal } from 'lucide-react';
+import VerifiedBadge from './ui/verified-badge';
 
 interface PublicStudio {
   id: string;
@@ -16,6 +17,7 @@ interface PublicStudio {
   equipment: string | null;
   capacity: number | null;
   phone: string | null;
+  isVerified?: boolean;
   photos: { id: string; url: string; caption: string | null }[];
   _count: { appointments: number; tracks: number };
 }
@@ -187,7 +189,10 @@ export default function PublicStudiosPage({ onSelectStudio }: PublicStudiosPageP
 
                 {/* Info */}
                 <div className="p-5">
-                  <h3 className="text-white font-bold text-lg mb-1">{studio.name}</h3>
+                  <h3 className="text-white font-bold text-lg mb-1 flex items-center gap-1.5">
+                    {studio.name}
+                    {studio.isVerified && <VerifiedBadge />}
+                  </h3>
                   <div className="flex items-center gap-1.5 text-gray-400 text-sm mb-3">
                     <MapPin className="w-3.5 h-3.5" />
                     <span>{studio.location}</span>
