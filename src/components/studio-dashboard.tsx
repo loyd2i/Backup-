@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/store';
 import { Calendar, FileText, Music, Users, Clock, Euro, TrendingUp, ChevronRight, ChevronLeft, Plus, Download, Send, Settings, Globe, Wallet, ArrowDownCircle, ArrowUpCircle, Check, X, Eye, Star, Flag, Percent, Moon, Sun, Mail, Phone, User, Radio } from 'lucide-react';
 import StudioHoursSettings from './studio-hours-settings';
+import HelpTip, { HelpPoint } from './help-tip';
+import { ARTIST_COMMISSION_RATE, PLATFORM_COMMISSION_RATE } from '@/lib/tax-config';
 import EmptyState from './ui/empty-state';
 import StudioShowcasePage from './studio-showcase-page';
 import AudioPlayer from './audio-player';
@@ -957,9 +959,25 @@ export default function StudioDashboard() {
       {activeTab === 'appointments' && (
         <div className="bg-[#1a1a1a] rounded-2xl border border-[#2a2a2a] overflow-hidden">
           <div className="p-5 border-b border-[#2a2a2a] flex items-center justify-between flex-wrap gap-3">
-            <h2 className="text-lg font-semibold text-white">
-              {appointmentsView === 'list' ? 'Tous les rendez-vous' : 'Rendez-vous par artiste'}
-            </h2>
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-semibold text-white">
+                {appointmentsView === 'list' ? 'Tous les rendez-vous' : 'Rendez-vous par artiste'}
+              </h2>
+              <HelpTip title="Accepter, refuser, annuler : ce qu'il faut savoir" icon={<Calendar className="w-5 h-5" />}>
+                <HelpPoint>
+                  Chaque demande de réservation arrive en attente : vous l'acceptez ou la refusez, l'artiste est prévenu par email et notification.
+                </HelpPoint>
+                <HelpPoint>
+                  Si vous annulez une réservation confirmée, les frais de service de l'artiste sont systématiquement remboursés, quel que soit le délai — c'est une règle ferme de nos CGV.
+                </HelpPoint>
+                <HelpPoint>
+                  Si c'est l'artiste qui annule : remboursé en totalité à plus de 24h de la session ; en dessous de 24h, les frais de service restent dus, le créneau ne pouvant plus être reproposé à temps.
+                </HelpPoint>
+                <div className="bg-[#121212] rounded-lg p-3 border border-[#2a2a2a] text-xs text-gray-400">
+                  Bon à savoir : une réservation à une date et une heure précises n'est pas soumise au délai de rétractation de 14 jours prévu pour les achats à distance (article L221-28 du Code de la consommation). Contrairement à un simple achat de produit, un client ne peut pas se rétracter uniquement parce qu'il a changé d'avis, une fois la réservation confirmée. Les cas particuliers (empêchement, litige) restent bien sûr à traiter au cas par cas, avec bienveillance.
+                </div>
+              </HelpTip>
+            </div>
             <div className="flex items-center gap-1 bg-[#121212] rounded-xl p-1">
               <button
                 onClick={() => setAppointmentsView('list')}
@@ -1282,8 +1300,68 @@ export default function StudioDashboard() {
 
           <div className="bg-[#1a1a1a] rounded-2xl p-6 border border-[#2a2a2a]">
             <h2 className="text-lg font-semibold text-white mb-1 flex items-center gap-2">
+              <Percent className="w-5 h-5 text-[#6366f1]" />
+              Qui reçoit quoi sur votre tarif ?
+            </h2>
+            <p className="text-gray-400 text-sm mb-5">
+              Le prix que vous affichez n&apos;est pas celui que l&apos;artiste paie, ni celui que vous recevez. Voici le détail, avec un tarif à 50€/h en exemple.
+            </p>
+            {(() => {
+              const example = 50;
+              const clientPays = Math.round(example * (1 + ARTIST_COMMISSION_RATE) * 100) / 100;
+              const studioReceives = Math.round(example * (1 - PLATFORM_COMMISSION_RATE) * 100) / 100;
+              return (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                  <div className="bg-[#121212] rounded-xl p-4 border border-[#2a2a2a] text-center">
+                    <p className="text-xs text-gray-500 mb-1">Prix affiché</p>
+                    <p className="text-2xl font-bold text-white">{example}€</p>
+                    <p className="text-[11px] text-gray-500 mt-1">votre tarif horaire</p>
+                  </div>
+                  <div className="bg-[#121212] rounded-xl p-4 border border-amber-500/30 text-center">
+                    <p className="text-xs text-amber-400/80 mb-1">+ frais de service ({(ARTIST_COMMISSION_RATE * 100).toFixed(0)}%)</p>
+                    <p className="text-2xl font-bold text-amber-400">{clientPays}€</p>
+                    <p className="text-[11px] text-gray-500 mt-1">prix TTC payé par l&apos;artiste</p>
+                  </div>
+                  <div className="bg-[#121212] rounded-xl p-4 border border-emerald-500/30 text-center">
+                    <p className="text-xs text-emerald-400/80 mb-1">− commission plateforme ({(PLATFORM_COMMISSION_RATE * 100).toFixed(0)}%)</p>
+                    <p className="text-2xl font-bold text-emerald-400">{studioReceives}€</p>
+                    <p className="text-[11px] text-gray-500 mt-1">ce que vous recevez net</p>
+                  </div>
+                </div>
+              );
+            })()}
+            <HelpTip title="Qui reçoit quoi ? (le détail du prix)" icon={<Percent className="w-5 h-5" />}>
+              <HelpPoint>
+                Le prix que vous affichez est toujours celui vu par l&apos;artiste avant les frais de service.
+              </HelpPoint>
+              <HelpPoint>
+                L&apos;artiste règle en plus des frais de service (actuellement {(ARTIST_COMMISSION_RATE * 100).toFixed(0)} %, toujours sous les 5 % annoncés dans nos CGV), qui s&apos;ajoutent à votre tarif — c&apos;est le prix TTC que paie réellement l&apos;artiste.
+              </HelpPoint>
+              <HelpPoint>
+                De votre côté, Studiolib prélève une commission de {(PLATFORM_COMMISSION_RATE * 100).toFixed(0)} % sur chaque session terminée — c&apos;est ce qui finance la plateforme côté studio.
+              </HelpPoint>
+              <div className="bg-[#121212] rounded-lg p-3 border border-[#2a2a2a] text-xs text-gray-400">
+                Exemple concret avec un tarif à 50€/h : l&apos;artiste paie 52€ (50€ + 4% de frais de service) ; vous recevez 48,50€ (50€ − 3% de commission plateforme).
+              </div>
+              <div className="bg-[#121212] rounded-lg p-3 border border-[#2a2a2a] text-xs text-gray-400">
+                Et la TVA dans tout ça ? Si vous facturez la TVA, le prix que vous affichez doit déjà l&apos;inclure (prix TTC) — nos factures calculent automatiquement la part HT et la TVA à partir de ce prix. Si vous êtes en franchise en base de TVA (micro-entreprise sous le seuil), cochez l&apos;option correspondante dans vos informations légales : vos factures porteront alors la mention « TVA non applicable, art. 293 B du CGI ». En cas de doute sur votre propre statut, votre expert-comptable (ou le site officiel des impôts) vous le confirmera — Studiolib n&apos;est pas habilité à trancher à votre place.
+              </div>
+            </HelpTip>
+          </div>
+
+          <div className="bg-[#1a1a1a] rounded-2xl p-6 border border-[#2a2a2a]">
+            <h2 className="text-lg font-semibold text-white mb-1 flex items-center gap-2">
               <Wallet className="w-5 h-5 text-[#6366f1]" />
               Packs d&apos;heures prépayées
+              <HelpTip title="Construire vos offres" icon={<Wallet className="w-5 h-5" />}>
+                <HelpPoint>Votre tarif horaire est le prix affiché aux artistes.</HelpPoint>
+                <HelpPoint>
+                  Packs d&apos;heures prépayées : l&apos;artiste paie d&apos;avance un forfait remisé, utilisable uniquement chez vous.
+                </HelpPoint>
+                <HelpPoint>
+                  Heures creuses : un prix réduit sur un créneau précis, pour remplir un trou de planning — l&apos;offre disparaît dès qu&apos;elle est réservée.
+                </HelpPoint>
+              </HelpTip>
             </h2>
             <p className="text-gray-400 text-sm mb-4">
               Propose un forfait remisé chez toi : l&apos;artiste paie d&apos;avance, les heures restent valables uniquement dans ton studio.

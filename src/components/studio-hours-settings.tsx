@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Clock, Save, Plus, X, Calendar, AlertCircle } from 'lucide-react';
+import HelpTip, { HelpPoint } from './help-tip';
 
 interface StudioHours {
   [key: number]: { open: string; close: string; closed: boolean };
@@ -184,6 +185,17 @@ export default function StudioHoursSettings({ studioId }: StudioHoursSettingsPro
           <div className="flex items-center gap-3">
             <Clock className="w-5 h-5 text-[#f59e0b]" />
             <h3 className="text-white font-semibold">Horaires d'ouverture</h3>
+            <HelpTip title="Vos horaires, en clair" icon={<Clock className="w-5 h-5" />} accent="#f59e0b">
+              <HelpPoint>
+                Définissez vos jours et plages horaires ouverts à la réservation — un artiste ne peut réserver qu'à l'intérieur de ces créneaux.
+              </HelpPoint>
+              <HelpPoint>
+                Ajoutez des exceptions ponctuelles (jour férié, congé, événement) sans toucher à votre planning récurrent.
+              </HelpPoint>
+              <HelpPoint>
+                Pensez à les tenir à jour : un horaire affiché doit refléter une disponibilité réelle, c'est ce qu'attend un client qui réserve en toute confiance.
+              </HelpPoint>
+            </HelpTip>
           </div>
           <div className="flex items-center gap-3">
             {saveMessage && (

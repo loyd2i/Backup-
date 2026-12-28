@@ -5,6 +5,7 @@ import { useAppStore } from '@/lib/store';
 import { MapPin, Star, Clock, Phone, ChevronLeft, ChevronRight, Calendar, AlertCircle, Users, Wrench, Check, Gift, Camera, X } from 'lucide-react';
 import { ARTIST_COMMISSION_RATE } from '@/lib/tax-config';
 import VerifiedBadge from './ui/verified-badge';
+import HelpTip, { HelpPoint } from './help-tip';
 import { getStudioAccentVars } from '@/lib/accent-color';
 
 interface Studio {
@@ -888,7 +889,16 @@ export default function StudioDetail({ studioId, onClose }: Props) {
                                   <span>{calculatePrice()}€</span>
                                 </div>
                                 <div className="flex justify-between text-gray-400">
-                                  <span>Frais de service ({(ARTIST_COMMISSION_RATE * 100).toFixed(0)}%)</span>
+                                  <span className="flex items-center gap-1.5">
+                                    Frais de service ({(ARTIST_COMMISSION_RATE * 100).toFixed(0)}%)
+                                    <HelpTip title="Pourquoi ces frais de service ?" size="sm">
+                                      <HelpPoint>Le prix du studio est fixé par le studio lui-même — Studiolib n&apos;intervient pas dessus.</HelpPoint>
+                                      <HelpPoint>
+                                        Nos frais de service (toujours sous les 5 %, actuellement {(ARTIST_COMMISSION_RATE * 100).toFixed(0)} %) financent la plateforme : mise en relation, paiement sécurisé, support.
+                                      </HelpPoint>
+                                      <HelpPoint>Le prix total affiché avant validation est le prix final — aucune surprise après confirmation.</HelpPoint>
+                                    </HelpTip>
+                                  </span>
                                   <span>{calculateServiceFee()}€</span>
                                 </div>
                               </>

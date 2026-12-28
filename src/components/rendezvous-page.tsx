@@ -5,6 +5,7 @@ import { Calendar, Clock, MapPin, ChevronLeft, ChevronRight, Star, AlertCircle, 
 import { useAppStore } from '@/lib/store';
 import EmptyState from './ui/empty-state';
 import ReviewModal from './review-modal';
+import HelpTip, { HelpPoint } from './help-tip';
 import ReportModal from './report-modal';
 import { ARTIST_COMMISSION_RATE, ARTIST_COMMISSION_REFUND_CUTOFF_HOURS } from '@/lib/tax-config';
 
@@ -717,7 +718,16 @@ export default function RendezvousPage() {
                   <span>{(activeHourlyRate * 2).toFixed(0)}€</span>
                 </div>
                 <div className="flex justify-between text-gray-400">
-                  <span>Frais de service ({(ARTIST_COMMISSION_RATE * 100).toFixed(0)}%)</span>
+                  <span className="flex items-center gap-1.5">
+                    Frais de service ({(ARTIST_COMMISSION_RATE * 100).toFixed(0)}%)
+                    <HelpTip title="Pourquoi ces frais de service ?" size="sm">
+                      <HelpPoint>Le prix du studio est fixé par le studio lui-même — Studiolib n&apos;intervient pas dessus.</HelpPoint>
+                      <HelpPoint>
+                        Nos frais de service (toujours sous les 5 %, actuellement {(ARTIST_COMMISSION_RATE * 100).toFixed(0)} %) financent la plateforme : mise en relation, paiement sécurisé, support.
+                      </HelpPoint>
+                      <HelpPoint>Le prix total affiché avant validation est le prix final — aucune surprise après confirmation.</HelpPoint>
+                    </HelpTip>
+                  </span>
                   <span>{(activeHourlyRate * 2 * ARTIST_COMMISSION_RATE).toFixed(2)}€</span>
                 </div>
                 <div className="flex justify-between text-white font-semibold pt-1">
