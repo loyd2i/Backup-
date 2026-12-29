@@ -19,14 +19,21 @@ import {
 //   Backblaze B2...). Nécessaire avant un vrai déploiement en production.
 //
 // `key` identifie un fichier indépendamment du mode de stockage, ex.
-// "studios/abc123.jpg" ou "files/xyz.pdf". Deux préfixes ont un mapping
-// particulier en mode local pour préserver les URLs historiques déjà en
-// base de données :
-// - "files/<nom>"  -> stocké hors de public/, servi par /api/files/[filename]
-//                     (cf. cette route - fichiers génériques, pas de
-//                     serving statique direct par Next).
+// "studios/abc123.jpg" ou "files/xyz.pdf". En mode local, tout fichier est
+// servi dynamiquement par /api/files/[...path] (cf. cette route) plutôt que
+// statiquement par Next : le serveur autonome ("output: standalone") ne sait
+// servir depuis public/ que ce qui existait au moment du build, donc un
+// fichier ajouté après coup y serait introuvable en passant par une URL
+// statique. La route dynamique relit le disque à chaque requête.
+//
+// L'emplacement sur disque (localPathForKey) garde trois cas, pour que les
+// URLs déjà en base de données (générées avant ce correctif, au format
+// statique "/uploads/..." ou "/audio/...") continuent de fonctionner tant
+// que le fichier correspondant existe encore dans public/ (recopié tel quel
+// à chaque build) :
+// - "files/<nom>"  -> stocké hors de public/, dans <cwd>/uploads.
 // - "audio/<nom>"  -> stocké dans public/audio (pistes des versions de morceaux).
-// - tout le reste  -> stocké dans public/uploads/<key>, servi statiquement.
+// - tout le reste  -> stocké dans public/uploads/<key>.
 
 const S3_ENDPOINT = process.env.S3_ENDPOINT;
 const S3_BUCKET = process.env.S3_BUCKET;
@@ -69,9 +76,10 @@ function localPathForKey(key: string): string {
 }
 
 function localUrlForKey(key: string): string {
-  if (key.startsWith('files/')) return `/api/files/${key.slice('files/'.length)}`;
-  if (key.startsWith('audio/')) return `/audio/${key.slice('audio/'.length)}`;
-  return `/uploads/${key}`;
+  // Toujours servi par la route dynamique /api/files/[...path] (voir
+  // commentaire plus haut) - jamais par une URL statique "/uploads/..." ou
+  // "/audio/...", qui ne survivrait pas à un fichier ajouté après le build.
+  return `/api/files/${key}`;
 }
 
 /** Enregistre un fichier et renvoie l'URL à stocker en base de données. */
