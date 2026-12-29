@@ -51,5 +51,8 @@ server.log
 # Skills directory
 /skills/
 
-# fichiers uploadés par les utilisateurs (générés à l'exécution)
+# fichiers uploadés par les utilisateurs (générés à l'exécution, voir
+# src/lib/storage.ts pour le détail des préfixes en mode stockage local)
 /public/uploads/
+/public/audio/
+/uploads/
