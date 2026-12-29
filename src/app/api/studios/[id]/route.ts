@@ -17,13 +17,16 @@ export async function GET(
         photos: { orderBy: { order: 'asc' } },
         links: { orderBy: { order: 'asc' }, where: { isActive: true } },
         pricingTiers: { where: { isActive: true }, orderBy: { price: 'asc' } },
-        availabilities: { orderBy: { dayOfWeek: 'asc' } }
+        availabilities: { orderBy: { dayOfWeek: 'asc' } },
+        _count: { select: { appointments: { where: { status: 'completed' } } } }
       }
     });
 
     if (!studio) {
       return NextResponse.json({ error: 'Studio non trouvé' }, { status: 404 });
     }
+
+    const completedSessionsCount = studio._count.appointments;
 
     // Crédits en tant que collaborateur (ingénieur son...) sur des sorties Onelib
     // publiées d'artistes — formalise la répartition des royalties, voir BUSINESS-PLAN.md
@@ -56,7 +59,7 @@ export async function GET(
     ];
 
     return NextResponse.json({
-      studio,
+      studio: { ...studio, completedSessionsCount },
       photos: studio.photos,
       links: studio.links,
       credits,

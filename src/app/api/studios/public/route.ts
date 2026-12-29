@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
         links: { where: { isActive: true }, orderBy: { order: 'asc' } },
         pricingTiers: { where: { isActive: true } },
         availabilities: { where: { isActive: true } },
-        _count: { select: { appointments: true, tracks: true } }
+        _count: { select: { appointments: { where: { status: 'completed' } }, tracks: true } }
       },
       orderBy: { rating: 'desc' }
     });

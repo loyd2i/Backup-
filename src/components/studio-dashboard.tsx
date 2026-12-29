@@ -23,6 +23,7 @@ interface Appointment {
   type?: string;
   notes?: string;
   totalPrice?: number;
+  hoursPackId?: string | null;
   user: {
     id: string;
     name: string;
@@ -299,6 +300,29 @@ export default function StudioDashboard() {
     }
   };
 
+  const handleExtendAppointment = async (id: string) => {
+    const input = window.prompt('Prolonger de combien d\'heures ?', '1');
+    if (!input) return;
+    const addedHours = parseInt(input, 10);
+    if (!Number.isInteger(addedHours) || addedHours < 1) return;
+
+    try {
+      const res = await fetch(`/api/appointments/${id}/extend`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ addedHours })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        fetchStudioData();
+      } else {
+        window.alert(data.error || 'Impossible de prolonger cette session');
+      }
+    } catch (error) {
+      console.error('Error extending appointment:', error);
+    }
+  };
+
   const formatTime = (time: string) => time?.substring(0, 5) || '';
   
   const formatDate = (dateStr: string) => {
@@ -394,6 +418,15 @@ export default function StudioDashboard() {
                   className="flex items-center gap-1 px-3 py-1.5 bg-[#6366f1]/20 text-[#6366f1] hover:bg-[#6366f1]/30 rounded-lg text-xs font-medium transition-colors"
                 >
                   Rejoindre
+                </button>
+              )}
+              {!apt.hoursPackId && (
+                <button
+                  onClick={() => handleExtendAppointment(apt.id)}
+                  className="flex items-center gap-1 px-3 py-1.5 bg-[#2a2a2a] text-gray-300 hover:bg-[#3a3a3a] rounded-lg text-xs font-medium transition-colors"
+                  title="Prolonger la session si le planning le permet"
+                >
+                  Prolonger
                 </button>
               )}
               <button
@@ -971,7 +1004,7 @@ export default function StudioDashboard() {
                   Si vous annulez une réservation confirmée, les frais de service de l'artiste sont systématiquement remboursés, quel que soit le délai — c'est une règle ferme de nos CGV.
                 </HelpPoint>
                 <HelpPoint>
-                  Si c'est l'artiste qui annule : remboursé en totalité à plus de 24h de la session ; en dessous de 24h, les frais de service restent dus, le créneau ne pouvant plus être reproposé à temps.
+                  Si c'est l'artiste qui annule : possible jusqu'à 12h avant la session, remboursé en totalité ; en dessous de 12h, l'annulation n'est plus possible depuis l'application, le créneau ne pouvant plus être reproposé à temps.
                 </HelpPoint>
                 <div className="bg-[#121212] rounded-lg p-3 border border-[#2a2a2a] text-xs text-gray-400">
                   Bon à savoir : une réservation à une date et une heure précises n'est pas soumise au délai de rétractation de 14 jours prévu pour les achats à distance (article L221-28 du Code de la consommation). Contrairement à un simple achat de produit, un client ne peut pas se rétracter uniquement parce qu'il a changé d'avis, une fois la réservation confirmée. Les cas particuliers (empêchement, litige) restent bien sûr à traiter au cas par cas, avec bienveillance.
@@ -1617,6 +1650,14 @@ export default function StudioDashboard() {
                   className="flex-1 bg-green-500 text-white py-3 rounded-lg font-medium hover:bg-green-600 flex items-center justify-center gap-2"
                 >
                   <Check className="w-4 h-4" /> Confirmer
+                </button>
+              )}
+              {appointmentDetail.status === 'confirmed' && !appointmentDetail.hoursPackId && (
+                <button
+                  onClick={() => handleExtendAppointment(appointmentDetail.id)}
+                  className="flex-1 bg-[#2a2a2a] text-gray-300 py-3 rounded-lg font-medium hover:bg-[#3a3a3a]"
+                >
+                  Prolonger
                 </button>
               )}
               {(appointmentDetail.status === 'pending' || appointmentDetail.status === 'confirmed') && (

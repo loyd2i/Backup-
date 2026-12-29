@@ -7,7 +7,7 @@ import EmptyState from './ui/empty-state';
 import ReviewModal from './review-modal';
 import HelpTip, { HelpPoint } from './help-tip';
 import ReportModal from './report-modal';
-import { ARTIST_COMMISSION_RATE, ARTIST_COMMISSION_REFUND_CUTOFF_HOURS } from '@/lib/tax-config';
+import { ARTIST_COMMISSION_RATE, ARTIST_CANCELLATION_CUTOFF_HOURS } from '@/lib/tax-config';
 
 interface Studio {
   id: string;
@@ -260,6 +260,14 @@ export default function RendezvousPage() {
   const handleJoinEStudio = (sessionId: string) => {
     setPendingEStudioSessionId(sessionId);
     setCurrentPage('e-studio');
+  };
+
+  const canStillCancel = (date: string, startTime: string) => {
+    const [h, m] = startTime.split(':').map(Number);
+    const sessionStart = new Date(date);
+    sessionStart.setHours(h, m, 0, 0);
+    const hoursUntilSession = (sessionStart.getTime() - Date.now()) / (1000 * 60 * 60);
+    return hoursUntilSession >= ARTIST_CANCELLATION_CUTOFF_HOURS;
   };
 
   const handleCancelAppointment = async (id: string) => {
@@ -624,12 +632,18 @@ export default function RendezvousPage() {
                         Rejoindre la session
                       </button>
                     )}
-                    <button
-                      onClick={() => handleCancelAppointment(rdv.id)}
-                      className="text-sm text-red-400 hover:text-red-300 hover:underline transition-colors"
-                    >
-                      Annuler
-                    </button>
+                    {canStillCancel(rdv.date, rdv.startTime) ? (
+                      <button
+                        onClick={() => handleCancelAppointment(rdv.id)}
+                        className="text-sm text-red-400 hover:text-red-300 hover:underline transition-colors"
+                      >
+                        Annuler
+                      </button>
+                    ) : (
+                      <span className="text-xs text-gray-500" title={`Annulation impossible à moins de ${ARTIST_CANCELLATION_CUTOFF_HOURS}h de la séance`}>
+                        Annulation fermée (&lt; {ARTIST_CANCELLATION_CUTOFF_HOURS}h)
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -749,9 +763,9 @@ export default function RendezvousPage() {
             
             <div className="bg-[#6366f1]/10 border border-[#6366f1]/30 rounded-xl p-3 mb-4">
               <p className="text-[#6366f1] text-sm">
-                💳 Une empreinte de {(activeHourlyRate * 2 * (1 + ARTIST_COMMISSION_RATE)).toFixed(2)}€ sera pré-autorisée.
-                Aucun débit en cas d'annulation {ARTIST_COMMISSION_REFUND_CUTOFF_HOURS}h avant (frais de service remboursés) ;
-                passé ce délai, les frais de service restent dus.
+                💳 Une empreinte de {(activeHourlyRate * 2 * (1 + ARTIST_COMMISSION_RATE)).toFixed(2)}€ sera pré-autorisée, puis débitée à la fin de la séance.
+                Annulation possible et intégralement remboursée jusqu'à {ARTIST_CANCELLATION_CUTOFF_HOURS}h avant ;
+                passé ce délai, l'annulation n'est plus possible depuis l'application.
               </p>
             </div>
             

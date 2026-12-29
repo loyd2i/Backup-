@@ -18,6 +18,7 @@ interface Studio {
   pricePerHour: number;
   eStudioPricePerHour?: number | null;
   rating: number;
+  completedSessionsCount?: number;
   equipment?: string | null;
   referralOffer?: string | null;
   isVerified?: boolean;
@@ -531,6 +532,11 @@ export default function StudioDetail({ studioId, onClose }: Props) {
                 <span className="flex items-center gap-1">
                   <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
                   {studio.rating.toFixed(1)}
+                  {!!studio.completedSessionsCount && (
+                    <span className="text-gray-500">
+                      &nbsp;· {studio.completedSessionsCount} séance{studio.completedSessionsCount > 1 ? 's' : ''} réalisée{studio.completedSessionsCount > 1 ? 's' : ''}
+                    </span>
+                  )}
                 </span>
                 {studio.capacity && (
                   <span className="flex items-center gap-1">

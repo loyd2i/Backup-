@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
-import { ARTIST_COMMISSION_RATE, ARTIST_COMMISSION_REFUND_CUTOFF_HOURS } from '@/lib/tax-config';
+import { ARTIST_COMMISSION_RATE, ARTIST_CANCELLATION_CUTOFF_HOURS } from '@/lib/tax-config';
 import { notifyAppointmentEvent, notifyWaitlistForFreedSlot } from '@/lib/notifications';
 import { completeAppointment } from '@/lib/appointment-lifecycle';
 
@@ -278,10 +278,11 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ appointment: completedAppointment, message: 'Rendez-vous mis à jour' });
     }
 
-    // Frais de service artiste : remboursés si le studio annule (ce n'est pas
-    // la faute de l'artiste), ou si l'artiste annule assez tôt ; conservés
-    // si l'artiste annule tardivement (le studio ne peut plus revendre le
-    // créneau).
+    // Frais de service artiste : le studio peut annuler à tout moment (ce
+    // n'est pas la faute de l'artiste, remboursement systématique). L'artiste
+    // ne peut annuler que jusqu'à ARTIST_CANCELLATION_CUTOFF_HOURS avant la
+    // session - passé ce délai, l'annulation est bloquée (le studio ne peut
+    // plus revendre le créneau à temps) plutôt que simplement non remboursée.
     let artistCommissionRefunded: boolean | undefined;
     if (status === 'cancelled') {
       if (isStudioOwner) {
@@ -291,7 +292,13 @@ export async function PUT(request: NextRequest) {
         const [sessionHour, sessionMinute] = existingAppt.startTime.split(':').map(Number);
         sessionStart.setHours(sessionHour, sessionMinute, 0, 0);
         const hoursUntilSession = (sessionStart.getTime() - Date.now()) / (1000 * 60 * 60);
-        artistCommissionRefunded = hoursUntilSession >= ARTIST_COMMISSION_REFUND_CUTOFF_HOURS;
+        if (hoursUntilSession < ARTIST_CANCELLATION_CUTOFF_HOURS) {
+          return NextResponse.json(
+            { error: `Annulation impossible à moins de ${ARTIST_CANCELLATION_CUTOFF_HOURS}h de la séance. Contactez directement le studio en cas d'imprévu.` },
+            { status: 400 }
+          );
+        }
+        artistCommissionRefunded = true;
       }
     }
 

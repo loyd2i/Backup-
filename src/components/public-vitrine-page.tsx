@@ -75,6 +75,7 @@ interface Studio {
   type: string;
   pricePerHour: number;
   rating: number;
+  completedSessionsCount?: number;
   imageUrl: string | null;
   equipment: string | null;
   capacity: number | null;
@@ -265,7 +266,12 @@ export default function PublicVitrinePage({ studioId, onBack }: PublicVitrinePag
               </span>
               <div className="flex items-center gap-1 bg-black/40 backdrop-blur-sm rounded-lg px-2 py-1">
                 <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
-                <span className="text-white text-sm font-semibold">{studio.rating.toFixed(1)}</span>
+                <span className="text-white text-sm font-semibold">
+                  {studio.rating.toFixed(1)}
+                  {!!studio.completedSessionsCount && (
+                    <span className="text-gray-300 font-normal"> · {studio.completedSessionsCount} séance{studio.completedSessionsCount > 1 ? 's' : ''}</span>
+                  )}
+                </span>
               </div>
             </div>
             <h1 className="text-3xl md:text-4xl font-bold text-white mb-1 flex items-center gap-2">

@@ -20,7 +20,7 @@ export default function CgvPage() {
           collecte sécurisée des fonds et leur reversement aux studios et artistes concernés.
           Studiolib ne stocke aucune donnée de carte bancaire. Une réservation peut donner
           lieu à une pré-autorisation bancaire (empreinte, sans débit immédiat) jusqu&apos;à la
-          confirmation ou la réalisation de la session.
+          réalisation de la session, moment où elle est débitée.
         </p>
       </Section>
 
@@ -32,8 +32,8 @@ export default function CgvPage() {
         </ul>
         <p className="font-medium text-white mt-3">Politique d&apos;annulation</p>
         <ul className="list-disc pl-5 space-y-1">
-          <li>Annulation par l&apos;artiste plus de 24 à 48h avant la session : frais de service intégralement remboursés.</li>
-          <li>Annulation par l&apos;artiste moins de 24h avant la session : frais de service conservés (le studio ne peut plus redistribuer le créneau).</li>
+          <li>Annulation par l&apos;artiste jusqu&apos;à 12h avant la session : possible, frais de service intégralement remboursés.</li>
+          <li>Annulation par l&apos;artiste moins de 12h avant la session : l&apos;annulation n&apos;est plus possible depuis l&apos;application (le studio ne peut plus redistribuer le créneau) — contacter directement le studio en cas d&apos;imprévu.</li>
           <li>Annulation par le studio : frais de service systématiquement remboursés à l&apos;artiste, quel que soit le délai.</li>
         </ul>
         <p>

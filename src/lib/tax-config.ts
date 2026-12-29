@@ -27,9 +27,10 @@ export const PLATFORM_COMMISSION_RATE = 0.03;
 export const ARTIST_COMMISSION_RATE = 0.04;
 
 // Délai avant le début de la session en dessous duquel une annulation par
-// l'artiste ne rembourse plus les frais de service (le studio ne peut plus
-// revendre le créneau à temps).
-export const ARTIST_COMMISSION_REFUND_CUTOFF_HOURS = 24;
+// l'artiste n'est plus possible depuis l'application (le studio ne peut plus
+// revendre le créneau à temps). Au-delà de ce délai, l'annulation reste
+// possible et rembourse intégralement les frais de service.
+export const ARTIST_CANCELLATION_CUTOFF_HOURS = 12;
 
 // Commission plateforme sur une vente marketplace (sample packs / instrus),
 // alignée sur le taux des réservations (voir BUSINESS-PLAN.md).

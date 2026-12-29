@@ -11,10 +11,11 @@ import { sendPushToUser } from '@/lib/push';
 export type NotificationEventType =
   | 'booking_requested'          // -> artiste : demande envoyée, en attente de confirmation studio
   | 'booking_new_request'        // -> studio  : nouvelle demande à traiter
-  | 'booking_confirmed'          // -> artiste : le studio a confirmé (avertissement annulation 24h)
+  | 'booking_confirmed'          // -> artiste : le studio a confirmé (avertissement annulation 12h)
   | 'booking_refused'            // -> artiste : le studio a refusé une demande en attente
   | 'booking_cancelled_by_studio'// -> artiste : le studio a annulé un rendez-vous confirmé
   | 'booking_cancelled_by_artist'// -> studio  : l'artiste a annulé son rendez-vous
+  | 'session_extended'           // -> artiste : le studio a prolongé la session
   | 'reminder_2h'                // -> artiste + studio : la session démarre dans 2h
   | 'session_completed'          // -> artiste + studio : session terminée, avis + facture disponibles
   | 'waitlist_slot_available'    // -> artiste en liste d'attente : le créneau visé vient de se libérer
@@ -85,8 +86,8 @@ export async function notifyAppointmentEvent(type: NotificationEventType, appoin
       case 'booking_confirmed': {
         await dispatch(artist.id, artist.email, artist.phone, type, appointmentId, {
           title: `✅ Confirmation de votre rendez-vous - ${appointment.studio.name}`,
-          body: `Votre rendez-vous du ${details} est confirmé. Annulation possible jusqu'à 24h avant le début de la session ; passé ce délai, la présence est obligatoire.`,
-          smsMessage: `Studiolib : rendez-vous confirmé le ${details}. Annulation possible jusqu'à 24h avant, obligatoire ensuite.`,
+          body: `Votre rendez-vous du ${details} est confirmé. Annulation possible jusqu'à 12h avant le début de la session ; passé ce délai, elle n'est plus possible depuis l'application.`,
+          smsMessage: `Studiolib : rendez-vous confirmé le ${details}. Annulation possible jusqu'à 12h avant, plus possible ensuite.`,
         });
         await prisma.appointment.update({ where: { id: appointmentId }, data: { confirmationSent: true } });
         break;
@@ -112,6 +113,14 @@ export async function notifyAppointmentEvent(type: NotificationEventType, appoin
           title: `❌ Rendez-vous annulé par l'artiste - ${artist.name}`,
           body: `${artist.name} a annulé le rendez-vous du ${details}.`,
           smsMessage: `Studiolib : ${artist.name} a annulé le rendez-vous du ${details}.`,
+        });
+        break;
+      }
+      case 'session_extended': {
+        await dispatch(artist.id, artist.email, artist.phone, type, appointmentId, {
+          title: `⏱️ Session prolongée - ${appointment.studio.name}`,
+          body: `Le studio a prolongé votre session du ${details}. Nouvelle heure de fin : ${appointment.endTime}.`,
+          smsMessage: `Studiolib : votre session du ${dateStr} a été prolongée, nouvelle fin ${appointment.endTime}.`,
         });
         break;
       }
