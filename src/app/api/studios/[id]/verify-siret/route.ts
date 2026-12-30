@@ -64,11 +64,15 @@ export async function GET(
       // Pose le badge "Studio vérifié" dès qu'un SIRET actif est confirmé
       // auprès de la base officielle - verifiedSiret trace ce numéro précis
       // pour invalider automatiquement le badge si le studio le modifie
-      // ensuite sans le re-vérifier (voir PATCH /api/studios/[id]).
+      // ensuite sans le re-vérifier (voir PATCH /api/studios/[id]). Un
+      // SIRET valide prouve une entreprise française : le pays du studio
+      // (qui détermine le taux de TVA appliqué, voir tax-config.ts) est
+      // donc fixé à 'FR' à ce moment-là, sans attendre une sélection
+      // manuelle dans la vitrine.
       if (active) {
         await prisma.studio.update({
           where: { id: studio.id },
-          data: { isVerified: true, verifiedSiret: siret },
+          data: { isVerified: true, verifiedSiret: siret, country: 'FR' },
         });
       }
 
