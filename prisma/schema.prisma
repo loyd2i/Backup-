@@ -46,6 +46,18 @@ model User {
   // et le scheduler qui recharge le solde à chaque échéance).
   normalizationTokens Int @default(3)
 
+  // Intégration Stripe. stripeAccountId sert aux DEUX rôles payeur :
+  // propriétaire de studio (reversement des réservations) et vendeur
+  // marketplace (reversement des ventes) - les deux sont de simples User,
+  // d'où le champ ici plutôt que sur Studio. stripeConnectOnboarded n'est
+  // jamais positionné depuis le client : uniquement par le webhook Stripe
+  // (account.updated, charges_enabled) une fois l'identité vérifiée côté
+  // Stripe. stripeCustomerId identifie l'utilisateur comme payeur (artiste
+  // réservant une session, achetant sur la marketplace, ou s'abonnant).
+  stripeAccountId        String?
+  stripeConnectOnboarded Boolean @default(false)
+  stripeCustomerId       String?
+
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
   

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/store';
-import { Calendar, FileText, Music, Users, Clock, Euro, TrendingUp, ChevronRight, ChevronLeft, Plus, Download, Send, Settings, Globe, Wallet, ArrowDownCircle, ArrowUpCircle, Check, X, Eye, Star, Flag, Percent, Moon, Sun, Mail, Phone, User, Radio } from 'lucide-react';
+import { Calendar, FileText, Music, Users, Clock, Euro, TrendingUp, ChevronRight, ChevronLeft, Plus, Download, Send, Settings, Globe, Wallet, ArrowDownCircle, ArrowUpCircle, Check, X, Eye, Star, Flag, Percent, Moon, Sun, Mail, Phone, User, Radio, CreditCard, ShieldCheck, Loader2 } from 'lucide-react';
 import StudioHoursSettings from './studio-hours-settings';
 import HelpTip, { HelpPoint } from './help-tip';
 import { ARTIST_COMMISSION_RATE, PLATFORM_COMMISSION_RATE } from '@/lib/tax-config';
@@ -100,6 +100,85 @@ interface Project {
     truePeak?: number | null; lufs?: number | null; lra?: number | null; waveformPeaks?: string | null;
   }[];
   onelibRelease?: { id: string; slug: string; status: string } | null;
+}
+
+// Statut et démarrage de l'inscription Stripe Connect : sans compte
+// connecté et vérifié, Studiolib n'a personne vers qui reverser l'argent
+// des réservations (voir /api/stripe/connect/*). Composant à part pour ne
+// pas alourdir l'état déjà conséquent de StudioDashboard avec un simple
+// statut d'affichage.
+function StripeConnectCard() {
+  const [status, setStatus] = useState<{ connected: boolean; onboarded: boolean } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch('/api/stripe/connect/status')
+      .then((res) => res.json())
+      .then((data) => setStatus({ connected: !!data.connected, onboarded: !!data.onboarded }))
+      .catch(() => setStatus({ connected: false, onboarded: false }));
+  }, []);
+
+  const handleConnect = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/stripe/connect/onboard', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Erreur inconnue');
+      }
+      window.location.href = data.url;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Impossible de contacter Stripe pour le moment.');
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="bg-[#1a1a1a] rounded-2xl p-6 border border-[#2a2a2a]">
+      <h2 className="text-lg font-semibold text-white mb-1 flex items-center gap-2">
+        <CreditCard className="w-5 h-5 text-[#6366f1]" />
+        Paiements
+        <HelpTip title="Pourquoi connecter Stripe ?" icon={<CreditCard className="w-5 h-5" />}>
+          <HelpPoint>
+            Stripe doit vérifier votre identité pour pouvoir vous reverser l&apos;argent des réservations — Studiolib ne voit jamais vos coordonnées bancaires.
+          </HelpPoint>
+          <HelpPoint>
+            L&apos;inscription se fait sur une page sécurisée hébergée par Stripe, pas sur Studiolib : quelques informations (identité, IBAN) suffisent.
+          </HelpPoint>
+          <HelpPoint>
+            Tant que ce n&apos;est pas fait, aucune réservation ne peut être réellement payée chez vous.
+          </HelpPoint>
+        </HelpTip>
+      </h2>
+      <p className="text-gray-400 text-sm mb-4">
+        Reçoit les paiements des artistes et vous reverse votre part après chaque session.
+      </p>
+
+      {status === null ? (
+        <p className="text-sm text-gray-500">Vérification du statut…</p>
+      ) : status.onboarded ? (
+        <div className="flex items-center gap-2 text-emerald-400 text-sm font-medium">
+          <ShieldCheck className="w-4 h-4" />
+          Compte Stripe actif
+        </div>
+      ) : (
+        <div>
+          <button
+            type="button"
+            onClick={handleConnect}
+            disabled={loading}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#6366f1] text-white text-sm font-medium hover:bg-[#5558e0] transition disabled:opacity-60"
+          >
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
+            {status.connected ? 'Reprendre l\'inscription Stripe' : 'Connecter Stripe'}
+          </button>
+          {error && <p className="text-amber-400 text-xs mt-2">{error}</p>}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function StudioDashboard() {
@@ -1381,6 +1460,8 @@ export default function StudioDashboard() {
               </div>
             </HelpTip>
           </div>
+
+          <StripeConnectCard />
 
           <div className="bg-[#1a1a1a] rounded-2xl p-6 border border-[#2a2a2a]">
             <h2 className="text-lg font-semibold text-white mb-1 flex items-center gap-2">
