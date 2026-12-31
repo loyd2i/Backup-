@@ -142,8 +142,18 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
           sepia(), aucune couleur d'origine (dont le vert) ne peut
           réapparaître. */}
       <style>{`
-        .studiolib-cyberpunk-map .leaflet-tile-pane {
-          filter: grayscale(1) invert(1) sepia(1) saturate(3) hue-rotate(${tileHueRotate}deg) brightness(0.9) contrast(1.1);
+        .studiolib-cyberpunk-map .leaflet-layer.studiolib-tile-base {
+          filter: grayscale(1) invert(1) sepia(1) saturate(3) hue-rotate(${tileHueRotate}deg) brightness(0.78) contrast(1.25);
+        }
+        /* Calque identique, flouté et éclairci, mélangé en "screen" par-dessus
+           le premier : les routes/lignes claires "débordent" doucement sur
+           leurs abords (bloom), comme une vraie photo de ville de nuit en
+           hauteur. Le fond, déjà sombre, ne gagne presque rien en lumière
+           (screen n'ajoute de la lumière qu'où il y en a déjà). */
+        .studiolib-cyberpunk-map .leaflet-layer.studiolib-tile-glow {
+          filter: grayscale(1) invert(1) sepia(1) saturate(4) hue-rotate(${tileHueRotate}deg) brightness(1.2) contrast(2.3) blur(2.5px);
+          mix-blend-mode: screen;
+          opacity: 0.32;
         }
         .studiolib-cyberpunk-map::after {
           content: '';
@@ -182,12 +192,17 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
         {/* Tuiles OpenStreetMap standard : gratuites, sans clé API, aucune
             limite d'usage inattendue - contrairement à certains fonds sombres
             "gratuits" qui exigent en réalité une clé passé un faible quota.
-            Le rendu sombre/néon vient du filtre CSS ci-dessus, pas des tuiles
-            elles-mêmes. */}
+            Le rendu sombre/néon vient des filtres CSS ci-dessus, pas des
+            tuiles elles-mêmes. Les mêmes tuiles sont chargées deux fois : une
+            fois nette (base), une fois floutée/éclaircie en mode "screen"
+            (glow) pour l'effet de ville illuminée de nuit - coût réseau
+            doublé mais tuiles légères et mises en cache par le navigateur. */}
         <TileLayer
+          className="studiolib-tile-base"
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
+        <TileLayer className="studiolib-tile-glow" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <FitToStudios studios={studios} />
         <FlyToSelected studio={selected} />
         {studios.map((studio) => (
