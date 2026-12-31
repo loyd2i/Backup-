@@ -50,12 +50,19 @@ const FALLBACK_ACCENT = '#2952d9'; // thème "Bleu nuit" par défaut
 // simple filtre CSS sur une image ne permet pas.
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 
-// Couleurs des grands axes, réutilisées à la fois pour le tracé net des
-// routes et pour leur halo lumineux (qui doit rester assorti à la route
-// qu'il entoure, pas rester blanc pour tout le monde).
-const MOTORWAY_COLOR = '#ff6a3d';
-const TRUNK_PRIMARY_COLOR = '#ffb020';
 const MINOR_ROAD_COLOR = '#e8e8e8';
+
+// Éclaircit une couleur hex en la mélangeant avec du blanc (mix linéaire par
+// canal) - utilisé pour dériver la couleur des nationales/primaires à partir
+// de l'accent du thème, sans dépendre d'une seconde couleur à maintenir.
+function lightenHex(hex: string, amount: number): string {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const mix = (shift: number) => {
+    const c = (n >> shift) & 255;
+    return Math.round(c + (255 - c) * amount);
+  };
+  return `#${[mix(16), mix(8), mix(0)].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
 
 // Recolore le style en gris neutre uniforme (aucune teinte, R=G=B partout)
 // et ne garde en net relief que le réseau routier (routes en clair sur fond
@@ -96,13 +103,11 @@ function applyNightGrayStyle(map: MapLibreMap) {
       if (id.includes('_casing')) {
         map.setPaintProperty(id, 'line-color', '#242424');
       } else if (sourceLayer === 'transportation') {
-        // Les grands axes (autoroutes, nationales) ressortent en couleur,
-        // comme sur une carte routière classique - le reste (départementales,
-        // rues, rails) reste neutre pour ne pas surcharger la carte.
-        let color: string = MINOR_ROAD_COLOR;
-        if (id.includes('motorway')) color = MOTORWAY_COLOR;
-        else if (id.includes('trunk_primary')) color = TRUNK_PRIMARY_COLOR;
-        map.setPaintProperty(id, 'line-color', color);
+        // Couleur de base neutre - les grands axes (autoroutes, nationales)
+        // sont ensuite recolorés aux couleurs du thème Studiolib par
+        // applyThemeRoadColors (voir plus bas), rejouée à chaque changement
+        // de thème.
+        map.setPaintProperty(id, 'line-color', MINOR_ROAD_COLOR);
       } else if (sourceLayer === 'waterway') {
         map.setPaintProperty(id, 'line-color', '#303030');
       } else {
@@ -145,10 +150,9 @@ function applyNightGrayStyle(map: MapLibreMap) {
         filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'], true, false],
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
-          // Le halo reprend la couleur de la route qu'il entoure (autoroute,
-          // nationale, ou blanc pour le reste) au lieu de rester blanc pour
-          // toutes les classes - sinon il jure avec les routes colorées.
-          'line-color': ['match', ['get', 'class'], 'motorway', MOTORWAY_COLOR, ['trunk', 'primary'], TRUNK_PRIMARY_COLOR, MINOR_ROAD_COLOR],
+          // Couleur initiale neutre - recolorée aux couleurs du thème par
+          // applyThemeRoadColors juste après (voir plus bas).
+          'line-color': MINOR_ROAD_COLOR,
           'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 17, 11],
           'line-blur': 6,
           'line-opacity': 0.3,
@@ -156,6 +160,39 @@ function applyNightGrayStyle(map: MapLibreMap) {
       },
       firstRoadLine.id
     );
+  }
+}
+
+// Colore les grands axes (autoroutes, nationales) - et leur halo - aux
+// couleurs de la marque Studiolib : l'accent du thème actif pour les
+// autoroutes, une teinte plus claire du même accent pour les nationales.
+// Rejouée à chaque changement de thème (cf. l'effet dédié dans le composant)
+// pour que la carte suive le thème choisi, sans jamais rester sur une
+// couleur de carte routière générique.
+function applyThemeRoadColors(map: MapLibreMap, accent: string) {
+  const style = map.getStyle();
+  if (!style?.layers) return;
+  const trunkColor = lightenHex(accent, 0.35);
+
+  for (const layer of style.layers) {
+    if (layer.type !== 'line' || !('source-layer' in layer) || layer['source-layer'] !== 'transportation') continue;
+    if (layer.id.includes('motorway') && !layer.id.includes('_casing')) {
+      map.setPaintProperty(layer.id, 'line-color', accent);
+    } else if (layer.id.includes('trunk_primary') && !layer.id.includes('_casing')) {
+      map.setPaintProperty(layer.id, 'line-color', trunkColor);
+    }
+  }
+
+  if (map.getLayer('studiolib-road-glow')) {
+    map.setPaintProperty('studiolib-road-glow', 'line-color', [
+      'match',
+      ['get', 'class'],
+      'motorway',
+      accent,
+      ['trunk', 'primary'],
+      trunkColor,
+      MINOR_ROAD_COLOR,
+    ]);
   }
 }
 
@@ -337,6 +374,14 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Recolore les grands axes aux couleurs du thème actif - rejoué à chaque
+  // changement de thème dans les réglages.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    applyThemeRoadColors(map, themeAccent);
+  }, [themeAccent, mapReady]);
 
   // Centre/ajuste la vue sur l'ensemble des studios visibles.
   useEffect(() => {
