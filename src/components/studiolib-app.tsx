@@ -12,6 +12,7 @@ import ReglagesPage from './reglages-page';
 import ForumPage from './forum-page';
 import EStudioPage from './e-studio-page';
 import OnelibPage from './onelib-page';
+import OnelibKitPage from './onelib-kit-page';
 import MarketplacePage from './marketplace-page';
 import AppLayout from './app-layout';
 import StudioDashboard from './studio-dashboard';
@@ -284,6 +285,8 @@ export default function StudiolibApp() {
           return <EStudioPage />;
         case 'onelib':
           return <OnelibPage />;
+        case 'onelib-kit':
+          return <OnelibKitPage />;
         case 'marketplace':
           return <MarketplacePage />;
         default:
@@ -313,6 +316,8 @@ export default function StudiolibApp() {
         return <EStudioPage />;
       case 'onelib':
         return <OnelibPage />;
+      case 'onelib-kit':
+        return <OnelibKitPage />;
       case 'marketplace':
         return <MarketplacePage />;
       default:

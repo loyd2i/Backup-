@@ -97,6 +97,8 @@ export default function OnelibPage() {
   const user = useAppStore((state) => state.user);
   const pendingOnelibReleaseId = useAppStore((state) => state.pendingOnelibReleaseId);
   const setPendingOnelibReleaseId = useAppStore((state) => state.setPendingOnelibReleaseId);
+  const pendingOnelibCollectionId = useAppStore((state) => state.pendingOnelibCollectionId);
+  const setPendingOnelibCollectionId = useAppStore((state) => state.setPendingOnelibCollectionId);
   const [releases, setReleases] = useState<Release[]>([]);
   const [eligibleTracks, setEligibleTracks] = useState<EligibleTrack[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -174,6 +176,14 @@ export default function OnelibPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pendingOnelibReleaseId, releases]);
+
+  // Ouvre automatiquement la collection visée par le bouton "Modifier" du
+  // Kit artiste (accès rapide).
+  useEffect(() => {
+    if (!pendingOnelibCollectionId) return;
+    setSelectedCollectionId(pendingOnelibCollectionId);
+    setPendingOnelibCollectionId(null);
+  }, [pendingOnelibCollectionId, setPendingOnelibCollectionId]);
 
   const openRelease = (release: Release) => {
     setSelectedReleaseId(release.id);

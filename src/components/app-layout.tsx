@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useAppStore, PageType } from '@/lib/store';
-import { Home, Calendar, Music, MessageSquare, Settings, Menu, X, MessageCircle, Building2, Users, FileText, BarChart3, Cast, Share2, ShoppingBag, Palette } from 'lucide-react';
+import { Home, Calendar, Music, MessageSquare, Settings, Menu, X, MessageCircle, Building2, Users, FileText, BarChart3, Cast, Share2, ShoppingBag, Palette, Package } from 'lucide-react';
 import NotificationBell from './notification-bell';
 import MobileGridNav from './mobile-grid-nav';
 import OnboardingTour from './onboarding-tour';
@@ -130,8 +130,8 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
     }
   };
 
-  // Les 5 destinations principales + les 4 raccourcis d'en-tête (Forum,
-  // E-Studio, Onelib, Marketplace), réunis pour le menu carré mobile.
+  // Les 5 destinations principales + les 5 raccourcis d'en-tête (Forum,
+  // E-Studio, Onelib, Kit artiste, Marketplace), réunis pour le menu carré mobile.
   const gridNavItems = [
     ...navItems.map((item) => ({
       ...item,
@@ -140,6 +140,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
     { id: 'forum' as PageType, label: 'Forum Son', icon: MessageCircle, badge: forumUnread },
     { id: 'e-studio' as PageType, label: 'E-Studio', icon: Cast },
     { id: 'onelib' as PageType, label: 'Onelib', icon: Share2 },
+    { id: 'onelib-kit' as PageType, label: 'Kit artiste', icon: Package },
     { id: 'marketplace' as PageType, label: 'Marketplace', icon: ShoppingBag },
   ];
 
@@ -320,9 +321,9 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
               </p>
             </div>
           </div>
-          {/* Accès rapide : pour l'instant juste le changement de thème (clic
-              = passe au thème suivant parmi les 4 disponibles) ; conçu pour
-              accueillir d'autres raccourcis du même genre plus tard. */}
+          {/* Accès rapide : changement de thème + Kit artiste (liens, QR
+              codes, visuels de partage et kits de distribution de toutes
+              les sorties, réunis sur une page de lecture seule). */}
           <div className="flex items-center gap-2 px-4 pt-1">
             <button
               onClick={cycleTheme}
@@ -334,6 +335,13 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
                 className="absolute bottom-1 right-1 w-2 h-2 rounded-full border border-[#1a1a1a]"
                 style={{ background: THEMES[themeIndex]?.swatches[2] }}
               />
+            </button>
+            <button
+              onClick={() => handleNavClick('onelib-kit')}
+              title="Kit artiste : liens, QR codes, visuels et kits de distribution"
+              className="flex items-center justify-center w-9 h-9 rounded-lg bg-[#2a2a2a] hover:bg-[#3a3a3a] transition-colors text-gray-400 hover:text-white"
+            >
+              <Package className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -524,10 +532,10 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
             </button>
           </div>
 
-          {/* Accès rapide : même raccourci de changement de thème que sur la
-              sidebar desktop (voir plus haut), pour qu'il soit aussi
-              directement accessible depuis le menu mobile. */}
-          <div className="mt-4 pt-4 border-t border-[#2a2a2a]">
+          {/* Accès rapide : mêmes raccourcis que sur la sidebar desktop
+              (voir plus haut), pour qu'ils soient aussi directement
+              accessibles depuis le menu mobile. */}
+          <div className="mt-4 pt-4 border-t border-[#2a2a2a] space-y-1">
             <button
               onClick={cycleTheme}
               className="relative flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl text-gray-400 hover:bg-[#2a2a2a] hover:text-white transition-all"
@@ -540,6 +548,13 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
                 />
               </span>
               <span className="font-medium text-sm">Thème : {themeDisplayName}</span>
+            </button>
+            <button
+              onClick={() => handleNavClick('onelib-kit')}
+              className="flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl text-gray-400 hover:bg-[#2a2a2a] hover:text-white transition-all"
+            >
+              <Package className="w-4 h-4" />
+              <span className="font-medium text-sm">Kit artiste</span>
             </button>
           </div>
         </nav>

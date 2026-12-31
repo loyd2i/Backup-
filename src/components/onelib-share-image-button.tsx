@@ -280,7 +280,7 @@ function drawPill(ctx: CanvasRenderingContext2D, text: string, centerX: number, 
 // - team : met en avant tous les protagonistes crédités (split sheet)
 // Tout se fait côté client (canvas), même logique que le reste du
 // DSP/rendu déjà calculé sur le poste de l'utilisateur dans ce projet.
-async function renderShareImage(opts: {
+export async function renderShareImage(opts: {
   variant: ShareImageVariant;
   title: string;
   artistName: string;

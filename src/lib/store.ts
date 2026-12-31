@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export type PageType = 'landing' | 'login' | 'register' | 'accueil' | 'rendezvous' | 'creations' | 'messagerie' | 'reglages' | 'forum' | 'e-studio' | 'onelib' | 'marketplace';
+export type PageType = 'landing' | 'login' | 'register' | 'accueil' | 'rendezvous' | 'creations' | 'messagerie' | 'reglages' | 'forum' | 'e-studio' | 'onelib' | 'onelib-kit' | 'marketplace';
 
 interface User {
   id: string;
@@ -103,6 +103,11 @@ interface AppState {
   pendingOnelibReleaseId: string | null;
   setPendingOnelibReleaseId: (releaseId: string | null) => void;
 
+  // Idem pour une collection (album/playlist) Onelib, utilisé par les boutons
+  // "Modifier" du Kit artiste
+  pendingOnelibCollectionId: string | null;
+  setPendingOnelibCollectionId: (collectionId: string | null) => void;
+
   // Ouvre directement le formulaire d'édition du profil en arrivant sur
   // Réglages (ex: juste après une inscription depuis l'outil public de
   // normalisation, pour compléter photo/bio/réseaux sans clic superflu).
@@ -159,6 +164,9 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   pendingOnelibReleaseId: null,
   setPendingOnelibReleaseId: (releaseId) => set({ pendingOnelibReleaseId: releaseId }),
+
+  pendingOnelibCollectionId: null,
+  setPendingOnelibCollectionId: (collectionId) => set({ pendingOnelibCollectionId: collectionId }),
 
   pendingProfileEdit: false,
   setPendingProfileEdit: (pending) => set({ pendingProfileEdit: pending }),
