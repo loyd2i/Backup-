@@ -42,15 +42,34 @@ interface Studio {
   equipment?: string | null;
   imageUrl?: string | null;
   isVerified?: boolean;
+  genres?: string[];
 }
 
 interface Filters {
   priceMin: number;
   priceMax: number;
   type: string;
-  availability: string;
+  availability: 'all' | 'today' | '3days' | '7days';
   minRating: number;
+  genres: string[];
+  software: string[];
+  gear: string[];
 }
+
+// Catégories courantes relevées dans le champ libre "équipement" des
+// studios - un simple rapprochement texte, pas une déclaration structurée.
+const SOFTWARE_TAGS = ['Pro Tools', 'Logic Pro', 'Ableton Live', 'FL Studio', 'Cubase', 'Studio One'];
+const GEAR_TAGS = ['Neumann', 'AKG', 'Rode', 'Shure', 'SSL', 'API', 'Focusrite', 'Genelec', 'Universal Audio'];
+const EMPTY_FILTERS: Filters = {
+  priceMin: 0,
+  priceMax: 500,
+  type: 'all',
+  availability: 'all',
+  minRating: 0,
+  genres: [],
+  software: [],
+  gear: [],
+};
 
 export default function AccueilPage() {
   const user = useAppStore((state) => state.user);
@@ -66,17 +85,33 @@ export default function AccueilPage() {
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
   const [showFilters, setShowFilters] = useState(false);
   const [selectedMapStudio, setSelectedMapStudio] = useState<Studio | null>(null);
-  const [filters, setFilters] = useState<Filters>({
-    priceMin: 0,
-    priceMax: 500,
-    type: 'all',
-    availability: 'all',
-    minRating: 0
-  });
+  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const [availableStudioIds, setAvailableStudioIds] = useState<Set<string> | null>(null);
+  const [isCheckingAvailability, setIsCheckingAvailability] = useState(false);
 
   useEffect(() => {
     fetchStudios();
   }, []);
+
+  // Vérifie en base, pour la fenêtre choisie, quels studios ont réellement
+  // au moins un créneau de libre (planning + blocages + rendez-vous déjà
+  // pris) - pas un simple statut déclaratif.
+  useEffect(() => {
+    if (filters.availability === 'all') {
+      setAvailableStudioIds(null);
+      return;
+    }
+    let cancelled = false;
+    setIsCheckingAvailability(true);
+    fetch(`/api/studios/availability?window=${filters.availability}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled) setAvailableStudioIds(new Set(data.studioIds || []));
+      })
+      .catch(() => { if (!cancelled) setAvailableStudioIds(new Set()); })
+      .finally(() => { if (!cancelled) setIsCheckingAvailability(false); });
+    return () => { cancelled = true; };
+  }, [filters.availability]);
 
   useEffect(() => {
     fetch('/api/points')
@@ -119,26 +154,53 @@ export default function AccueilPage() {
     }
   };
 
+  // Styles musicaux réellement proposés par au moins un studio (déduits des
+  // morceaux enregistrés, jamais auto-déclarés) - sert à n'afficher que des
+  // filtres qui peuvent réellement donner un résultat.
+  const allGenres = Array.from(
+    new Set(studios.flatMap((s) => s.genres || []))
+  ).sort((a, b) => a.localeCompare(b));
+
   const filteredStudios = studios.filter(studio => {
     // Search query filter
-    const matchesSearch = 
+    const matchesSearch =
       studio.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       studio.location.toLowerCase().includes(searchQuery.toLowerCase());
-    
+
     // Price filter
-    const matchesPrice = 
-      studio.pricePerHour >= filters.priceMin && 
+    const matchesPrice =
+      studio.pricePerHour >= filters.priceMin &&
       studio.pricePerHour <= filters.priceMax;
-    
+
     // Type filter
-    const matchesType = 
-      filters.type === 'all' || 
+    const matchesType =
+      filters.type === 'all' ||
       studio.type === filters.type;
-    
+
     // Rating filter
     const matchesRating = studio.rating >= filters.minRating;
-    
-    return matchesSearch && matchesPrice && matchesType && matchesRating;
+
+    // Disponibilité réelle (planning + blocages + rendez-vous déjà pris)
+    const matchesAvailability =
+      filters.availability === 'all' ||
+      availableStudioIds === null ||
+      availableStudioIds.has(studio.id);
+
+    // Style musical (déduit des morceaux enregistrés sur place)
+    const matchesGenre =
+      filters.genres.length === 0 ||
+      (studio.genres || []).some((g) => filters.genres.includes(g));
+
+    const equipmentLower = (studio.equipment || '').toLowerCase();
+    const matchesSoftware =
+      filters.software.length === 0 ||
+      filters.software.some((tag) => equipmentLower.includes(tag.toLowerCase()));
+    const matchesGear =
+      filters.gear.length === 0 ||
+      filters.gear.some((tag) => equipmentLower.includes(tag.toLowerCase()));
+
+    return matchesSearch && matchesPrice && matchesType && matchesRating &&
+      matchesAvailability && matchesGenre && matchesSoftware && matchesGear;
   });
 
   // Calculate map center based on studios with coordinates
@@ -261,16 +323,124 @@ export default function AccueilPage() {
 
               {/* Availability */}
               <div>
-                <label className="text-gray-400 text-sm mb-3 block font-medium">Disponibilité</label>
-                <select
-                  value={filters.availability}
-                  onChange={(e) => setFilters({...filters, availability: e.target.value})}
-                  className="w-full bg-[#2a2a2a] text-white rounded-xl p-3 border border-[#3a3a3a] focus:outline-none focus:border-[#6366f1]"
-                >
-                  <option value="all">Toutes</option>
-                  <option value="today">Aujourd'hui</option>
-                  <option value="week">Cette semaine</option>
-                </select>
+                <label className="text-gray-400 text-sm mb-3 block font-medium flex items-center gap-2">
+                  Disponibilité
+                  {isCheckingAvailability && (
+                    <span className="w-3 h-3 border-2 border-[#6366f1] border-t-transparent rounded-full animate-spin" />
+                  )}
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { value: 'all' as const, label: 'Toutes' },
+                    { value: 'today' as const, label: "Aujourd'hui" },
+                    { value: '3days' as const, label: "D'ici 3 jours" },
+                    { value: '7days' as const, label: 'Dans 7 jours' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      onClick={() => setFilters({...filters, availability: opt.value})}
+                      className={`py-2 px-3 rounded-xl text-sm font-medium transition-all ${
+                        filters.availability === opt.value
+                          ? 'bg-[#6366f1] text-white'
+                          : 'bg-[#2a2a2a] text-gray-400 hover:text-white'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-500 mt-2">
+                  Au moins un créneau de 2h réellement libre dans la période.
+                </p>
+              </div>
+            </div>
+
+            {/* Style musical */}
+            {allGenres.length > 0 && (
+              <div className="mt-6 pt-5 border-t border-[#2a2a2a]">
+                <label className="text-gray-400 text-sm mb-3 block font-medium">Style musical</label>
+                <div className="flex flex-wrap gap-2">
+                  {allGenres.map((genre) => {
+                    const active = filters.genres.includes(genre);
+                    return (
+                      <button
+                        key={genre}
+                        onClick={() => setFilters({
+                          ...filters,
+                          genres: active
+                            ? filters.genres.filter((g) => g !== genre)
+                            : [...filters.genres, genre],
+                        })}
+                        className={`py-1.5 px-3 rounded-full text-sm font-medium capitalize transition-all ${
+                          active
+                            ? 'bg-[#6366f1] text-white'
+                            : 'bg-[#2a2a2a] text-gray-400 hover:text-white'
+                        }`}
+                      >
+                        {genre}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-xs text-gray-500 mt-2">
+                  Déduit des morceaux réellement enregistrés dans chaque studio.
+                </p>
+              </div>
+            )}
+
+            {/* Logiciels */}
+            <div className="mt-6 pt-5 border-t border-[#2a2a2a]">
+              <label className="text-gray-400 text-sm mb-3 block font-medium">Logiciels</label>
+              <div className="flex flex-wrap gap-2">
+                {SOFTWARE_TAGS.map((tag) => {
+                  const active = filters.software.includes(tag);
+                  return (
+                    <button
+                      key={tag}
+                      onClick={() => setFilters({
+                        ...filters,
+                        software: active
+                          ? filters.software.filter((t) => t !== tag)
+                          : [...filters.software, tag],
+                      })}
+                      className={`py-1.5 px-3 rounded-full text-sm font-medium transition-all ${
+                        active
+                          ? 'bg-[#6366f1] text-white'
+                          : 'bg-[#2a2a2a] text-gray-400 hover:text-white'
+                      }`}
+                    >
+                      {tag}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Équipement */}
+            <div className="mt-6 pt-5 border-t border-[#2a2a2a]">
+              <label className="text-gray-400 text-sm mb-3 block font-medium">Équipement</label>
+              <div className="flex flex-wrap gap-2">
+                {GEAR_TAGS.map((tag) => {
+                  const active = filters.gear.includes(tag);
+                  return (
+                    <button
+                      key={tag}
+                      onClick={() => setFilters({
+                        ...filters,
+                        gear: active
+                          ? filters.gear.filter((t) => t !== tag)
+                          : [...filters.gear, tag],
+                      })}
+                      className={`py-1.5 px-3 rounded-full text-sm font-medium transition-all ${
+                        active
+                          ? 'bg-[#6366f1] text-white'
+                          : 'bg-[#2a2a2a] text-gray-400 hover:text-white'
+                      }`}
+                    >
+                      {tag}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -279,13 +449,7 @@ export default function AccueilPage() {
                 {filteredStudios.length} studio{filteredStudios.length !== 1 ? 's' : ''} trouvé{filteredStudios.length !== 1 ? 's' : ''}
               </p>
               <button
-                onClick={() => setFilters({
-                  priceMin: 0,
-                  priceMax: 500,
-                  type: 'all',
-                  availability: 'all',
-                  minRating: 0
-                })}
+                onClick={() => setFilters(EMPTY_FILTERS)}
                 className="text-[#6366f1] text-sm font-medium hover:underline"
               >
                 Réinitialiser

@@ -29,7 +29,31 @@ export async function GET(request: NextRequest) {
       orderBy: { rating: 'desc' }
     });
 
-    return NextResponse.json({ studios });
+    // Le style musical d'un studio n'est jamais auto-déclaré : il se déduit
+    // des genres réels des morceaux qui lui sont rattachés (même logique que
+    // /api/studios/recommended), pour rester un signal honnête plutôt qu'une
+    // auto-promotion.
+    const tracks = await prisma.track.findMany({
+      where: { studioId: { not: null }, genre: { not: null } },
+      select: { studioId: true, genre: true },
+    });
+    const genresByStudio = new Map<string, Set<string>>();
+    for (const track of tracks) {
+      if (!track.studioId || !track.genre) continue;
+      const set = genresByStudio.get(track.studioId) || new Set<string>();
+      track.genre.split(',').forEach((g) => {
+        const trimmed = g.trim();
+        if (trimmed) set.add(trimmed);
+      });
+      genresByStudio.set(track.studioId, set);
+    }
+
+    const studiosWithGenres = studios.map((studio) => ({
+      ...studio,
+      genres: Array.from(genresByStudio.get(studio.id) || []),
+    }));
+
+    return NextResponse.json({ studios: studiosWithGenres });
   } catch (error) {
     console.error('Erreur récupération studios:', error);
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 });
