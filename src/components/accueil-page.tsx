@@ -54,12 +54,14 @@ interface Filters {
   genres: string[];
   software: string[];
   gear: string[];
+  maxDistance: number | null;
 }
 
 // Catégories courantes relevées dans le champ libre "équipement" des
 // studios - un simple rapprochement texte, pas une déclaration structurée.
 const SOFTWARE_TAGS = ['Pro Tools', 'Logic Pro', 'Ableton Live', 'FL Studio', 'Cubase', 'Studio One'];
 const GEAR_TAGS = ['Neumann', 'AKG', 'Rode', 'Shure', 'SSL', 'API', 'Focusrite', 'Genelec', 'Universal Audio'];
+const DISTANCE_OPTIONS = [5, 10, 25, 50, 100];
 const EMPTY_FILTERS: Filters = {
   priceMin: 0,
   priceMax: 500,
@@ -69,7 +71,19 @@ const EMPTY_FILTERS: Filters = {
   genres: [],
   software: [],
   gear: [],
+  maxDistance: null,
 };
+
+// Distance à vol d'oiseau entre deux points (formule de Haversine), en km.
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 export default function AccueilPage() {
   const user = useAppStore((state) => state.user);
@@ -88,6 +102,34 @@ export default function AccueilPage() {
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [availableStudioIds, setAvailableStudioIds] = useState<Set<string> | null>(null);
   const [isCheckingAvailability, setIsCheckingAvailability] = useState(false);
+  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [locationStatus, setLocationStatus] = useState<'idle' | 'loading' | 'denied' | 'unavailable'>('idle');
+
+  const requestLocation = () => {
+    if (!navigator.geolocation) {
+      setLocationStatus('unavailable');
+      return;
+    }
+    setLocationStatus('loading');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setLocationStatus('idle');
+      },
+      (err) => {
+        setLocationStatus(err.code === err.PERMISSION_DENIED ? 'denied' : 'unavailable');
+        setFilters((f) => ({ ...f, maxDistance: null }));
+      },
+      { enableHighAccuracy: false, timeout: 10000 }
+    );
+  };
+
+  const selectDistance = (km: number | null) => {
+    if (km !== null && !userLocation && locationStatus !== 'loading') {
+      requestLocation();
+    }
+    setFilters({ ...filters, maxDistance: km });
+  };
 
   useEffect(() => {
     fetchStudios();
@@ -199,9 +241,20 @@ export default function AccueilPage() {
       filters.gear.length === 0 ||
       filters.gear.some((tag) => equipmentLower.includes(tag.toLowerCase()));
 
+    // Distance à vol d'oiseau depuis la position de l'utilisateur
+    const matchesDistance =
+      filters.maxDistance === null ||
+      (userLocation !== null && !!studio.latitude && !!studio.longitude &&
+        haversineKm(userLocation.lat, userLocation.lng, studio.latitude, studio.longitude) <= filters.maxDistance);
+
     return matchesSearch && matchesPrice && matchesType && matchesRating &&
-      matchesAvailability && matchesGenre && matchesSoftware && matchesGear;
+      matchesAvailability && matchesGenre && matchesSoftware && matchesGear && matchesDistance;
   });
+
+  const distanceToStudio = (studio: Studio): number | null =>
+    userLocation && studio.latitude && studio.longitude
+      ? haversineKm(userLocation.lat, userLocation.lng, studio.latitude, studio.longitude)
+      : null;
 
   // Calculate map center based on studios with coordinates
   const studiosWithCoords = filteredStudios.filter(s => s.latitude && s.longitude);
@@ -444,6 +497,55 @@ export default function AccueilPage() {
               </div>
             </div>
 
+            {/* Distance */}
+            <div className="mt-6 pt-5 border-t border-[#2a2a2a]">
+              <label className="text-gray-400 text-sm mb-3 block font-medium">Distance</label>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() => selectDistance(null)}
+                  className={`py-2 px-3 rounded-xl text-sm font-medium transition-all ${
+                    filters.maxDistance === null
+                      ? 'bg-[#6366f1] text-white'
+                      : 'bg-[#2a2a2a] text-gray-400 hover:text-white'
+                  }`}
+                >
+                  Toutes
+                </button>
+                {DISTANCE_OPTIONS.map((km) => (
+                  <button
+                    key={km}
+                    onClick={() => selectDistance(km)}
+                    className={`py-2 px-3 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5 ${
+                      filters.maxDistance === km
+                        ? 'bg-[#6366f1] text-white'
+                        : 'bg-[#2a2a2a] text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    {filters.maxDistance === km && locationStatus === 'loading' && (
+                      <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    )}
+                    {km} km
+                  </button>
+                ))}
+              </div>
+              {locationStatus === 'denied' && (
+                <p className="text-xs text-amber-500 mt-2">
+                  Localisation refusée : autorisez-la dans les réglages de votre navigateur pour filtrer par distance.
+                </p>
+              )}
+              {locationStatus === 'unavailable' && (
+                <p className="text-xs text-amber-500 mt-2">
+                  Localisation indisponible sur cet appareil.
+                </p>
+              )}
+              {userLocation && locationStatus === 'idle' && (
+                <p className="text-xs text-gray-500 mt-2 flex items-center gap-1.5">
+                  <Navigation className="w-3 h-3" />
+                  Calculée à vol d'oiseau depuis votre position actuelle.
+                </p>
+              )}
+            </div>
+
             <div className="flex justify-between items-center mt-6 pt-4 border-t border-[#2a2a2a]">
               <p className="text-gray-500 text-sm">
                 {filteredStudios.length} studio{filteredStudios.length !== 1 ? 's' : ''} trouvé{filteredStudios.length !== 1 ? 's' : ''}
@@ -549,10 +651,13 @@ export default function AccueilPage() {
                       <div className="flex items-center gap-1 text-gray-500 text-sm">
                         <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
                         <span className="truncate">{studio.location}</span>
+                        {distanceToStudio(studio) !== null && (
+                          <span className="flex-shrink-0 text-gray-600">· {Math.round(distanceToStudio(studio)!)} km</span>
+                        )}
                       </div>
                     </div>
                     <span className={`flex-shrink-0 text-xs px-3 py-1.5 rounded-full font-medium ${
-                      studio.type === 'professionnel' 
+                      studio.type === 'professionnel'
                         ? 'bg-[#6366f1]/20 text-[#6366f1]' 
                         : 'bg-[#f59e0b]/20 text-[#f59e0b]'
                     }`}>
@@ -683,7 +788,10 @@ export default function AccueilPage() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-white font-medium truncate">{studio.name}</p>
-                        <p className="text-gray-500 text-sm truncate">{studio.location}</p>
+                        <p className="text-gray-500 text-sm truncate">
+                          {studio.location}
+                          {distanceToStudio(studio) !== null && ` · ${Math.round(distanceToStudio(studio)!)} km`}
+                        </p>
                         <div className="flex items-center justify-between mt-2">
                           <div className="flex items-center gap-1">
                             <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />
@@ -836,6 +944,9 @@ export default function AccueilPage() {
                   <div className="flex items-center gap-1 text-gray-500 text-xs">
                     <MapPin className="w-3 h-3 flex-shrink-0" />
                     <span className="truncate">{studio.location}</span>
+                    {distanceToStudio(studio) !== null && (
+                      <span className="flex-shrink-0 text-gray-600">· {Math.round(distanceToStudio(studio)!)} km</span>
+                    )}
                   </div>
                 </div>
               </button>
