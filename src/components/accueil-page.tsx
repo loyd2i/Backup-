@@ -162,126 +162,6 @@ export default function AccueilPage() {
         </p>
       </div>
 
-      <AdBanners variant="inline" />
-
-      {/* Points fidélité */}
-      {pointsData && (
-        <div className="mb-6 bg-[#1a1a1a] rounded-2xl border border-[#2a2a2a] p-5">
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-[#6366f1]/20 flex items-center justify-center flex-shrink-0">
-                <Trophy className="w-5 h-5 text-[#6366f1]" />
-              </div>
-              <div>
-                <p className="text-white font-semibold">
-                  {pointsData.points.toLocaleString('fr-FR')} points — Palier {pointsData.tier}
-                </p>
-                <p className="text-gray-500 text-xs">
-                  {pointsData.nextTier
-                    ? `${pointsData.pointsToNext?.toLocaleString('fr-FR')} points avant le palier ${pointsData.nextTier}`
-                    : 'Palier maximum atteint'}
-                </p>
-              </div>
-            </div>
-            {pointsData.leaderboard.length > 0 && (
-              <button
-                onClick={() => setShowLeaderboard(!showLeaderboard)}
-                className="text-xs text-gray-400 hover:text-white underline hover:no-underline"
-              >
-                {showLeaderboard ? 'Masquer le classement' : 'Voir le classement'}
-              </button>
-            )}
-          </div>
-          <p className="text-gray-600 text-[11px] mt-3">
-            Points fidélité liés aux frais de service déjà payés sur la plateforme — un simple affichage ludique,
-            non échangeable et sans valeur monétaire.
-          </p>
-          {showLeaderboard && (
-            <div className="mt-4 pt-4 border-t border-[#2a2a2a] divide-y divide-[#2a2a2a]">
-              {pointsData.leaderboard.map((entry, index) => (
-                <div key={entry.id} className="flex items-center justify-between py-2 text-sm">
-                  <span className={`flex items-center gap-2 ${entry.id === user?.id ? 'text-[#6366f1] font-medium' : 'text-gray-300'}`}>
-                    <span className="text-gray-500 w-4">{index + 1}</span>
-                    {entry.name}{entry.id === user?.id ? ' (toi)' : ''}
-                  </span>
-                  <span className="text-gray-400">{entry.points.toLocaleString('fr-FR')} pts</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Parrainage - mis en avant ici plutôt qu'enfoui dans Réglages, pour
-          que quelqu'un le découvre sans avoir à aller le chercher. */}
-      {referralCode && (
-        <div className="mb-6 bg-gradient-to-r from-[#6366f1]/10 to-[#8b5cf6]/10 rounded-2xl border border-[#6366f1]/30 p-5">
-          <div className="flex items-start sm:items-center justify-between flex-wrap gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-[#6366f1]/20 flex items-center justify-center flex-shrink-0">
-                <Gift className="w-5 h-5 text-[#6366f1]" />
-              </div>
-              <div>
-                <p className="text-white font-semibold">Parraine un ami</p>
-                <p className="text-gray-400 text-xs">
-                  On te préviendra dès que la personne invitée mène sa première session à terme
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={copyReferralLink}
-              className="flex items-center gap-2 bg-[#6366f1] hover:bg-[#5558e0] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors flex-shrink-0"
-            >
-              {referralLinkCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              {referralLinkCopied ? 'Lien copié' : 'Copier mon lien d\'invitation'}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Recommandation par style musical - dérivée des tracks déjà
-          travaillées dans chaque studio (jamais auto-déclarée par le
-          studio), comparée au genre musical renseigné par l'artiste dans
-          Réglages. N'apparaît que si une vraie correspondance existe. */}
-      {recommendedStudios.length > 0 && (
-        <div className="mb-6">
-          <div className="flex items-center gap-2 mb-3">
-            <Music className="w-4 h-4 text-[#6366f1]" />
-            <h2 className="text-white font-semibold">D&apos;après ton style musical</h2>
-          </div>
-          <div className="flex gap-4 overflow-x-auto pb-2 -mx-1 px-1">
-            {recommendedStudios.map((studio) => (
-              <button
-                key={studio.id}
-                onClick={() => setSelectedStudioId(studio.id)}
-                className="flex-shrink-0 w-56 bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl overflow-hidden text-left hover:border-[#6366f1]/50 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/40 transition-all duration-200"
-              >
-                <div
-                  className="h-24 bg-cover bg-center flex items-center justify-center"
-                  style={
-                    studio.imageUrl
-                      ? { backgroundImage: `url(${studio.imageUrl})` }
-                      : { background: 'linear-gradient(135deg, #6366f133, #8b5cf633)' }
-                  }
-                >
-                  {!studio.imageUrl && <Building2 className="w-7 h-7 text-white/40" />}
-                </div>
-                <div className="p-3.5">
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <h3 className="text-white font-medium text-sm truncate">{studio.name}</h3>
-                    {studio.isVerified && <VerifiedBadge className="w-3.5 h-3.5" />}
-                  </div>
-                  <div className="flex items-center gap-1 text-gray-500 text-xs">
-                    <MapPin className="w-3 h-3 flex-shrink-0" />
-                    <span className="truncate">{studio.location}</span>
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
       {/* Search and Filter Bar */}
       <div className="mb-6">
         <div className="flex gap-3">
@@ -446,23 +326,6 @@ export default function AccueilPage() {
         </div>
       </div>
 
-      {/* Pro Banner */}
-      <div className="mb-8">
-        <div className="bg-gradient-to-r from-[#6366f1] via-[#7c3aed] to-[#8b5cf6] rounded-2xl p-6 lg:p-8 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4" />
-          <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/4" />
-          <div className="relative z-10">
-            <div className="flex items-center gap-2 mb-2">
-              <Sparkles className="w-5 h-5 text-white" />
-              <span className="text-white/80 text-sm font-medium">Devenez l'ingénieur</span>
-            </div>
-            <p className="text-white text-lg lg:text-xl font-semibold">
-              Un logiciel tout-en-un pour optimiser votre travail
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Studios List or Map */}
       {viewMode === 'list' ? (
         <div>
@@ -572,10 +435,10 @@ export default function AccueilPage() {
         </div>
       ) : (
         /* Map View */
-        <div className="bg-[#1a1a1a] rounded-2xl overflow-hidden border border-[#2a2a2a]">
+        <div className="bg-[#05060a] rounded-2xl overflow-hidden border border-[#22e5ff]/30 shadow-[0_0_30px_rgba(34,229,255,0.08)]">
           <div className="flex flex-col lg:flex-row lg:h-[600px]">
             {/* Map Container */}
-            <div className="h-[420px] lg:h-auto lg:flex-1 relative bg-[#1a1a1a]">
+            <div className="h-[420px] lg:h-auto lg:flex-1 relative bg-[#05060a]">
               {studiosWithCoords.length > 0 ? (
                 <>
                   <StudiosMap
@@ -586,15 +449,15 @@ export default function AccueilPage() {
                     onViewDetails={(studioId) => setSelectedStudioId(studioId)}
                   />
                   {/* Legend */}
-                  <div className="absolute bottom-4 left-4 z-[1000] bg-[#1a1a1a]/90 backdrop-blur rounded-xl p-3 shadow-lg pointer-events-none">
+                  <div className="absolute bottom-4 left-4 z-[1000] bg-[#07080f]/90 backdrop-blur rounded-xl p-3 shadow-lg pointer-events-none border border-[#22e5ff]/30">
                     <div className="flex items-center gap-3 text-xs">
                       <div className="flex items-center gap-1.5">
-                        <div className="w-3 h-3 rounded-full border-[1.5px] border-[#3a3a3a] bg-[#1a1a1a]" />
-                        <span className="text-gray-400">Studio Pro</span>
+                        <div className="w-3 h-3 rounded-full border-[1.5px] border-[#22e5ff] bg-[#07080f] shadow-[0_0_6px_#22e5ff]" />
+                        <span className="text-gray-300">Studio Pro</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <div className="w-3 h-3 rounded-full border-[1.5px] border-[#f59e0b] bg-[#1a1a1a]" />
-                        <span className="text-gray-400">Home Studio</span>
+                        <div className="w-3 h-3 rounded-full border-[1.5px] border-[#ff2fd6] bg-[#07080f] shadow-[0_0_6px_#ff2fd6]" />
+                        <span className="text-gray-300">Home Studio</span>
                       </div>
                     </div>
                   </div>
@@ -655,6 +518,149 @@ export default function AccueilPage() {
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Les blocs ci-dessous (bannière, partenaires, fidélité, parrainage,
+          recommandation) sont volontairement placés après les résultats de
+          recherche plutôt qu'au-dessus : l'action principale d'un artiste
+          sur cette page est de trouver un studio, pas de voir une publicité
+          ou son solde de points en arrivant. */}
+
+      {/* Pro Banner */}
+      <div className="mb-8 mt-8">
+        <div className="bg-gradient-to-r from-[#6366f1] via-[#7c3aed] to-[#8b5cf6] rounded-2xl p-6 lg:p-8 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/4" />
+          <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/4" />
+          <div className="relative z-10">
+            <div className="flex items-center gap-2 mb-2">
+              <Sparkles className="w-5 h-5 text-white" />
+              <span className="text-white/80 text-sm font-medium">Devenez l'ingénieur</span>
+            </div>
+            <p className="text-white text-lg lg:text-xl font-semibold">
+              Un logiciel tout-en-un pour optimiser votre travail
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <AdBanners variant="inline" />
+
+      {/* Points fidélité */}
+      {pointsData && (
+        <div className="mb-6 bg-[#1a1a1a] rounded-2xl border border-[#2a2a2a] p-5">
+          <div className="flex items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-[#6366f1]/20 flex items-center justify-center flex-shrink-0">
+                <Trophy className="w-5 h-5 text-[#6366f1]" />
+              </div>
+              <div>
+                <p className="text-white font-semibold">
+                  {pointsData.points.toLocaleString('fr-FR')} points — Palier {pointsData.tier}
+                </p>
+                <p className="text-gray-500 text-xs">
+                  {pointsData.nextTier
+                    ? `${pointsData.pointsToNext?.toLocaleString('fr-FR')} points avant le palier ${pointsData.nextTier}`
+                    : 'Palier maximum atteint'}
+                </p>
+              </div>
+            </div>
+            {pointsData.leaderboard.length > 0 && (
+              <button
+                onClick={() => setShowLeaderboard(!showLeaderboard)}
+                className="text-xs text-gray-400 hover:text-white underline hover:no-underline"
+              >
+                {showLeaderboard ? 'Masquer le classement' : 'Voir le classement'}
+              </button>
+            )}
+          </div>
+          <p className="text-gray-600 text-[11px] mt-3">
+            Points fidélité liés aux frais de service déjà payés sur la plateforme — un simple affichage ludique,
+            non échangeable et sans valeur monétaire.
+          </p>
+          {showLeaderboard && (
+            <div className="mt-4 pt-4 border-t border-[#2a2a2a] divide-y divide-[#2a2a2a]">
+              {pointsData.leaderboard.map((entry, index) => (
+                <div key={entry.id} className="flex items-center justify-between py-2 text-sm">
+                  <span className={`flex items-center gap-2 ${entry.id === user?.id ? 'text-[#6366f1] font-medium' : 'text-gray-300'}`}>
+                    <span className="text-gray-500 w-4">{index + 1}</span>
+                    {entry.name}{entry.id === user?.id ? ' (toi)' : ''}
+                  </span>
+                  <span className="text-gray-400">{entry.points.toLocaleString('fr-FR')} pts</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Parrainage - mis en avant ici plutôt qu'enfoui dans Réglages, pour
+          que quelqu'un le découvre sans avoir à aller le chercher. */}
+      {referralCode && (
+        <div className="mb-6 bg-gradient-to-r from-[#6366f1]/10 to-[#8b5cf6]/10 rounded-2xl border border-[#6366f1]/30 p-5">
+          <div className="flex items-start sm:items-center justify-between flex-wrap gap-4">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-[#6366f1]/20 flex items-center justify-center flex-shrink-0">
+                <Gift className="w-5 h-5 text-[#6366f1]" />
+              </div>
+              <div>
+                <p className="text-white font-semibold">Parraine un ami</p>
+                <p className="text-gray-400 text-xs">
+                  On te préviendra dès que la personne invitée mène sa première session à terme
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={copyReferralLink}
+              className="flex items-center gap-2 bg-[#6366f1] hover:bg-[#5558e0] text-white text-sm font-medium px-4 py-2 rounded-xl transition-colors flex-shrink-0"
+            >
+              {referralLinkCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {referralLinkCopied ? 'Lien copié' : 'Copier mon lien d\'invitation'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Recommandation par style musical - dérivée des tracks déjà
+          travaillées dans chaque studio (jamais auto-déclarée par le
+          studio), comparée au genre musical renseigné par l'artiste dans
+          Réglages. N'apparaît que si une vraie correspondance existe. */}
+      {recommendedStudios.length > 0 && (
+        <div className="mb-6">
+          <div className="flex items-center gap-2 mb-3">
+            <Music className="w-4 h-4 text-[#6366f1]" />
+            <h2 className="text-white font-semibold">D&apos;après ton style musical</h2>
+          </div>
+          <div className="flex gap-4 overflow-x-auto pb-2 -mx-1 px-1">
+            {recommendedStudios.map((studio) => (
+              <button
+                key={studio.id}
+                onClick={() => setSelectedStudioId(studio.id)}
+                className="flex-shrink-0 w-56 bg-[#1a1a1a] border border-[#2a2a2a] rounded-2xl overflow-hidden text-left hover:border-[#6366f1]/50 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/40 transition-all duration-200"
+              >
+                <div
+                  className="h-24 bg-cover bg-center flex items-center justify-center"
+                  style={
+                    studio.imageUrl
+                      ? { backgroundImage: `url(${studio.imageUrl})` }
+                      : { background: 'linear-gradient(135deg, #6366f133, #8b5cf633)' }
+                  }
+                >
+                  {!studio.imageUrl && <Building2 className="w-7 h-7 text-white/40" />}
+                </div>
+                <div className="p-3.5">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <h3 className="text-white font-medium text-sm truncate">{studio.name}</h3>
+                    {studio.isVerified && <VerifiedBadge className="w-3.5 h-3.5" />}
+                  </div>
+                  <div className="flex items-center gap-1 text-gray-500 text-xs">
+                    <MapPin className="w-3 h-3 flex-shrink-0" />
+                    <span className="truncate">{studio.location}</span>
+                  </div>
+                </div>
+              </button>
+            ))}
           </div>
         </div>
       )}
