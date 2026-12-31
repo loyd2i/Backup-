@@ -22,17 +22,31 @@ export interface MapStudio {
 const HOME_STUDIO_COLOR = '#f59e0b';
 const FALLBACK_ACCENT = '#2952d9'; // thème "Bleu nuit" par défaut
 
-// Lit la couleur d'accent du thème actif (--accent, posée par src/lib/theme.ts
-// sur <html data-theme="...">) et se met à jour si l'utilisateur change de
-// thème pendant qu'il a la carte ouverte - la carte suit le thème choisi au
-// lieu d'imposer sa propre couleur, indépendante des 4 thèmes de l'app.
-function useThemeAccent(): string {
-  const [accent, setAccent] = useState(FALLBACK_ACCENT);
+// Angle hue-rotate() à appliquer après grayscale+sepia (voir le filtre des
+// tuiles plus bas) pour que la teinte unique obtenue corresponde à la
+// couleur de chaque thème - valeurs calibrées empiriquement sur une vraie
+// tuile OpenStreetMap, car sepia() + hue-rotate() ne suit pas une simple
+// règle de calcul (clipping de saturation non linéaire).
+const TILE_HUE_ROTATE_BY_THEME: Record<string, number> = {
+  default: 205,
+  'console-noir': -8,
+  'neon-studio': 205,
+  minimal: 240,
+};
+
+// Lit le thème actif (data-theme, posé par src/lib/theme.ts) et sa couleur
+// d'accent (--accent), et se met à jour si l'utilisateur change de thème
+// pendant qu'il a la carte ouverte - la carte suit le thème choisi au lieu
+// d'imposer sa propre couleur, indépendante des 4 thèmes de l'app.
+function useMapTheme(): { accent: string; tileHueRotate: number } {
+  const [state, setState] = useState({ accent: FALLBACK_ACCENT, tileHueRotate: TILE_HUE_ROTATE_BY_THEME.default });
 
   useEffect(() => {
     const read = () => {
-      const value = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
-      if (value) setAccent(value);
+      const themeId = document.documentElement.getAttribute('data-theme') ?? 'default';
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || FALLBACK_ACCENT;
+      const tileHueRotate = TILE_HUE_ROTATE_BY_THEME[themeId] ?? TILE_HUE_ROTATE_BY_THEME.default;
+      setState({ accent, tileHueRotate });
     };
     read();
     const observer = new MutationObserver(read);
@@ -40,7 +54,7 @@ function useThemeAccent(): string {
     return () => observer.disconnect();
   }, []);
 
-  return accent;
+  return state;
 }
 
 function priceIcon(price: number, selected: boolean, isHomeStudio: boolean, themeAccent: string) {
@@ -103,24 +117,32 @@ interface StudiosMapProps {
 }
 
 export default function StudiosMap({ studios, center, selected, onSelect, onViewDetails }: StudiosMapProps) {
-  const themeAccent = useThemeAccent();
+  const { accent: themeAccent, tileHueRotate } = useMapTheme();
 
   return (
     <>
       {/* Look cyberpunk obtenu sur de vraies tuiles OpenStreetMap (gratuites,
-          sans clé, sans quota caché) par filtre CSS plutôt qu'un fournisseur
-          de tuiles sombres tiers - le filtre ne touche que le calque des
-          tuiles (.leaflet-tile-pane), pas les marqueurs/popups qui gardent
-          leurs propres couleurs explicites. hue-rotate(235deg) a été choisi
-          pour que le vert des parcs/arbres tire vers le bleu clair plutôt
-          que de rester vert ; une seule rotation de teinte s'applique à
-          toute l'image, donc les routes (rouges à l'origine) en profitent
-          aussi et virent à l'ambre plutôt resté rouge - c'est le même
-          réglage qui gouverne les deux, impossible à dissocier avec un
-          simple filtre CSS. */}
+          sans clé, sans quota caché) plutôt qu'un fournisseur de tuiles
+          sombres tiers. Un simple hue-rotate() sur les tuiles en couleur ne
+          marche pas : c'est une rotation unique appliquée à toute l'image,
+          donc une teinte qui fait virer le vert des parcs vers le bleu fait
+          systématiquement atterrir UNE AUTRE couleur d'origine (les petites
+          routes, crème/jaune pâle sur OpenStreetMap) sur le vert à la place
+          - le vert ne disparaît jamais, il change juste de support. Une
+          tentative avec un calque de teinte séparé (mix-blend-mode) a aussi
+          échoué : le pane des tuiles Leaflet fait partie d'un groupe DOM
+          opaque (z-index fixe posé par Leaflet) que rien d'extérieur ne
+          peut s'intercaler dedans. La seule solution fiable, purement en
+          CSS sur les tuiles elles-mêmes : désaturer (grayscale), puis
+          appliquer sepia() - qui donne une SEULE teinte brune uniforme,
+          quelle que soit la couleur d'origine du pixel - puis faire pivoter
+          cette teinte unique vers la couleur du thème actif avec
+          hue-rotate(). Comme il n'existe plus qu'une seule teinte après
+          sepia(), aucune couleur d'origine (dont le vert) ne peut
+          réapparaître. */}
       <style>{`
         .studiolib-cyberpunk-map .leaflet-tile-pane {
-          filter: invert(1) hue-rotate(235deg) saturate(2.4) brightness(0.72) contrast(1.15);
+          filter: grayscale(1) invert(1) sepia(1) saturate(3) hue-rotate(${tileHueRotate}deg) brightness(0.9) contrast(1.1);
         }
         .studiolib-cyberpunk-map::after {
           content: '';
