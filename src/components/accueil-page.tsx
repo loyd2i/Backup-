@@ -10,7 +10,7 @@ import VerifiedBadge from './ui/verified-badge';
 import AdBanners from './ad-banners';
 import type { MapStudio } from './studios-map';
 
-// Leaflet manipule `window` au chargement : impossible à rendre côté serveur.
+// MapLibre GL manipule `window`/le DOM au chargement : impossible à rendre côté serveur.
 const StudiosMap = dynamic(() => import('./studios-map'), {
   ssr: false,
   loading: () => (
