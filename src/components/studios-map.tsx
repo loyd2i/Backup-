@@ -154,44 +154,54 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
         .studiolib-cyberpunk-map .leaflet-layer.studiolib-tile-base {
           filter: grayscale(1) invert(1) brightness(0.8) contrast(1.2);
         }
+        /* Seule la pulsation des routes porte la couleur du thème - tout le
+           reste (base, halo, points) reste gris/blanc. L'amplitude de la
+           rotation de teinte est volontairement faible (+-8deg autour de la
+           teinte du thème, au lieu de +-25 avant) pour une transition subtile
+           entre deux couleurs proches plutôt qu'un contraste marqué, et le
+           cycle est beaucoup plus lent (12s au lieu de 4.5s). */
         @keyframes studiolib-road-pulse {
           0%, 100% {
-            filter: grayscale(1) invert(1) sepia(1) saturate(4) hue-rotate(${tileHueRotate}deg) contrast(2.6) blur(2px) brightness(1.05);
+            filter: grayscale(1) invert(1) sepia(1) saturate(4) hue-rotate(${tileHueRotate - 8}deg) contrast(2.6) blur(2px) brightness(1.1);
           }
           50% {
-            filter: grayscale(1) invert(1) sepia(1) saturate(4) hue-rotate(${tileHueRotate + 25}deg) contrast(2.6) blur(2px) brightness(1.55);
+            filter: grayscale(1) invert(1) sepia(1) saturate(4) hue-rotate(${tileHueRotate + 8}deg) contrast(2.6) blur(2px) brightness(1.35);
           }
         }
         .studiolib-cyberpunk-map .leaflet-layer.studiolib-tile-roads {
           mix-blend-mode: screen;
           opacity: 0.4;
-          animation: studiolib-road-pulse 4.5s ease-in-out infinite;
+          animation: studiolib-road-pulse 12s ease-in-out infinite;
         }
+        /* Halo de densité désormais sans sepia/hue-rotate : c'est un pur
+           renforcement de luminosité (gris/blanc), pas une couleur - seule
+           la pulsation des routes ci-dessus reste colorée. */
         .studiolib-cyberpunk-map .leaflet-layer.studiolib-tile-halo {
-          filter: grayscale(1) invert(1) sepia(1) saturate(3) hue-rotate(${tileHueRotate}deg) contrast(4.2) brightness(1.3) blur(9px);
+          filter: grayscale(1) invert(1) contrast(4.2) brightness(1.3) blur(9px);
           mix-blend-mode: screen;
           opacity: 0.28;
         }
         /* Petits points lumineux dispersés (façon fenêtres éclairées /
-           lampadaires sur les bâtiments) : 3 grilles de points à périodes
-           différentes superposées pour éviter un motif de grille trop
-           régulier/visible. En mode "screen", un point ajoute de la lumière
-           partout, mais ça ne se VOIT vraiment que sur fond sombre/gris
-           (les bâtiments, entre les rues déjà très lumineuses) - sur une
-           route déjà saturée de lumière, le point se fond dedans. */
+           lampadaires sur les bâtiments), en blanc pur (plus de teinte) et
+           plus marqués qu'avant : 3 grilles de points à périodes différentes
+           superposées pour éviter un motif de grille trop régulier/visible.
+           En mode "screen", un point ajoute de la lumière partout, mais ça
+           ne se VOIT vraiment que sur fond sombre/gris (les bâtiments, entre
+           les rues déjà très lumineuses) - sur une route déjà saturée de
+           lumière, le point se fond dedans. */
         .studiolib-cyberpunk-map .studiolib-map-sparkle {
           position: absolute;
           inset: 0;
           pointer-events: none;
           z-index: 440;
           background-image:
-            radial-gradient(circle, ${themeAccent} 0, ${themeAccent} 1px, transparent 1.6px),
-            radial-gradient(circle, ${themeAccent} 0, ${themeAccent} 1px, transparent 1.6px),
-            radial-gradient(circle, ${themeAccent} 0, ${themeAccent} 1px, transparent 1.6px);
+            radial-gradient(circle, #fff 0, #fff 1.5px, transparent 2.2px),
+            radial-gradient(circle, #fff 0, #fff 1.5px, transparent 2.2px),
+            radial-gradient(circle, #fff 0, #fff 1.5px, transparent 2.2px);
           background-size: 43px 39px, 71px 61px, 31px 83px;
           background-position: 6px 4px, 24px 33px, 12px 52px;
           mix-blend-mode: screen;
-          opacity: 0.6;
+          opacity: 1;
         }
         .studiolib-cyberpunk-map::after {
           content: '';
