@@ -65,6 +65,49 @@ function priceIcon(price: number, selected: boolean, isHomeStudio: boolean, them
   });
 }
 
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+}
+
+// Marqueur enrichi affiché quand un seul studio est visible dans le cadre de
+// la carte (cf. SingleVisibleTracker) : logo du studio (défini sur sa page
+// de personnalisation) en avatar rond, avec son nom au-dessus - remplace le
+// simple prix, trop discret pour un unique résultat bien zoomé.
+const SINGLE_MARKER_AVATAR = 60;
+const SINGLE_MARKER_LABEL_H = 24;
+const SINGLE_MARKER_GAP = 6;
+
+function singleStudioIcon(studio: MapStudio, isHomeStudio: boolean, themeAccent: string) {
+  const accent = isHomeStudio ? HOME_STUDIO_COLOR : themeAccent;
+  const label = escapeHtml(`${studio.name} · ${studio.pricePerHour * 2}€/2h`);
+  const width = Math.max(SINGLE_MARKER_AVATAR, Math.min(260, label.length * 6.5 + 28));
+  const totalHeight = SINGLE_MARKER_LABEL_H + SINGLE_MARKER_GAP + SINGLE_MARKER_AVATAR;
+  const pinSvg =
+    `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="${accent}" stroke-width="2">` +
+    `<path d="M12 21s-7-5.686-7-11a7 7 0 1 1 14 0c0 5.314-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>`;
+  return L.divIcon({
+    className: 'studiolib-map-single-marker',
+    html: `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:${SINGLE_MARKER_GAP}px;width:${width}px;">
+        <div style="
+          background:#07080f;color:#fff;font:600 11px 'Inter',system-ui,sans-serif;
+          padding:3px 10px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+          max-width:${width + 60}px;box-shadow:0 2px 10px rgba(0,0,0,.6);border:1px solid ${accent};
+        ">${label}</div>
+        <div style="
+          width:${SINGLE_MARKER_AVATAR}px;height:${SINGLE_MARKER_AVATAR}px;border-radius:50%;overflow:hidden;
+          border:2px solid ${accent};box-shadow:0 0 14px ${accent}aa, 0 2px 12px rgba(0,0,0,.6);
+          background:#07080f;display:flex;align-items:center;justify-content:center;
+          ${studio.imageUrl ? `background-image:url('${studio.imageUrl}');background-size:cover;background-position:center;` : ''}
+        ">${studio.imageUrl ? '' : pinSvg}</div>
+      </div>
+    `,
+    iconSize: [width, totalHeight],
+    iconAnchor: [width / 2, SINGLE_MARKER_LABEL_H + SINGLE_MARKER_GAP + SINGLE_MARKER_AVATAR / 2],
+    popupAnchor: [0, -(SINGLE_MARKER_LABEL_H + SINGLE_MARKER_GAP + SINGLE_MARKER_AVATAR)],
+  });
+}
+
 // Centre/ajuste la vue sur l'ensemble des studios visibles, sans dépendre
 // d'un recalcul manuel de projection (Leaflet s'en charge nativement).
 function FitToStudios({ studios }: { studios: MapStudio[] }) {
@@ -79,6 +122,29 @@ function FitToStudios({ studios }: { studios: MapStudio[] }) {
     const bounds = L.latLngBounds(studios.map((s) => [s.latitude, s.longitude] as [number, number]));
     map.fitBounds(bounds, { padding: [48, 48], maxZoom: 14 });
   }, [studios, map]);
+
+  return null;
+}
+
+// Surveille le cadre visible de la carte (zoom + déplacement) et signale
+// l'identifiant du studio concerné quand il n'y en a plus qu'un seul dans le
+// cadre - c'est lui qui recevra le marqueur enrichi (logo + nom) à la place
+// du simple prix.
+function SingleVisibleTracker({ studios, onChange }: { studios: MapStudio[]; onChange: (id: string | null) => void }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const check = () => {
+      const bounds = map.getBounds();
+      const visible = studios.filter((s) => bounds.contains([s.latitude, s.longitude]));
+      onChange(visible.length === 1 ? visible[0].id : null);
+    };
+    check();
+    map.on('moveend', check);
+    return () => {
+      map.off('moveend', check);
+    };
+  }, [studios, map, onChange]);
 
   return null;
 }
@@ -105,6 +171,7 @@ interface StudiosMapProps {
 
 export default function StudiosMap({ studios, center, selected, onSelect, onViewDetails }: StudiosMapProps) {
   const { accent: themeAccent } = useMapTheme();
+  const [singleVisibleId, setSingleVisibleId] = useState<string | null>(null);
 
   return (
     <>
@@ -208,11 +275,16 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
         <TileLayer className="studiolib-tile-roads" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <FitToStudios studios={studios} />
         <FlyToSelected studio={selected} />
+        <SingleVisibleTracker studios={studios} onChange={setSingleVisibleId} />
         {studios.map((studio) => (
           <Marker
             key={studio.id}
             position={[studio.latitude, studio.longitude]}
-            icon={priceIcon(studio.pricePerHour * 2, selected?.id === studio.id, studio.type !== 'professionnel', themeAccent)}
+            icon={
+              studio.id === singleVisibleId
+                ? singleStudioIcon(studio, studio.type !== 'professionnel', themeAccent)
+                : priceIcon(studio.pricePerHour * 2, selected?.id === studio.id, studio.type !== 'professionnel', themeAccent)
+            }
             eventHandlers={{ click: () => onSelect(studio) }}
           >
             <Popup>
