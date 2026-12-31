@@ -122,38 +122,55 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
 
   return (
     <>
-      {/* Look cyberpunk obtenu sur de vraies tuiles OpenStreetMap (gratuites,
-          sans clé, sans quota caché) plutôt qu'un fournisseur de tuiles
-          sombres tiers. Un simple hue-rotate() sur les tuiles en couleur ne
-          marche pas : c'est une rotation unique appliquée à toute l'image,
-          donc une teinte qui fait virer le vert des parcs vers le bleu fait
-          systématiquement atterrir UNE AUTRE couleur d'origine (les petites
-          routes, crème/jaune pâle sur OpenStreetMap) sur le vert à la place
-          - le vert ne disparaît jamais, il change juste de support. Une
-          tentative avec un calque de teinte séparé (mix-blend-mode) a aussi
-          échoué : le pane des tuiles Leaflet fait partie d'un groupe DOM
-          opaque (z-index fixe posé par Leaflet) que rien d'extérieur ne
-          peut s'intercaler dedans. La seule solution fiable, purement en
-          CSS sur les tuiles elles-mêmes : désaturer (grayscale), puis
-          appliquer sepia() - qui donne une SEULE teinte brune uniforme,
-          quelle que soit la couleur d'origine du pixel - puis faire pivoter
-          cette teinte unique vers la couleur du thème actif avec
-          hue-rotate(). Comme il n'existe plus qu'une seule teinte après
-          sepia(), aucune couleur d'origine (dont le vert) ne peut
-          réapparaître. */}
+      {/* Look "photo aérienne de ville la nuit" sur de vraies tuiles
+          OpenStreetMap (gratuites, sans clé, sans quota caché), obtenu en
+          empilant 3 copies des mêmes tuiles dans des calques distincts :
+
+          1. Base (studiolib-tile-base) : grayscale pur, aucune couleur -
+             le fond (bâti, parcs, eau) reste gris pour tous les thèmes,
+             comme demandé, seules les routes seront colorées.
+
+          2. Routes (studiolib-tile-roads) : contraste poussé très fort pour
+             ne garder que les pixels les plus clairs (les routes/libellés,
+             la partie la plus lumineuse d'une tuile OSM inversée), teintés
+             via sepia()+hue-rotate() puis mélangés en "screen" sur la base
+             - le screen blend n'ajoute de la lumière QUE là où il y en a
+             déjà, donc seules les routes se colorent, jamais le fond gris.
+             hue-rotate() et brightness() sont animés en boucle (cf.
+             @keyframes) pour un effet de flux/pulsation façon "sang dans
+             les veines" ou éclair d'orage qui parcourt les rues.
+
+          3. Halo de lumière (studiolib-tile-halo) : même principe que 2
+             mais avec un flou bien plus large et statique. Une zone dense
+             en routes (centre-ville) accumule beaucoup de pixels clairs
+             proches les uns des autres, qui une fois floutés à ce rayon se
+             CHEVAUCHENT et s'additionnent en une large tache lumineuse -
+             exactement l'effet d'une vraie photo satellite de nuit (les
+             grandes villes rayonnent, une route isolée en zone peu peuplée
+             ne produit presque pas de halo). Aucune donnée de population
+             n'est nécessaire : la densité du halo vient directement de la
+             densité réelle du réseau routier dessiné par OpenStreetMap. */}
       <style>{`
         .studiolib-cyberpunk-map .leaflet-layer.studiolib-tile-base {
-          filter: grayscale(1) invert(1) sepia(1) saturate(3) hue-rotate(${tileHueRotate}deg) brightness(0.78) contrast(1.25);
+          filter: grayscale(1) invert(1) brightness(0.8) contrast(1.2);
         }
-        /* Calque identique, flouté et éclairci, mélangé en "screen" par-dessus
-           le premier : les routes/lignes claires "débordent" doucement sur
-           leurs abords (bloom), comme une vraie photo de ville de nuit en
-           hauteur. Le fond, déjà sombre, ne gagne presque rien en lumière
-           (screen n'ajoute de la lumière qu'où il y en a déjà). */
-        .studiolib-cyberpunk-map .leaflet-layer.studiolib-tile-glow {
-          filter: grayscale(1) invert(1) sepia(1) saturate(4) hue-rotate(${tileHueRotate}deg) brightness(1.2) contrast(2.3) blur(2.5px);
+        @keyframes studiolib-road-pulse {
+          0%, 100% {
+            filter: grayscale(1) invert(1) sepia(1) saturate(4) hue-rotate(${tileHueRotate}deg) contrast(2.6) blur(2px) brightness(1.05);
+          }
+          50% {
+            filter: grayscale(1) invert(1) sepia(1) saturate(4) hue-rotate(${tileHueRotate + 25}deg) contrast(2.6) blur(2px) brightness(1.55);
+          }
+        }
+        .studiolib-cyberpunk-map .leaflet-layer.studiolib-tile-roads {
           mix-blend-mode: screen;
-          opacity: 0.32;
+          opacity: 0.4;
+          animation: studiolib-road-pulse 4.5s ease-in-out infinite;
+        }
+        .studiolib-cyberpunk-map .leaflet-layer.studiolib-tile-halo {
+          filter: grayscale(1) invert(1) sepia(1) saturate(3) hue-rotate(${tileHueRotate}deg) contrast(4.2) brightness(1.3) blur(9px);
+          mix-blend-mode: screen;
+          opacity: 0.28;
         }
         .studiolib-cyberpunk-map::after {
           content: '';
@@ -192,17 +209,18 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
         {/* Tuiles OpenStreetMap standard : gratuites, sans clé API, aucune
             limite d'usage inattendue - contrairement à certains fonds sombres
             "gratuits" qui exigent en réalité une clé passé un faible quota.
-            Le rendu sombre/néon vient des filtres CSS ci-dessus, pas des
-            tuiles elles-mêmes. Les mêmes tuiles sont chargées deux fois : une
-            fois nette (base), une fois floutée/éclaircie en mode "screen"
-            (glow) pour l'effet de ville illuminée de nuit - coût réseau
-            doublé mais tuiles légères et mises en cache par le navigateur. */}
+            Le rendu vient des filtres CSS ci-dessus, pas des tuiles
+            elles-mêmes. Les mêmes tuiles sont chargées trois fois (base +
+            routes + halo, cf. commentaire plus haut) - coût réseau triplé
+            mais tuiles légères et mises en cache par le navigateur après le
+            premier chargement. */}
         <TileLayer
           className="studiolib-tile-base"
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         />
-        <TileLayer className="studiolib-tile-glow" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <TileLayer className="studiolib-tile-halo" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <TileLayer className="studiolib-tile-roads" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <FitToStudios studios={studios} />
         <FlyToSelected studio={selected} />
         {studios.map((studio) => (
