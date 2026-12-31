@@ -50,6 +50,13 @@ const FALLBACK_ACCENT = '#2952d9'; // thème "Bleu nuit" par défaut
 // simple filtre CSS sur une image ne permet pas.
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
 
+// Couleurs des grands axes, réutilisées à la fois pour le tracé net des
+// routes et pour leur halo lumineux (qui doit rester assorti à la route
+// qu'il entoure, pas rester blanc pour tout le monde).
+const MOTORWAY_COLOR = '#ff6a3d';
+const TRUNK_PRIMARY_COLOR = '#ffb020';
+const MINOR_ROAD_COLOR = '#e8e8e8';
+
 // Recolore le style en gris neutre uniforme (aucune teinte, R=G=B partout)
 // et ne garde en net relief que le réseau routier (routes en clair sur fond
 // sombre) - puis restreint les icônes de point d'intérêt à seulement les
@@ -92,9 +99,9 @@ function applyNightGrayStyle(map: MapLibreMap) {
         // Les grands axes (autoroutes, nationales) ressortent en couleur,
         // comme sur une carte routière classique - le reste (départementales,
         // rues, rails) reste neutre pour ne pas surcharger la carte.
-        let color = '#e8e8e8';
-        if (id.includes('motorway')) color = '#ff6a3d';
-        else if (id.includes('trunk_primary')) color = '#ffb020';
+        let color: string = MINOR_ROAD_COLOR;
+        if (id.includes('motorway')) color = MOTORWAY_COLOR;
+        else if (id.includes('trunk_primary')) color = TRUNK_PRIMARY_COLOR;
         map.setPaintProperty(id, 'line-color', color);
       } else if (sourceLayer === 'waterway') {
         map.setPaintProperty(id, 'line-color', '#303030');
@@ -138,7 +145,10 @@ function applyNightGrayStyle(map: MapLibreMap) {
         filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'], true, false],
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: {
-          'line-color': '#ffffff',
+          // Le halo reprend la couleur de la route qu'il entoure (autoroute,
+          // nationale, ou blanc pour le reste) au lieu de rester blanc pour
+          // toutes les classes - sinon il jure avec les routes colorées.
+          'line-color': ['match', ['get', 'class'], 'motorway', MOTORWAY_COLOR, ['trunk', 'primary'], TRUNK_PRIMARY_COLOR, MINOR_ROAD_COLOR],
           'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 17, 11],
           'line-blur': 6,
           'line-opacity': 0.3,
