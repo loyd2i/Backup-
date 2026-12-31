@@ -435,7 +435,10 @@ export default function AccueilPage() {
         </div>
       ) : (
         /* Map View */
-        <div className="bg-[#05060a] rounded-2xl overflow-hidden border border-[#22e5ff]/30 shadow-[0_0_30px_rgba(34,229,255,0.08)]">
+        <div
+          className="bg-[#05060a] rounded-2xl overflow-hidden border"
+          style={{ borderColor: 'color-mix(in oklab, var(--accent) 30%, transparent)', boxShadow: '0 0 30px color-mix(in oklab, var(--accent) 8%, transparent)' }}
+        >
           <div className="flex flex-col lg:flex-row lg:h-[600px]">
             {/* Map Container */}
             <div className="h-[420px] lg:h-auto lg:flex-1 relative bg-[#05060a]">
@@ -448,15 +451,24 @@ export default function AccueilPage() {
                     onSelect={(studio) => setSelectedMapStudio(studio)}
                     onViewDetails={(studioId) => setSelectedStudioId(studioId)}
                   />
-                  {/* Legend */}
-                  <div className="absolute bottom-4 left-4 z-[1000] bg-[#07080f]/90 backdrop-blur rounded-xl p-3 shadow-lg pointer-events-none border border-[#22e5ff]/30">
+                  {/* Legend - la couleur "Studio Pro" suit le thème actif
+                      (var(--accent)), "Home Studio" reste ambre comme le
+                      badge "Home" affiché sur les cartes studio ailleurs
+                      dans l'app. */}
+                  <div
+                    className="absolute bottom-4 left-4 z-[1000] bg-[#07080f]/90 backdrop-blur rounded-xl p-3 shadow-lg pointer-events-none border"
+                    style={{ borderColor: 'color-mix(in oklab, var(--accent) 30%, transparent)' }}
+                  >
                     <div className="flex items-center gap-3 text-xs">
                       <div className="flex items-center gap-1.5">
-                        <div className="w-3 h-3 rounded-full border-[1.5px] border-[#22e5ff] bg-[#07080f] shadow-[0_0_6px_#22e5ff]" />
+                        <div
+                          className="w-3 h-3 rounded-full bg-[#07080f]"
+                          style={{ border: '1.5px solid var(--accent)', boxShadow: '0 0 6px var(--accent)' }}
+                        />
                         <span className="text-gray-300">Studio Pro</span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <div className="w-3 h-3 rounded-full border-[1.5px] border-[#ff2fd6] bg-[#07080f] shadow-[0_0_6px_#ff2fd6]" />
+                        <div className="w-3 h-3 rounded-full border-[1.5px] border-[#f59e0b] bg-[#07080f] shadow-[0_0_6px_#f59e0b]" />
                         <span className="text-gray-300">Home Studio</span>
                       </div>
                     </div>

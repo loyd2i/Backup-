@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -17,14 +17,34 @@ export interface MapStudio {
   longitude: number;
 }
 
-// Palette néon : cyan pour un studio pro, magenta pour un home studio -
-// cohérent avec l'accent indigo du reste de l'app tout en assumant un vrai
-// look cyberpunk sur cet écran précis (contraste fort, lueur, pas de gris plat).
-const NEON_CYAN = '#22e5ff';
-const NEON_MAGENTA = '#ff2fd6';
+// Couleur "home studio" alignée sur le reste de l'app (badge "Home" sur les
+// cartes studio) plutôt qu'une couleur néon inventée pour cet écran.
+const HOME_STUDIO_COLOR = '#f59e0b';
+const FALLBACK_ACCENT = '#2952d9'; // thème "Bleu nuit" par défaut
 
-function priceIcon(price: number, selected: boolean, isHomeStudio: boolean) {
-  const accent = isHomeStudio ? NEON_MAGENTA : NEON_CYAN;
+// Lit la couleur d'accent du thème actif (--accent, posée par src/lib/theme.ts
+// sur <html data-theme="...">) et se met à jour si l'utilisateur change de
+// thème pendant qu'il a la carte ouverte - la carte suit le thème choisi au
+// lieu d'imposer sa propre couleur, indépendante des 4 thèmes de l'app.
+function useThemeAccent(): string {
+  const [accent, setAccent] = useState(FALLBACK_ACCENT);
+
+  useEffect(() => {
+    const read = () => {
+      const value = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+      if (value) setAccent(value);
+    };
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
+
+  return accent;
+}
+
+function priceIcon(price: number, selected: boolean, isHomeStudio: boolean, themeAccent: string) {
+  const accent = isHomeStudio ? HOME_STUDIO_COLOR : themeAccent;
   const bg = selected ? accent : '#07080f';
   const textColor = selected ? '#07080f' : accent;
   const width = 44 + String(price).length * 8;
@@ -83,16 +103,24 @@ interface StudiosMapProps {
 }
 
 export default function StudiosMap({ studios, center, selected, onSelect, onViewDetails }: StudiosMapProps) {
+  const themeAccent = useThemeAccent();
+
   return (
     <>
       {/* Look cyberpunk obtenu sur de vraies tuiles OpenStreetMap (gratuites,
           sans clé, sans quota caché) par filtre CSS plutôt qu'un fournisseur
           de tuiles sombres tiers - le filtre ne touche que le calque des
           tuiles (.leaflet-tile-pane), pas les marqueurs/popups qui gardent
-          leurs propres couleurs néon explicites. */}
+          leurs propres couleurs explicites. hue-rotate(235deg) a été choisi
+          pour que le vert des parcs/arbres tire vers le bleu clair plutôt
+          que de rester vert ; une seule rotation de teinte s'applique à
+          toute l'image, donc les routes (rouges à l'origine) en profitent
+          aussi et virent à l'ambre plutôt resté rouge - c'est le même
+          réglage qui gouverne les deux, impossible à dissocier avec un
+          simple filtre CSS. */}
       <style>{`
         .studiolib-cyberpunk-map .leaflet-tile-pane {
-          filter: invert(1) hue-rotate(185deg) saturate(2.4) brightness(0.72) contrast(1.15);
+          filter: invert(1) hue-rotate(235deg) saturate(2.4) brightness(0.72) contrast(1.15);
         }
         .studiolib-cyberpunk-map::after {
           content: '';
@@ -102,8 +130,8 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
           z-index: 450;
           background: repeating-linear-gradient(
             0deg,
-            rgba(34, 229, 255, 0.035) 0px,
-            rgba(34, 229, 255, 0.035) 1px,
+            rgba(255, 255, 255, 0.035) 0px,
+            rgba(255, 255, 255, 0.035) 1px,
             transparent 1px,
             transparent 3px
           );
@@ -112,13 +140,13 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
         .studiolib-cyberpunk-map .leaflet-popup-content-wrapper {
           background: #07080f;
           color: #e6fbff;
-          border: 1px solid ${NEON_CYAN};
-          box-shadow: 0 0 14px ${NEON_CYAN}55;
+          border: 1px solid ${themeAccent};
+          box-shadow: 0 0 14px ${themeAccent}55;
           border-radius: 12px;
         }
         .studiolib-cyberpunk-map .leaflet-popup-tip {
           background: #07080f;
-          border: 1px solid ${NEON_CYAN};
+          border: 1px solid ${themeAccent};
         }
       `}</style>
       <MapContainer
@@ -143,7 +171,7 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
           <Marker
             key={studio.id}
             position={[studio.latitude, studio.longitude]}
-            icon={priceIcon(studio.pricePerHour * 2, selected?.id === studio.id, studio.type !== 'professionnel')}
+            icon={priceIcon(studio.pricePerHour * 2, selected?.id === studio.id, studio.type !== 'professionnel', themeAccent)}
             eventHandlers={{ click: () => onSelect(studio) }}
           >
             <Popup>
@@ -160,7 +188,7 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
                 <button
                   onClick={() => onViewDetails(studio.id)}
                   className="mt-2 w-full text-xs font-medium rounded-md py-1.5 transition-colors"
-                  style={{ background: NEON_CYAN, color: '#07080f' }}
+                  style={{ background: themeAccent, color: '#07080f' }}
                 >
                   Voir la fiche
                 </button>
