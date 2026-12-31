@@ -305,10 +305,15 @@ export default function PublicForumPostPage({ slug, onBack }: PublicForumPostPag
           )}
 
           <div className="flex items-center gap-3 mb-5">
-            <div className="w-9 h-9 bg-[#6366f1] rounded-full flex items-center justify-center flex-shrink-0">
-              <span className="text-white font-semibold text-sm">
-                {post.author.name.charAt(0).toUpperCase()}
-              </span>
+            <div className="w-9 h-9 bg-[#6366f1] rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden">
+              {post.author.avatar ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={post.author.avatar} alt={post.author.name} className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-white font-semibold text-sm">
+                  {post.author.name.charAt(0).toUpperCase()}
+                </span>
+              )}
             </div>
             <div>
               <p className="text-white text-sm font-medium">{post.author.name}</p>
@@ -349,10 +354,15 @@ export default function PublicForumPostPage({ slug, onBack }: PublicForumPostPag
             <div key={comment.id} className="bg-[#1a1a1a] rounded-xl p-4 border border-[#2a2a2a]">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 bg-[#2a2a2a] rounded-full flex items-center justify-center flex-shrink-0">
-                    <span className="text-white font-semibold text-xs">
-                      {comment.author.name.charAt(0).toUpperCase()}
-                    </span>
+                  <div className="w-7 h-7 bg-[#2a2a2a] rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    {comment.author.avatar ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={comment.author.avatar} alt={comment.author.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="text-white font-semibold text-xs">
+                        {comment.author.name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
                   </div>
                   <span className="text-white text-sm font-medium">{comment.author.name}</span>
                   <span className="text-gray-500 text-xs">{formatDate(comment.createdAt)}</span>

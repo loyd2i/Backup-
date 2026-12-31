@@ -295,10 +295,15 @@ export default function ForumPage() {
             >
               <div className="flex items-start gap-4">
                 {/* Avatar */}
-                <div className="w-10 h-10 bg-[#6366f1] rounded-full flex items-center justify-center flex-shrink-0">
-                  <span className="text-white font-semibold">
-                    {post.author.name.charAt(0).toUpperCase()}
-                  </span>
+                <div className="w-10 h-10 bg-[#6366f1] rounded-full flex items-center justify-center flex-shrink-0 overflow-hidden">
+                  {post.author.avatar ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={post.author.avatar} alt={post.author.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-white font-semibold">
+                      {post.author.name.charAt(0).toUpperCase()}
+                    </span>
+                  )}
                 </div>
                 
                 <div className="flex-1 min-w-0">
