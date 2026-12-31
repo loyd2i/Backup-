@@ -23,35 +23,17 @@ export interface MapStudio {
 const HOME_STUDIO_COLOR = '#f59e0b';
 const FALLBACK_ACCENT = '#2952d9'; // thème "Bleu nuit" par défaut
 
-// Angle hue-rotate() à appliquer après grayscale+sepia (voir le filtre des
-// tuiles plus bas) pour la pulsation des routes - valeurs calibrées
-// empiriquement sur une vraie tuile OpenStreetMap (sepia() + hue-rotate()
-// ne suit pas une simple règle de calcul, clipping de saturation non
-// linéaire) et choisies pour être agréables ET bien distinctes d'un thème
-// à l'autre - "default" et "neon-studio" partagent presque la même couleur
-// d'accent réelle (bleu), ce qui rendait les deux thèmes indiscernables sur
-// la carte ; ces valeurs s'en détachent volontairement pour que chaque
-// thème ait sa propre identité sur la carte (bleu / doré / magenta / violet).
-const TILE_HUE_ROTATE_BY_THEME: Record<string, number> = {
-  default: 200,
-  'console-noir': 20,
-  'neon-studio': 280,
-  minimal: 240,
-};
-
 // Lit le thème actif (data-theme, posé par src/lib/theme.ts) et sa couleur
-// d'accent (--accent), et se met à jour si l'utilisateur change de thème
-// pendant qu'il a la carte ouverte - la carte suit le thème choisi au lieu
-// d'imposer sa propre couleur, indépendante des 4 thèmes de l'app.
-function useMapTheme(): { accent: string; tileHueRotate: number } {
-  const [state, setState] = useState({ accent: FALLBACK_ACCENT, tileHueRotate: TILE_HUE_ROTATE_BY_THEME.default });
+// d'accent (--accent) pour les marqueurs/popups - la carte elle-même (tuiles)
+// reste entièrement grise quel que soit le thème, seuls les marqueurs de
+// prix et les popups gardent la couleur du thème pour rester repérables.
+function useMapTheme(): { accent: string } {
+  const [state, setState] = useState({ accent: FALLBACK_ACCENT });
 
   useEffect(() => {
     const read = () => {
-      const themeId = document.documentElement.getAttribute('data-theme') ?? 'default';
       const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || FALLBACK_ACCENT;
-      const tileHueRotate = TILE_HUE_ROTATE_BY_THEME[themeId] ?? TILE_HUE_ROTATE_BY_THEME.default;
-      setState({ accent, tileHueRotate });
+      setState({ accent });
     };
     read();
     const observer = new MutationObserver(read);
@@ -122,27 +104,26 @@ interface StudiosMapProps {
 }
 
 export default function StudiosMap({ studios, center, selected, onSelect, onViewDetails }: StudiosMapProps) {
-  const { accent: themeAccent, tileHueRotate } = useMapTheme();
+  const { accent: themeAccent } = useMapTheme();
 
   return (
     <>
       {/* Look "photo aérienne de ville la nuit" sur de vraies tuiles
           OpenStreetMap (gratuites, sans clé, sans quota caché), obtenu en
-          empilant 3 copies des mêmes tuiles dans des calques distincts :
+          empilant 3 copies des mêmes tuiles dans des calques distincts,
+          tous entièrement gris/blanc (aucune couleur nulle part sur la
+          carte, quel que soit le thème) :
 
-          1. Base (studiolib-tile-base) : grayscale pur, aucune couleur -
-             le fond (bâti, parcs, eau) reste gris pour tous les thèmes,
-             comme demandé, seules les routes seront colorées.
+          1. Base (studiolib-tile-base) : grayscale pur, le fond (bâti,
+             parcs, eau) tel quel.
 
           2. Routes (studiolib-tile-roads) : contraste poussé très fort pour
              ne garder que les pixels les plus clairs (les routes/libellés,
-             la partie la plus lumineuse d'une tuile OSM inversée), teintés
-             via sepia()+hue-rotate() puis mélangés en "screen" sur la base
-             - le screen blend n'ajoute de la lumière QUE là où il y en a
-             déjà, donc seules les routes se colorent, jamais le fond gris.
-             hue-rotate() et brightness() sont animés en boucle (cf.
-             @keyframes) pour un effet de flux/pulsation façon "sang dans
-             les veines" ou éclair d'orage qui parcourt les rues.
+             la partie la plus lumineuse d'une tuile OSM inversée), mélangés
+             en "screen" sur la base - le screen blend n'ajoute de la
+             lumière QUE là où il y en a déjà, donc seules les routes
+             s'éclaircissent, jamais le fond gris. La luminosité est animée
+             en boucle (cf. @keyframes) pour un léger effet de pulsation.
 
           3. Halo de lumière (studiolib-tile-halo) : même principe que 2
              mais avec un flou bien plus large et statique. Une zone dense
@@ -158,18 +139,12 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
         .studiolib-cyberpunk-map .leaflet-layer.studiolib-tile-base {
           filter: grayscale(1) invert(1) brightness(0.8) contrast(1.2);
         }
-        /* Seule la pulsation des routes porte la couleur du thème - tout le
-           reste (base, halo, points) reste gris/blanc. L'amplitude de la
-           rotation de teinte est volontairement faible (+-8deg autour de la
-           teinte du thème, au lieu de +-25 avant) pour une transition subtile
-           entre deux couleurs proches plutôt qu'un contraste marqué, et le
-           cycle est beaucoup plus lent (12s au lieu de 4.5s). */
         @keyframes studiolib-road-pulse {
           0%, 100% {
-            filter: grayscale(1) invert(1) sepia(1) saturate(4) hue-rotate(${tileHueRotate - 8}deg) contrast(2.6) blur(2px) brightness(1.1);
+            filter: grayscale(1) invert(1) contrast(2.6) blur(2px) brightness(1.1);
           }
           50% {
-            filter: grayscale(1) invert(1) sepia(1) saturate(4) hue-rotate(${tileHueRotate + 8}deg) contrast(2.6) blur(2px) brightness(1.35);
+            filter: grayscale(1) invert(1) contrast(2.6) blur(2px) brightness(1.35);
           }
         }
         .studiolib-cyberpunk-map .leaflet-layer.studiolib-tile-roads {
@@ -177,9 +152,6 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
           opacity: 0.4;
           animation: studiolib-road-pulse 12s ease-in-out infinite;
         }
-        /* Halo de densité désormais sans sepia/hue-rotate : c'est un pur
-           renforcement de luminosité (gris/blanc), pas une couleur - seule
-           la pulsation des routes ci-dessus reste colorée. */
         .studiolib-cyberpunk-map .leaflet-layer.studiolib-tile-halo {
           filter: grayscale(1) invert(1) contrast(4.2) brightness(1.3) blur(9px);
           mix-blend-mode: screen;
