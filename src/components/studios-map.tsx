@@ -89,7 +89,13 @@ function applyNightGrayStyle(map: MapLibreMap) {
       if (id.includes('_casing')) {
         map.setPaintProperty(id, 'line-color', '#242424');
       } else if (sourceLayer === 'transportation') {
-        map.setPaintProperty(id, 'line-color', '#e8e8e8');
+        // Les grands axes (autoroutes, nationales) ressortent en couleur,
+        // comme sur une carte routière classique - le reste (départementales,
+        // rues, rails) reste neutre pour ne pas surcharger la carte.
+        let color = '#e8e8e8';
+        if (id.includes('motorway')) color = '#ff6a3d';
+        else if (id.includes('trunk_primary')) color = '#ffb020';
+        map.setPaintProperty(id, 'line-color', color);
       } else if (sourceLayer === 'waterway') {
         map.setPaintProperty(id, 'line-color', '#303030');
       } else {
