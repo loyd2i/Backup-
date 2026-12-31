@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { LayoutGrid, X } from 'lucide-react';
+import { LayoutGrid, Palette, X } from 'lucide-react';
 import { PageType } from '@/lib/store';
 
 export interface GridNavItem {
@@ -11,18 +11,28 @@ export interface GridNavItem {
   badge?: number;
 }
 
+interface ThemeAction {
+  label: string;
+  swatch: string;
+  onClick: () => void;
+}
+
 interface Props {
   items: GridNavItem[];
   currentPage: PageType;
   isStudioMode?: boolean;
   onNavigate: (page: PageType) => void;
+  // Tuile "Thème" en plus des pages de navigation - cycle le thème au clic
+  // sans fermer le menu (contrairement aux autres tuiles), pour pouvoir
+  // enchaîner les aperçus sans le rouvrir à chaque fois.
+  themeAction?: ThemeAction;
 }
 
 // Bouton flottant façon "AssistiveTouch" iOS : un carré qui s'ouvre sur une
 // grille d'icônes carrées plutôt que la barre d'onglets classique - pensé
 // pour mobile (voir Réglages > Apparence > Navigation), la sidebar desktop
 // n'est jamais concernée.
-export default function MobileGridNav({ items, currentPage, isStudioMode = false, onNavigate }: Props) {
+export default function MobileGridNav({ items, currentPage, isStudioMode = false, onNavigate, themeAction }: Props) {
   const [open, setOpen] = useState(false);
   const accent = isStudioMode ? '#f59e0b' : '#6366f1';
 
@@ -70,6 +80,21 @@ export default function MobileGridNav({ items, currentPage, isStudioMode = false
                   </button>
                 );
               })}
+              {themeAction && (
+                <button
+                  onClick={themeAction.onClick}
+                  className="flex flex-col items-center gap-1.5"
+                >
+                  <span className="relative w-14 h-14 rounded-2xl flex items-center justify-center bg-[#2a2a2a] transition-colors">
+                    <Palette className="w-6 h-6 text-gray-300" />
+                    <span
+                      className="absolute bottom-1.5 right-1.5 w-2.5 h-2.5 rounded-full border border-[#1a1a1a]"
+                      style={{ background: themeAction.swatch }}
+                    />
+                  </span>
+                  <span className="text-[11px] text-center leading-tight text-gray-400">{themeAction.label}</span>
+                </button>
+              )}
             </div>
           </div>
         </div>

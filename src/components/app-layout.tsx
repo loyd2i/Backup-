@@ -71,6 +71,12 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
     setThemeIndex(next);
   };
 
+  // Le nom du thème "Bleu nuit" embarque un "(actuel)" pensé pour la liste
+  // de la page Réglages (il indique le thème par défaut à l'inscription) -
+  // à retirer ici, sous peine d'afficher "Bleu nuit (actuel)" sur l'icône
+  // de raccourci même quand ce n'est plus vraiment le thème actif.
+  const themeDisplayName = (THEMES[themeIndex]?.name ?? '').replace(/\s*\(actuel\)\s*$/, '');
+
   // En mode studio, le fond personnalisé appartient au studio (pas à
   // l'utilisateur) : on va chercher celui que ce studio_owner possède.
   useEffect(() => {
@@ -320,7 +326,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
           <div className="flex items-center gap-2 px-4 pt-1">
             <button
               onClick={cycleTheme}
-              title={`Thème : ${THEMES[themeIndex]?.name ?? ''} (cliquer pour changer)`}
+              title={`Thème : ${themeDisplayName} (cliquer pour changer)`}
               className="relative flex items-center justify-center w-9 h-9 rounded-lg bg-[#2a2a2a] hover:bg-[#3a3a3a] transition-colors text-gray-400 hover:text-white"
             >
               <Palette className="w-4 h-4" />
@@ -517,6 +523,25 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
               <span className="font-medium text-sm">Marketplace</span>
             </button>
           </div>
+
+          {/* Accès rapide : même raccourci de changement de thème que sur la
+              sidebar desktop (voir plus haut), pour qu'il soit aussi
+              directement accessible depuis le menu mobile. */}
+          <div className="mt-4 pt-4 border-t border-[#2a2a2a]">
+            <button
+              onClick={cycleTheme}
+              className="relative flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl text-gray-400 hover:bg-[#2a2a2a] hover:text-white transition-all"
+            >
+              <span className="relative">
+                <Palette className="w-4 h-4" />
+                <span
+                  className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-[#1a1a1a]"
+                  style={{ background: THEMES[themeIndex]?.swatches[2] }}
+                />
+              </span>
+              <span className="font-medium text-sm">Thème : {themeDisplayName}</span>
+            </button>
+          </div>
         </nav>
       </aside>
 
@@ -565,6 +590,11 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
           currentPage={currentPage}
           isStudioMode={isStudioMode}
           onNavigate={handleNavClick}
+          themeAction={{
+            label: `Thème : ${themeDisplayName}`,
+            swatch: THEMES[themeIndex]?.swatches[2] ?? '#6366f1',
+            onClick: cycleTheme,
+          }}
         />
       )}
 
