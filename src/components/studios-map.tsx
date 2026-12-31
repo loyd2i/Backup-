@@ -116,6 +116,49 @@ function applyNightGrayStyle(map: MapLibreMap) {
   if (style.layers.some((l) => l.id === 'poi_transit')) {
     map.setFilter('poi_transit', ['==', ['get', 'class'], 'bus']);
   }
+
+  // Halo lumineux sous les routes principales, façon "ville vue de nuit" -
+  // une copie plus large et floutée de la route, insérée juste en dessous
+  // des routes nettes (recrée l'effet obtenu avant avec les tuiles raster,
+  // où le flou s'accumulait davantage dans les zones denses).
+  const firstRoadLine = style.layers.find((l) => l.type === 'line' && 'source-layer' in l && l['source-layer'] === 'transportation');
+  if (firstRoadLine && !map.getLayer('studiolib-road-glow')) {
+    map.addLayer(
+      {
+        id: 'studiolib-road-glow',
+        type: 'line',
+        source: 'openmaptiles',
+        'source-layer': 'transportation',
+        filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'], true, false],
+        layout: { 'line-cap': 'round', 'line-join': 'round' },
+        paint: {
+          'line-color': '#ffffff',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 17, 11],
+          'line-blur': 6,
+          'line-opacity': 0.3,
+        },
+      },
+      firstRoadLine.id
+    );
+  }
+}
+
+// Fait "respirer" le halo lumineux des routes (effet néon cyberpunk, comme
+// sur les anciennes tuiles raster) - boucle d'animation légère tant que la
+// carte existe ; on renvoie une fonction d'arrêt à appeler au démontage.
+function startRoadGlowPulse(map: MapLibreMap): () => void {
+  let frameId: number;
+  const start = performance.now();
+  const animate = (now: number) => {
+    const phase = ((now - start) / 12000) % 1;
+    const wave = (Math.sin(phase * Math.PI * 2) + 1) / 2;
+    if (map.getLayer('studiolib-road-glow')) {
+      map.setPaintProperty('studiolib-road-glow', 'line-opacity', 0.2 + wave * 0.28);
+    }
+    frameId = requestAnimationFrame(animate);
+  };
+  frameId = requestAnimationFrame(animate);
+  return () => cancelAnimationFrame(frameId);
 }
 
 // Lit le thème actif (data-theme, posé par src/lib/theme.ts) et sa couleur
@@ -252,20 +295,26 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
       style: STYLE_URL,
       center: [center.lng, center.lat],
       zoom: 12,
+      // Caméra légèrement inclinée : sans ça, le relief 3D des bâtiments
+      // (calque "building-3d" du style) est invisible vu droit du dessus.
+      pitch: 45,
       attributionControl: false,
     });
-    map.addControl(new NavigationControl({ showCompass: false }), 'top-left');
+    map.addControl(new NavigationControl({ showCompass: false, visualizePitch: true }), 'top-left');
     map.addControl(
       new AttributionControl({ compact: true, customAttribution: '© OpenStreetMap contributors, © OpenFreeMap' }),
       'bottom-right'
     );
+    let stopPulse: () => void = () => {};
     map.on('load', () => {
       applyNightGrayStyle(map);
+      stopPulse = startRoadGlowPulse(map);
       setMapReady(true);
     });
     mapRef.current = map;
 
     return () => {
+      stopPulse();
       map.remove();
       mapRef.current = null;
       setMapReady(false);
