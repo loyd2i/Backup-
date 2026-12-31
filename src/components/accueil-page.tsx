@@ -435,10 +435,7 @@ export default function AccueilPage() {
         </div>
       ) : (
         /* Map View */
-        <div
-          className="bg-[#05060a] rounded-2xl overflow-hidden border"
-          style={{ borderColor: 'color-mix(in oklab, var(--accent) 30%, transparent)', boxShadow: '0 0 30px color-mix(in oklab, var(--accent) 8%, transparent)' }}
-        >
+        <div className="bg-[#05060a] rounded-2xl overflow-hidden border border-[#2a2a2a]">
           <div className="flex flex-col lg:flex-row lg:h-[600px]">
             {/* Map Container */}
             <div className="h-[420px] lg:h-auto lg:flex-1 relative bg-[#05060a]">

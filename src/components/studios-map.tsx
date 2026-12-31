@@ -24,14 +24,18 @@ const HOME_STUDIO_COLOR = '#f59e0b';
 const FALLBACK_ACCENT = '#2952d9'; // thème "Bleu nuit" par défaut
 
 // Angle hue-rotate() à appliquer après grayscale+sepia (voir le filtre des
-// tuiles plus bas) pour que la teinte unique obtenue corresponde à la
-// couleur de chaque thème - valeurs calibrées empiriquement sur une vraie
-// tuile OpenStreetMap, car sepia() + hue-rotate() ne suit pas une simple
-// règle de calcul (clipping de saturation non linéaire).
+// tuiles plus bas) pour la pulsation des routes - valeurs calibrées
+// empiriquement sur une vraie tuile OpenStreetMap (sepia() + hue-rotate()
+// ne suit pas une simple règle de calcul, clipping de saturation non
+// linéaire) et choisies pour être agréables ET bien distinctes d'un thème
+// à l'autre - "default" et "neon-studio" partagent presque la même couleur
+// d'accent réelle (bleu), ce qui rendait les deux thèmes indiscernables sur
+// la carte ; ces valeurs s'en détachent volontairement pour que chaque
+// thème ait sa propre identité sur la carte (bleu / doré / magenta / violet).
 const TILE_HUE_ROTATE_BY_THEME: Record<string, number> = {
-  default: 205,
-  'console-noir': -8,
-  'neon-studio': 205,
+  default: 200,
+  'console-noir': 20,
+  'neon-studio': 280,
   minimal: 240,
 };
 
@@ -181,28 +185,6 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
           mix-blend-mode: screen;
           opacity: 0.28;
         }
-        /* Petits points lumineux dispersés (façon fenêtres éclairées /
-           lampadaires sur les bâtiments), en blanc pur (plus de teinte) et
-           plus marqués qu'avant : 3 grilles de points à périodes différentes
-           superposées pour éviter un motif de grille trop régulier/visible.
-           En mode "screen", un point ajoute de la lumière partout, mais ça
-           ne se VOIT vraiment que sur fond sombre/gris (les bâtiments, entre
-           les rues déjà très lumineuses) - sur une route déjà saturée de
-           lumière, le point se fond dedans. */
-        .studiolib-cyberpunk-map .studiolib-map-sparkle {
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-          z-index: 440;
-          background-image:
-            radial-gradient(circle, #fff 0, #fff 1.5px, transparent 2.2px),
-            radial-gradient(circle, #fff 0, #fff 1.5px, transparent 2.2px),
-            radial-gradient(circle, #fff 0, #fff 1.5px, transparent 2.2px);
-          background-size: 43px 39px, 71px 61px, 31px 83px;
-          background-position: 6px 4px, 24px 33px, 12px 52px;
-          mix-blend-mode: screen;
-          opacity: 1;
-        }
         .studiolib-cyberpunk-map::after {
           content: '';
           position: absolute;
@@ -237,7 +219,6 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
         className="studiolib-cyberpunk-map"
         style={{ height: '100%', width: '100%', background: '#05060a', position: 'relative' }}
       >
-        <div className="studiolib-map-sparkle" />
         {/* Tuiles OpenStreetMap standard : gratuites, sans clé API, aucune
             limite d'usage inattendue - contrairement à certains fonds sombres
             "gratuits" qui exigent en réalité une clé passé un faible quota.
