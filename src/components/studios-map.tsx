@@ -172,6 +172,27 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
           mix-blend-mode: screen;
           opacity: 0.28;
         }
+        /* Petits points lumineux dispersés (façon fenêtres éclairées /
+           lampadaires sur les bâtiments) : 3 grilles de points à périodes
+           différentes superposées pour éviter un motif de grille trop
+           régulier/visible. En mode "screen", un point ajoute de la lumière
+           partout, mais ça ne se VOIT vraiment que sur fond sombre/gris
+           (les bâtiments, entre les rues déjà très lumineuses) - sur une
+           route déjà saturée de lumière, le point se fond dedans. */
+        .studiolib-cyberpunk-map .studiolib-map-sparkle {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          z-index: 440;
+          background-image:
+            radial-gradient(circle, ${themeAccent} 0, ${themeAccent} 1px, transparent 1.6px),
+            radial-gradient(circle, ${themeAccent} 0, ${themeAccent} 1px, transparent 1.6px),
+            radial-gradient(circle, ${themeAccent} 0, ${themeAccent} 1px, transparent 1.6px);
+          background-size: 43px 39px, 71px 61px, 31px 83px;
+          background-position: 6px 4px, 24px 33px, 12px 52px;
+          mix-blend-mode: screen;
+          opacity: 0.6;
+        }
         .studiolib-cyberpunk-map::after {
           content: '';
           position: absolute;
@@ -206,6 +227,7 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
         className="studiolib-cyberpunk-map"
         style={{ height: '100%', width: '100%', background: '#05060a', position: 'relative' }}
       >
+        <div className="studiolib-map-sparkle" />
         {/* Tuiles OpenStreetMap standard : gratuites, sans clé API, aucune
             limite d'usage inattendue - contrairement à certains fonds sombres
             "gratuits" qui exigent en réalité une clé passé un faible quota.
