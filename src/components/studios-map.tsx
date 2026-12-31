@@ -15,6 +15,7 @@ export interface MapStudio {
   rating: number;
   latitude: number;
   longitude: number;
+  imageUrl?: string | null;
 }
 
 // Couleur "home studio" alignée sur le reste de l'app (badge "Home" sur les
@@ -209,10 +210,21 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
                 </div>
                 <button
                   onClick={() => onViewDetails(studio.id)}
-                  className="mt-2 w-full text-xs font-medium rounded-md py-1.5 transition-colors"
-                  style={{ background: themeAccent, color: '#07080f' }}
+                  className="mt-2 w-full text-xs font-semibold rounded-md py-1.5 transition-colors bg-cover bg-center relative overflow-hidden"
+                  style={
+                    studio.imageUrl
+                      ? { backgroundImage: `url(${studio.imageUrl})`, color: '#fff' }
+                      : { background: themeAccent, color: '#07080f' }
+                  }
                 >
-                  Voir la fiche
+                  {/* Logo du studio en fond quand il en a défini un (page de
+                      personnalisation) - voile sombre dégradé pour garder le
+                      texte blanc lisible ; sinon on retombe sur la couleur du
+                      thème comme avant. */}
+                  {studio.imageUrl && (
+                    <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-black/10" />
+                  )}
+                  <span className="relative">Voir la fiche</span>
                 </button>
               </div>
             </Popup>

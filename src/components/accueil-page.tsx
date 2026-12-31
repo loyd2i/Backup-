@@ -509,10 +509,16 @@ export default function AccueilPage() {
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                        studio.type === 'professionnel' ? 'bg-[#6366f1]' : 'bg-[#f59e0b]'
-                      }`}>
-                        <MapPin className="w-5 h-5 text-white" />
+                      {/* Logo du studio (défini dans sa page de personnalisation)
+                          en fond du carré quand il en a un, sinon la pastille
+                          colorée par défaut avec l'icône de localisation. */}
+                      <div
+                        className={`w-10 h-10 rounded-lg flex items-center justify-center bg-cover bg-center flex-shrink-0 ${
+                          studio.imageUrl ? '' : studio.type === 'professionnel' ? 'bg-[#6366f1]' : 'bg-[#f59e0b]'
+                        }`}
+                        style={studio.imageUrl ? { backgroundImage: `url(${studio.imageUrl})` } : undefined}
+                      >
+                        {!studio.imageUrl && <MapPin className="w-5 h-5 text-white" />}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-white font-medium truncate">{studio.name}</p>
