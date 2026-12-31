@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { useAppStore, PageType } from '@/lib/store';
-import { Home, Calendar, Music, MessageSquare, Settings, Menu, X, MessageCircle, Building2, Users, FileText, BarChart3, Cast, Share2, ShoppingBag } from 'lucide-react';
+import { Home, Calendar, Music, MessageSquare, Settings, Menu, X, MessageCircle, Building2, Users, FileText, BarChart3, Cast, Share2, ShoppingBag, Palette } from 'lucide-react';
 import NotificationBell from './notification-bell';
 import MobileGridNav from './mobile-grid-nav';
 import OnboardingTour from './onboarding-tour';
 import { getStoredNavStyle, NAV_STYLE_CHANGE_EVENT, type NavStyle } from '@/lib/nav-preference';
 import { ONBOARDING_REPLAY_EVENT } from '@/lib/onboarding';
+import { THEMES, getStoredTheme, applyTheme } from '@/lib/theme';
 
 // Petit badge rouge façon "non lus", réutilisé sur l'icône Messagerie (vrais
 // messages non lus) et Forum Son (réponses non lues à vos posts, dérivées
@@ -55,6 +56,20 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
   const [forumUnread, setForumUnread] = useState(0);
   const [navStyle, setNavStyle] = useState<NavStyle>('bars');
   const [studioBackgroundUrl, setStudioBackgroundUrl] = useState<string | null>(null);
+  const [themeIndex, setThemeIndex] = useState(0);
+
+  // Thème courant pour l'icône d'accès rapide - lu après montage pour éviter
+  // un mismatch serveur/client (localStorage n'existe pas côté serveur).
+  useEffect(() => {
+    const current = getStoredTheme();
+    setThemeIndex(Math.max(0, THEMES.findIndex((t) => t.id === current)));
+  }, []);
+
+  const cycleTheme = () => {
+    const next = (themeIndex + 1) % THEMES.length;
+    applyTheme(THEMES[next].id);
+    setThemeIndex(next);
+  };
 
   // En mode studio, le fond personnalisé appartient au studio (pas à
   // l'utilisateur) : on va chercher celui que ce studio_owner possède.
@@ -298,6 +313,22 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
                 {isStudioMode ? 'Propriétaire Studio' : user?.role || 'artiste'}
               </p>
             </div>
+          </div>
+          {/* Accès rapide : pour l'instant juste le changement de thème (clic
+              = passe au thème suivant parmi les 4 disponibles) ; conçu pour
+              accueillir d'autres raccourcis du même genre plus tard. */}
+          <div className="flex items-center gap-2 px-4 pt-1">
+            <button
+              onClick={cycleTheme}
+              title={`Thème : ${THEMES[themeIndex]?.name ?? ''} (cliquer pour changer)`}
+              className="relative flex items-center justify-center w-9 h-9 rounded-lg bg-[#2a2a2a] hover:bg-[#3a3a3a] transition-colors text-gray-400 hover:text-white"
+            >
+              <Palette className="w-4 h-4" />
+              <span
+                className="absolute bottom-1 right-1 w-2 h-2 rounded-full border border-[#1a1a1a]"
+                style={{ background: THEMES[themeIndex]?.swatches[2] }}
+              />
+            </button>
           </div>
         </div>
       </aside>
