@@ -9,6 +9,7 @@ import {
 import { SUPPORTED_COUNTRIES } from '@/lib/tax-config';
 import VerifiedBadge from './ui/verified-badge';
 import { getStudioAccentVars, STUDIO_ACCENT_PRESETS } from '@/lib/accent-color';
+import { STUDIO_TYPES, getStudioTypeInfo } from '@/lib/studio-types';
 
 interface StudioPhoto {
   id: string;
@@ -298,7 +299,7 @@ export default function StudioShowcasePage({ studioId, isOwner = false, onBook }
                 {studio.isVerified && <VerifiedBadge className="w-5 h-5" />}
               </h1>
               <div className="flex items-center gap-3 mt-1">
-                <span className="text-gray-400 text-sm">{studio.type === 'professionnel' ? 'Studio Professionnel' : 'Home Studio'}</span>
+                <span className="text-gray-400 text-sm">{getStudioTypeInfo(studio.type).label}</span>
                 <span className="flex items-center gap-1 text-yellow-400 text-sm">
                   <Star className="w-4 h-4 fill-yellow-400" />
                   {studio.rating.toFixed(1)}
@@ -622,6 +623,7 @@ function StudioEditModal({
   }>({ status: 'idle' });
   const [formData, setFormData] = useState({
     name: studio.name,
+    type: studio.type,
     description: studio.description || '',
     equipment: studio.equipment || '',
     phone: studio.phone || '',
@@ -869,6 +871,26 @@ function StudioEditModal({
                   onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
                   className="w-full bg-[#2a2a2a] text-white rounded-lg p-3 border border-[#3a3a3a]"
                 />
+              </div>
+              <div>
+                <label className="text-gray-400 text-sm mb-2 block">Type de studio</label>
+                <div className="flex flex-wrap gap-2">
+                  {STUDIO_TYPES.map((t) => (
+                    <button
+                      key={t.value}
+                      type="button"
+                      onClick={() => setFormData(prev => ({ ...prev, type: t.value }))}
+                      className={`py-2 px-3 rounded-xl text-sm font-medium transition-all ${
+                        formData.type === t.value
+                          ? 'text-white'
+                          : 'bg-[#2a2a2a] text-gray-400 hover:text-white'
+                      }`}
+                      style={formData.type === t.value ? { backgroundColor: t.color } : undefined}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div>
                 <label className="text-gray-400 text-sm mb-2 block">Description</label>

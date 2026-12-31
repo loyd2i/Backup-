@@ -5,6 +5,7 @@ import { useAppStore } from '@/lib/store';
 import { MapPin, Star, Clock, Phone, ChevronLeft, ChevronRight, Calendar, AlertCircle, Users, Wrench, Check, Gift, Camera, X } from 'lucide-react';
 import { ARTIST_COMMISSION_RATE } from '@/lib/tax-config';
 import VerifiedBadge from './ui/verified-badge';
+import { getStudioTypeInfo } from '@/lib/studio-types';
 import HelpTip, { HelpPoint } from './help-tip';
 import { getStudioAccentVars } from '@/lib/accent-color';
 
@@ -474,12 +475,11 @@ export default function StudioDetail({ studioId, onClose }: Props) {
             <ChevronLeft className="w-5 h-5" />
             Retour
           </button>
-          <span className={`text-xs px-3 py-1 rounded-full font-medium ${
-            studio.type === 'professionnel' 
-              ? 'bg-[#6366f1]/20 text-[#6366f1]' 
-              : 'bg-[#f59e0b]/20 text-[#f59e0b]'
-          }`}>
-            {studio.type === 'professionnel' ? 'Studio Pro' : 'Home Studio'}
+          <span
+            className="text-xs px-3 py-1 rounded-full font-medium"
+            style={{ backgroundColor: `${getStudioTypeInfo(studio.type).color}33`, color: getStudioTypeInfo(studio.type).color }}
+          >
+            {getStudioTypeInfo(studio.type).label}
           </span>
         </div>
 

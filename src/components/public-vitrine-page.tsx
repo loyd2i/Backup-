@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { isSafeHttpUrl } from '@/lib/url-safety';
 import VerifiedBadge from './ui/verified-badge';
+import { getStudioTypeInfo } from '@/lib/studio-types';
 
 interface StudioPhoto {
   id: string;
@@ -259,10 +260,11 @@ export default function PublicVitrinePage({ studioId, onBack }: PublicVitrinePag
         <div className="absolute bottom-0 left-0 right-0 p-6 z-10">
           <div className="max-w-4xl mx-auto">
             <div className="flex items-center gap-2 mb-2">
-              <span className={`px-3 py-1 rounded-lg text-xs font-bold ${
-                studio.type === 'professionnel' ? 'bg-[#6366f1] text-white' : 'bg-[#f59e0b] text-white'
-              }`}>
-                {studio.type === 'professionnel' ? 'PRO' : 'HOME STUDIO'}
+              <span
+                className="px-3 py-1 rounded-lg text-xs font-bold text-white"
+                style={{ backgroundColor: getStudioTypeInfo(studio.type).color }}
+              >
+                {getStudioTypeInfo(studio.type).label.toUpperCase()}
               </span>
               <div className="flex items-center gap-1 bg-black/40 backdrop-blur-sm rounded-lg px-2 py-1">
                 <Star className="w-3.5 h-3.5 text-yellow-400 fill-yellow-400" />

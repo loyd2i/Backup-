@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Search, MapPin, Star, Building2, Clock, Music, Users, ChevronRight, Headphones, SlidersHorizontal } from 'lucide-react';
 import VerifiedBadge from './ui/verified-badge';
+import { STUDIO_TYPES, getStudioTypeInfo } from '@/lib/studio-types';
 
 interface PublicStudio {
   id: string;
@@ -30,7 +31,7 @@ export default function PublicStudiosPage({ onSelectStudio }: PublicStudiosPageP
   const [studios, setStudios] = useState<PublicStudio[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState<'all' | 'professionnel' | 'home_studio'>('all');
+  const [filterType, setFilterType] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'rating' | 'price' | 'name'>('rating');
 
   useEffect(() => {
@@ -100,20 +101,20 @@ export default function PublicStudiosPage({ onSelectStudio }: PublicStudiosPageP
 
           {/* Type Filters */}
           <div className="flex items-center gap-3">
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {[
-                { value: 'all' as const, label: 'Tous' },
-                { value: 'professionnel' as const, label: 'Professionnels' },
-                { value: 'home_studio' as const, label: 'Home Studios' },
+                { value: 'all', label: 'Tous', color: undefined as string | undefined },
+                ...STUDIO_TYPES.map((t) => ({ value: t.value, label: t.label, color: t.color })),
               ].map((opt) => (
                 <button
                   key={opt.value}
                   onClick={() => setFilterType(opt.value)}
                   className={`px-4 py-2 rounded-xl text-sm font-medium transition-all ${
                     filterType === opt.value
-                      ? 'bg-[#f59e0b] text-white'
+                      ? 'text-white'
                       : 'bg-[#1a1a1a] text-gray-400 hover:text-white border border-[#2a2a2a]'
                   }`}
+                  style={filterType === opt.value ? { backgroundColor: opt.color || '#f59e0b' } : undefined}
                 >
                   {opt.label}
                 </button>
@@ -171,12 +172,11 @@ export default function PublicStudiosPage({ onSelectStudio }: PublicStudiosPageP
                   
                   {/* Type Badge */}
                   <div className="absolute top-3 left-3">
-                    <span className={`px-3 py-1 rounded-lg text-xs font-bold ${
-                      studio.type === 'professionnel' 
-                        ? 'bg-[#6366f1] text-white' 
-                        : 'bg-[#f59e0b] text-white'
-                    }`}>
-                      {studio.type === 'professionnel' ? 'PRO' : 'HOME'}
+                    <span
+                      className="px-3 py-1 rounded-lg text-xs font-bold text-white"
+                      style={{ backgroundColor: getStudioTypeInfo(studio.type).color }}
+                    >
+                      {getStudioTypeInfo(studio.type).shortLabel.toUpperCase()}
                     </span>
                   </div>
 

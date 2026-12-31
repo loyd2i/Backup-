@@ -14,6 +14,7 @@ import {
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Star } from 'lucide-react';
+import { getStudioTypeInfo } from '@/lib/studio-types';
 
 // MapLibre charge son propre "worker" (traitement des tuiles) via
 // import.meta.url, ce qui ne se résout pas correctement une fois passé par
@@ -38,10 +39,14 @@ export interface MapStudio {
   imageUrl?: string | null;
 }
 
-// Couleur "home studio" alignée sur le reste de l'app (badge "Home" sur les
-// cartes studio) plutôt qu'une couleur néon inventée pour cet écran.
-const HOME_STUDIO_COLOR = '#f59e0b';
 const FALLBACK_ACCENT = '#2952d9'; // thème "Bleu nuit" par défaut
+
+// Couleur du point sur la carte pour un type de studio donné : "Pro" suit le
+// thème actif de l'app (cohérent avec la légende), les autres types gardent
+// chacun leur couleur propre (alignée sur leurs badges ailleurs dans l'app).
+function markerColorFor(type: string, themeAccent: string): string {
+  return type === 'professionnel' ? themeAccent : getStudioTypeInfo(type).color;
+}
 
 // Style vectoriel OpenFreeMap (gratuit, sans clé API, hébergé par le projet
 // OpenFreeMap sur des données OpenStreetMap) - contrairement aux tuiles
@@ -240,8 +245,7 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 }
 
-function priceMarkerHtml(price: number, selected: boolean, isHomeStudio: boolean, themeAccent: string): string {
-  const accent = isHomeStudio ? HOME_STUDIO_COLOR : themeAccent;
+function priceMarkerHtml(price: number, selected: boolean, accent: string): string {
   const bg = selected ? accent : '#07080f';
   const textColor = selected ? '#07080f' : accent;
   const width = 44 + String(price).length * 8;
@@ -263,8 +267,7 @@ function priceMarkerHtml(price: number, selected: boolean, isHomeStudio: boolean
 const SINGLE_MARKER_AVATAR = 60;
 const SINGLE_MARKER_GAP = 6;
 
-function singleStudioMarkerHtml(studio: MapStudio, isHomeStudio: boolean, themeAccent: string): string {
-  const accent = isHomeStudio ? HOME_STUDIO_COLOR : themeAccent;
+function singleStudioMarkerHtml(studio: MapStudio, accent: string): string {
   const label = escapeHtml(`${studio.name} · ${studio.pricePerHour * 2}€/2h`);
   const width = Math.max(SINGLE_MARKER_AVATAR, Math.min(260, label.length * 6.5 + 28));
   const pinSvg =
@@ -435,11 +438,11 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
 
       const element = document.createElement('div');
       element.style.cursor = 'pointer';
-      const isHomeStudio = studio.type !== 'professionnel';
+      const markerColor = markerColorFor(studio.type, themeAccent);
       element.innerHTML =
         studio.id === singleVisibleId
-          ? singleStudioMarkerHtml(studio, isHomeStudio, themeAccent)
-          : priceMarkerHtml(studio.pricePerHour * 2, selected?.id === studio.id, isHomeStudio, themeAccent);
+          ? singleStudioMarkerHtml(studio, markerColor)
+          : priceMarkerHtml(studio.pricePerHour * 2, selected?.id === studio.id, markerColor);
       element.addEventListener('click', () => onSelectRef.current(studio));
 
       const popupContainer = document.createElement('div');
@@ -482,12 +485,12 @@ export default function StudiosMap({ studios, center, selected, onSelect, onView
     studios.forEach((studio) => {
       const entry = markersRef.current.get(studio.id);
       if (!entry) return;
-      const isHomeStudio = studio.type !== 'professionnel';
+      const markerColor = markerColorFor(studio.type, themeAccent);
       const isSelected = selected?.id === studio.id;
       const isSingleVisible = studio.id === singleVisibleId;
       entry.element.innerHTML = isSingleVisible
-        ? singleStudioMarkerHtml(studio, isHomeStudio, themeAccent)
-        : priceMarkerHtml(studio.pricePerHour * 2, isSelected, isHomeStudio, themeAccent);
+        ? singleStudioMarkerHtml(studio, markerColor)
+        : priceMarkerHtml(studio.pricePerHour * 2, isSelected, markerColor);
     });
   }, [studios, selected, singleVisibleId, themeAccent]);
 

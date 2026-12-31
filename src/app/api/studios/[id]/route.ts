@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
 import { isSafeHttpUrl } from '@/lib/url-safety';
+import { STUDIO_TYPES } from '@/lib/studio-types';
 
 // GET - Get studio details with photos and links
 export async function GET(
@@ -182,6 +183,10 @@ export async function PATCH(
       return NextResponse.json({ error: 'Statut juridique invalide' }, { status: 400 });
     }
 
+    if (body.type !== undefined && !STUDIO_TYPES.some((t) => t.value === body.type)) {
+      return NextResponse.json({ error: 'Type de studio invalide' }, { status: 400 });
+    }
+
     if (body.accentColor !== undefined && body.accentColor !== null && body.accentColor !== '' && !/^#[0-9a-fA-F]{6}$/.test(body.accentColor)) {
       return NextResponse.json({ error: 'Couleur invalide (format hex attendu)' }, { status: 400 });
     }
@@ -198,7 +203,7 @@ export async function PATCH(
       data.isVerified = false;
     }
     for (const field of [
-      'name', 'description', 'equipment', 'phone', 'country', 'referralOffer',
+      'name', 'description', 'equipment', 'phone', 'country', 'referralOffer', 'type',
       'website', 'instagram', 'twitter', 'facebook', 'youtube', 'spotify', 'soundcloud',
       'legalName', 'siret', 'legalStatus', 'vatNumber', 'vatExempt',
     ]) {

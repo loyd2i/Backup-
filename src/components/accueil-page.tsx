@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Search, Sparkles, MapPin, Star, Filter, List, X, SlidersHorizontal, Users, Clock, ChevronRight, Navigation, Trophy, Building2, Copy, Check, Gift, Music } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
+import { STUDIO_TYPES, getStudioTypeInfo } from '@/lib/studio-types';
 import StudioDetail from './studio-detail';
 import EmptyState from './ui/empty-state';
 import VerifiedBadge from './ui/verified-badge';
@@ -328,20 +329,20 @@ export default function AccueilPage() {
               {/* Type */}
               <div>
                 <label className="text-gray-400 text-sm mb-3 block font-medium">Type de studio</label>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {[
-                    { value: 'all', label: 'Tous' },
-                    { value: 'professionnel', label: 'Pro' },
-                    { value: 'home_studio', label: 'Home' }
+                    { value: 'all', label: 'Tous', color: undefined },
+                    ...STUDIO_TYPES.map((t) => ({ value: t.value, label: t.shortLabel, color: t.color })),
                   ].map((opt) => (
                     <button
                       key={opt.value}
                       onClick={() => setFilters({...filters, type: opt.value})}
-                      className={`flex-1 py-2 px-3 rounded-xl text-sm font-medium transition-all ${
+                      className={`py-2 px-3 rounded-xl text-sm font-medium transition-all ${
                         filters.type === opt.value
-                          ? 'bg-[#6366f1] text-white'
+                          ? 'text-white'
                           : 'bg-[#2a2a2a] text-gray-400 hover:text-white'
                       }`}
+                      style={filters.type === opt.value ? { backgroundColor: opt.color || '#6366f1' } : undefined}
                     >
                       {opt.label}
                     </button>
@@ -656,12 +657,11 @@ export default function AccueilPage() {
                         )}
                       </div>
                     </div>
-                    <span className={`flex-shrink-0 text-xs px-3 py-1.5 rounded-full font-medium ${
-                      studio.type === 'professionnel'
-                        ? 'bg-[#6366f1]/20 text-[#6366f1]' 
-                        : 'bg-[#f59e0b]/20 text-[#f59e0b]'
-                    }`}>
-                      {studio.type === 'professionnel' ? 'Pro' : 'Home'}
+                    <span
+                      className="flex-shrink-0 text-xs px-3 py-1.5 rounded-full font-medium"
+                      style={{ backgroundColor: `${getStudioTypeInfo(studio.type).color}33`, color: getStudioTypeInfo(studio.type).color }}
+                    >
+                      {getStudioTypeInfo(studio.type).shortLabel}
                     </span>
                   </div>
                   
@@ -689,12 +689,10 @@ export default function AccueilPage() {
                       <p className="text-[#6366f1] font-bold text-xl">{studio.pricePerHour * 2}€</p>
                       <p className="text-gray-500 text-xs">/ 2 heures</p>
                     </div>
-                    {studio.type === 'professionnel' && (
-                      <div className="text-right">
-                        <p className="text-gray-500 text-xs">À partir de</p>
-                        <p className="text-white font-medium">{studio.pricePerHour}€/h</p>
-                      </div>
-                    )}
+                    <div className="text-right">
+                      <p className="text-gray-500 text-xs">À partir de</p>
+                      <p className="text-white font-medium">{studio.pricePerHour}€/h</p>
+                    </div>
                   </div>
                   </div>
                 </button>
@@ -718,14 +716,14 @@ export default function AccueilPage() {
                     onViewDetails={(studioId) => setSelectedStudioId(studioId)}
                   />
                   {/* Legend - la couleur "Studio Pro" suit le thème actif
-                      (var(--accent)), "Home Studio" reste ambre comme le
-                      badge "Home" affiché sur les cartes studio ailleurs
-                      dans l'app. */}
+                      (var(--accent)), les autres types gardent chacun leur
+                      couleur propre, alignée sur leurs badges ailleurs dans
+                      l'app (voir src/lib/studio-types.ts). */}
                   <div
                     className="absolute bottom-4 left-4 z-[1000] bg-[#07080f]/90 backdrop-blur rounded-xl p-3 shadow-lg pointer-events-none border"
                     style={{ borderColor: 'color-mix(in oklab, var(--accent) 30%, transparent)' }}
                   >
-                    <div className="flex items-center gap-3 text-xs">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs max-w-[220px]">
                       <div className="flex items-center gap-1.5">
                         <div
                           className="w-3 h-3 rounded-full bg-[#07080f]"
@@ -733,10 +731,15 @@ export default function AccueilPage() {
                         />
                         <span className="text-gray-300">Studio Pro</span>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <div className="w-3 h-3 rounded-full border-[1.5px] border-[#f59e0b] bg-[#07080f] shadow-[0_0_6px_#f59e0b]" />
-                        <span className="text-gray-300">Home Studio</span>
-                      </div>
+                      {STUDIO_TYPES.filter((t) => t.value !== 'professionnel').map((t) => (
+                        <div key={t.value} className="flex items-center gap-1.5">
+                          <div
+                            className="w-3 h-3 rounded-full bg-[#07080f]"
+                            style={{ border: `1.5px solid ${t.color}`, boxShadow: `0 0 6px ${t.color}` }}
+                          />
+                          <span className="text-gray-300">{t.shortLabel}</span>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </>
@@ -779,10 +782,10 @@ export default function AccueilPage() {
                           en fond du carré quand il en a un, sinon la pastille
                           colorée par défaut avec l'icône de localisation. */}
                       <div
-                        className={`w-10 h-10 rounded-lg flex items-center justify-center bg-cover bg-center flex-shrink-0 ${
-                          studio.imageUrl ? '' : studio.type === 'professionnel' ? 'bg-[#6366f1]' : 'bg-[#f59e0b]'
-                        }`}
-                        style={studio.imageUrl ? { backgroundImage: `url(${studio.imageUrl})` } : undefined}
+                        className="w-10 h-10 rounded-lg flex items-center justify-center bg-cover bg-center flex-shrink-0"
+                        style={studio.imageUrl
+                          ? { backgroundImage: `url(${studio.imageUrl})` }
+                          : { backgroundColor: getStudioTypeInfo(studio.type).color }}
                       >
                         {!studio.imageUrl && <MapPin className="w-5 h-5 text-white" />}
                       </div>
