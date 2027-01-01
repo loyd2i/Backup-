@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/store';
 import { MARKETPLACE_COMMISSION_RATE } from '@/lib/tax-config';
 import { MUSICAL_KEYS } from '@/lib/music-keys';
+import { MUSIC_GENRES } from '@/lib/music-genres';
 import EmptyState from './ui/empty-state';
 import { ShoppingBag, Music4, Disc3, Upload, X, Wallet, Download, User as UserIcon, Search, SlidersHorizontal } from 'lucide-react';
 
@@ -83,7 +84,7 @@ export default function MarketplacePage() {
   const [newPrice, setNewPrice] = useState('');
   const [newBpm, setNewBpm] = useState('');
   const [newKey, setNewKey] = useState('');
-  const [newGenre, setNewGenre] = useState('');
+  const [newGenres, setNewGenres] = useState<string[]>([]);
   const [newFile, setNewFile] = useState<File | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishError, setPublishError] = useState('');
@@ -170,7 +171,7 @@ export default function MarketplacePage() {
       formData.append('price', newPrice);
       if (newBpm) formData.append('bpm', newBpm);
       if (newKey) formData.append('key', newKey);
-      if (newGenre) formData.append('genre', newGenre);
+      if (newGenres.length > 0) formData.append('genre', newGenres.join(', '));
       formData.append('audioFile', newFile);
 
       const res = await fetch('/api/marketplace', { method: 'POST', body: formData });
@@ -180,7 +181,7 @@ export default function MarketplacePage() {
         setNewPrice('');
         setNewBpm('');
         setNewKey('');
-        setNewGenre('');
+        setNewGenres([]);
         setNewFile(null);
         fetchMyListings();
         fetchItems();
@@ -599,13 +600,6 @@ export default function MarketplacePage() {
                     <option key={k} value={k}>{k}</option>
                   ))}
                 </select>
-                <input
-                  type="text"
-                  value={newGenre}
-                  onChange={(e) => setNewGenre(e.target.value)}
-                  placeholder="Styles (ex: Trap, Boom Bap)"
-                  className="w-56 bg-[#2a2a2a] text-white rounded-lg p-3 border border-[#3a3a3a] focus:border-[#6366f1] focus:outline-none text-sm"
-                />
                 <label className="flex items-center gap-2 text-sm px-3 py-3 rounded-lg bg-[#2a2a2a] text-gray-300 hover:text-white cursor-pointer border border-[#3a3a3a]">
                   <Upload className="w-4 h-4" />
                   {newFile ? newFile.name : 'Choisir un fichier audio'}
@@ -617,6 +611,37 @@ export default function MarketplacePage() {
                   />
                 </label>
               </div>
+
+              <div>
+                <label className="text-gray-400 text-sm mb-2 block">
+                  Styles {newGenres.length > 0 && <span className="text-[#6366f1]">({newGenres.length} sélectionné{newGenres.length !== 1 ? 's' : ''})</span>}
+                </label>
+                <div className="max-h-56 overflow-y-auto pr-1 space-y-3 bg-[#2a2a2a] rounded-lg p-3 border border-[#3a3a3a]">
+                  {MUSIC_GENRES.map((cat) => (
+                    <div key={cat.category}>
+                      <p className="text-gray-500 text-xs font-medium mb-1.5">{cat.category}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {cat.genres.map((g) => {
+                          const active = newGenres.includes(g);
+                          return (
+                            <button
+                              key={g}
+                              type="button"
+                              onClick={() => setNewGenres(active ? newGenres.filter((x) => x !== g) : [...newGenres, g])}
+                              className={`text-xs px-2.5 py-1 rounded-full transition-colors ${
+                                active ? 'bg-[#6366f1] text-white' : 'bg-[#1a1a1a] text-gray-400 hover:text-white'
+                              }`}
+                            >
+                              {g}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <button
                 onClick={handlePublish}
                 disabled={isPublishing}
