@@ -18,6 +18,22 @@ interface ThemeAction {
   onClick: () => void;
 }
 
+// Légère teinte par page pour repérer chaque tuile d'un coup d'œil,
+// plutôt que des carrés tous identiques - couleur purement décorative,
+// sans lien avec le thème ou l'accent studio/artiste.
+const TILE_COLORS: Partial<Record<PageType, string>> = {
+  accueil: '#3b82f6',
+  rendezvous: '#8b5cf6',
+  creations: '#f59e0b',
+  messagerie: '#10b981',
+  reglages: '#64748b',
+  forum: '#ec4899',
+  'e-studio': '#06b6d4',
+  onelib: '#a855f7',
+  'onelib-kit': '#14b8a6',
+  marketplace: '#ef4444',
+};
+
 interface Props {
   items: GridNavItem[];
   currentPage: PageType;
@@ -53,11 +69,12 @@ export default function MobileGridNav({ items, currentPage, isStudioMode = false
 
       {open && (
         <div className="lg:hidden fixed inset-x-6 bottom-24 z-50 tab-fade-in">
-          <div className="bg-[#1a1a1a] border border-[#2a2a2a] rounded-3xl p-5 shadow-2xl max-w-sm mx-auto">
+          <div className="bg-[#1a1a1a]/80 backdrop-blur-xl border border-[#2a2a2a] rounded-3xl p-5 shadow-2xl max-w-sm mx-auto">
             <div className="grid grid-cols-3 gap-4">
               {items.map((item) => {
                 const Icon = item.icon;
                 const isActive = currentPage === item.id;
+                const tileColor = TILE_COLORS[item.id] ?? accent;
                 return (
                   <button
                     key={item.id}
@@ -65,10 +82,10 @@ export default function MobileGridNav({ items, currentPage, isStudioMode = false
                     className="flex flex-col items-center gap-1.5"
                   >
                     <span
-                      className={`relative w-14 h-14 rounded-2xl flex items-center justify-center transition-colors ${isActive ? 'btn-glass' : ''}`}
-                      style={{ backgroundColor: isActive ? hexToRgba(accent, 0.3) : '#2a2a2a' }}
+                      className={`relative w-16 h-16 rounded-2xl flex items-center justify-center transition-colors grid-tile ${isActive ? 'btn-glass' : ''}`}
+                      style={{ backgroundColor: hexToRgba(tileColor, isActive ? 0.32 : 0.16) }}
                     >
-                      <Icon className={`w-6 h-6 ${isActive ? 'text-white stroke-[2.5]' : 'text-gray-300'}`} />
+                      <Icon className={`w-7 h-7 ${isActive ? 'text-white stroke-[2.5]' : 'text-gray-200'}`} />
                       {!!item.badge && item.badge > 0 && (
                         <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-[#ef4444] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                           {item.badge > 9 ? '9+' : item.badge}
@@ -86,8 +103,8 @@ export default function MobileGridNav({ items, currentPage, isStudioMode = false
                   onClick={themeAction.onClick}
                   className="flex flex-col items-center gap-1.5"
                 >
-                  <span className="relative w-14 h-14 rounded-2xl flex items-center justify-center bg-[#2a2a2a] transition-colors">
-                    <Palette className="w-6 h-6 text-gray-300" />
+                  <span className="relative w-16 h-16 rounded-2xl flex items-center justify-center bg-[#2a2a2a] transition-colors grid-tile">
+                    <Palette className="w-7 h-7 text-gray-200" />
                     <span
                       className="absolute bottom-1.5 right-1.5 w-2.5 h-2.5 rounded-full border border-[#1a1a1a]"
                       style={{ background: themeAction.swatch }}

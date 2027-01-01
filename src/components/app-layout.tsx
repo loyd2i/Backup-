@@ -434,7 +434,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
 
       {/* Mobile Sidebar */}
       <aside
-        className={`${navStyle === 'grid' ? 'hidden' : 'lg:hidden'} fixed top-0 right-0 bottom-0 w-64 bg-[#1a1a1a] z-50 transform transition-transform duration-300 ${
+        className={`${navStyle === 'grid' ? 'hidden' : 'lg:hidden'} fixed top-0 right-0 bottom-0 w-64 bg-[#1a1a1a]/80 backdrop-blur-xl z-50 transform transition-transform duration-300 ${
           sidebarOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
       >
