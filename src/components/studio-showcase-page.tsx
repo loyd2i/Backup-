@@ -10,6 +10,7 @@ import { SUPPORTED_COUNTRIES } from '@/lib/tax-config';
 import VerifiedBadge from './ui/verified-badge';
 import { getStudioAccentVars, STUDIO_ACCENT_PRESETS } from '@/lib/accent-color';
 import { STUDIO_TYPES, getStudioTypeInfo } from '@/lib/studio-types';
+import EquipmentPicker from './equipment-picker';
 
 interface StudioPhoto {
   id: string;
@@ -931,11 +932,9 @@ function StudioEditModal({
               </div>
               <div>
                 <label className="text-gray-400 text-sm mb-2 block">Équipement</label>
-                <textarea
+                <EquipmentPicker
                   value={formData.equipment}
-                  onChange={(e) => setFormData(prev => ({ ...prev, equipment: e.target.value }))}
-                  className="w-full bg-[#2a2a2a] text-white rounded-lg p-3 border border-[#3a3a3a] min-h-[100px]"
-                  placeholder="Listez votre matériel..."
+                  onChange={(v) => setFormData(prev => ({ ...prev, equipment: v }))}
                 />
               </div>
               <div>
