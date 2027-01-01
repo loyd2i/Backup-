@@ -9,7 +9,6 @@ import {
   Play, Square, UserX, Send, Crown, MicOff, Volume2, ExternalLink,
 } from 'lucide-react';
 import PageHeader from './page-header';
-import { hexToRgba } from '@/lib/accent-color';
 
 // Serveurs ICE par défaut (STUN public) si la session n'en précise pas
 const DEFAULT_ICE_SERVERS: RTCIceServer[] = [{ urls: 'stun:stun.l.google.com:19302' }];
@@ -1083,8 +1082,8 @@ export default function EStudioPage() {
         action={
           <button
             onClick={() => setShowCreate(true)}
-            style={{ backgroundColor: hexToRgba(accentColor, 0.3) }}
-            className="flex items-center gap-2 text-white px-4 py-2.5 rounded-xl font-medium btn-glass transition-opacity"
+            style={{ backgroundColor: accentColor }}
+            className="flex items-center gap-2 text-white px-4 py-2.5 rounded-xl font-medium hover:opacity-90 transition-opacity"
           >
             <Plus className="w-5 h-5" />
             Nouvelle session
