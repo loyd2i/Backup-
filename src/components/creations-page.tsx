@@ -898,7 +898,7 @@ export default function CreationsPage({ isStudioMode = false }: CreationsPagePro
                 </div>
                 <div className="col-span-2">
                   <label className="text-gray-400 text-sm mb-2 block">Genre</label>
-                  <GenrePicker value={newTrack.genre} onChange={(v) => setNewTrack({...newTrack, genre: v})} maxHeightClassName="max-h-40" />
+                  <GenrePicker value={newTrack.genre} onChange={(v) => setNewTrack({...newTrack, genre: v})} />
                 </div>
                 <div>
                   <label className="text-gray-400 text-sm mb-2 block">Statut</label>
