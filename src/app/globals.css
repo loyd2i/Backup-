@@ -332,6 +332,64 @@ body, .overflow-y-auto, .overflow-auto {
 }
 
 /* ============================================================
+   PALETTE PAR DÉFAUT ASSOMBRIE
+   Couleurs un cran plus sombres que l'indigo/violet d'origine, à
+   saturation égale (pas de gris délavé) - s'applique quand aucun thème
+   alternatif n'est choisi. Les classes de texte ne sont volontairement
+   pas touchées : elles doivent rester claires pour la lisibilité sur
+   fond sombre. Spécificité plus faible que les blocs html[data-theme=...]
+   ci-dessous, qui continuent de gagner quand un thème est actif.
+   ============================================================ */
+.bg-\[\#6366f1\] { background-color: #4f46e5; }
+.bg-\[\#5558e3\] { background-color: #4338ca; }
+.hover\:bg-\[\#5558e3\]:hover { background-color: #4338ca; }
+.border-\[\#6366f1\] { border-color: #4f46e5; }
+.hover\:border-\[\#6366f1\]:hover { border-color: #6366f1; }
+.ring-\[\#6366f1\] { --tw-ring-color: #4f46e5; }
+.from-\[\#6366f1\] { --tw-gradient-from: #4f46e5; }
+.to-\[\#6366f1\] { --tw-gradient-to: #4f46e5; }
+.to-\[\#8b5cf6\] { --tw-gradient-to: #7c3aed; }
+.via-\[\#7c3aed\] { --tw-gradient-via: #6d28d9; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to); }
+.bg-\[\#6366f1\]\/5 { background-color: color-mix(in oklab, #4f46e5 5%, transparent); }
+.bg-\[\#6366f1\]\/10 { background-color: color-mix(in oklab, #4f46e5 10%, transparent); }
+.bg-\[\#6366f1\]\/15 { background-color: color-mix(in oklab, #4f46e5 15%, transparent); }
+.bg-\[\#6366f1\]\/20 { background-color: color-mix(in oklab, #4f46e5 20%, transparent); }
+.bg-\[\#6366f1\]\/30 { background-color: color-mix(in oklab, #4f46e5 30%, transparent); }
+.bg-\[\#6366f1\]\/50 { background-color: color-mix(in oklab, #4f46e5 50%, transparent); }
+.border-\[\#6366f1\]\/30 { border-color: color-mix(in oklab, #6366f1 30%, transparent); }
+.border-\[\#6366f1\]\/50 { border-color: color-mix(in oklab, #6366f1 50%, transparent); }
+[style*="background-color: rgb(99, 102, 241)"] { background-color: #4f46e5; }
+
+/* ============================================================
+   EFFET DE RELIEF DES BOUTONS
+   Dégradé + ombres internes/externes superposés à la couleur de fond
+   (background-image/box-shadow, jamais background-color) : s'applique
+   donc uniformément au-dessus de n'importe quel thème, y compris les
+   surcharges ci-dessous. Look "bouton physique" avec retour pressé au
+   clic. Ciblé uniquement sur les vrais boutons d'action (remplissage
+   plein ou dégradé), jamais sur les badges/puces en faible opacité.
+   ============================================================ */
+.bg-\[\#6366f1\],
+.hover\:bg-\[\#5558e3\]:hover,
+.from-\[\#6366f1\] {
+  background-image: linear-gradient(to bottom, rgba(255,255,255,0.18), rgba(255,255,255,0) 45%, rgba(0,0,0,0.14) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.22),
+    inset 0 -1px 0 rgba(0,0,0,0.28),
+    0 3px 6px rgba(0,0,0,0.35),
+    0 1px 2px rgba(0,0,0,0.25);
+  transition: box-shadow 120ms ease, transform 120ms ease, filter 120ms ease, background-color 120ms ease;
+}
+.bg-\[\#6366f1\]:active,
+.from-\[\#6366f1\]:active {
+  box-shadow:
+    inset 0 2px 4px rgba(0,0,0,0.4),
+    inset 0 -1px 0 rgba(255,255,255,0.06);
+  transform: translateY(1px);
+  filter: brightness(0.94);
+}
+
+/* ============================================================
    THÈMES OPTIONNELS (Réglages > Apparence)
    Le thème par défaut ("bleu nuit", ci-dessus) reste inchangé et
    s'applique quand aucun data-theme n'est posé sur <html>, ou que sa
@@ -384,28 +442,28 @@ html[data-theme="console-noir"] .border-\[\#2a2a2a\] { border-color: #2b2419 !im
 html[data-theme="console-noir"] .border-\[\#3a3a3a\] { border-color: #3a2f1f !important; }
 html[data-theme="console-noir"] .hover\:border-\[\#3a3a3a\]:hover { border-color: #3a2f1f !important; }
 html[data-theme="console-noir"] .hover\:border-\[\#4a4a4a\]:hover { border-color: #4a3a24 !important; }
-html[data-theme="console-noir"] .bg-\[\#6366f1\] { background-color: #c2762f !important; }
-html[data-theme="console-noir"] .bg-\[\#5558e3\] { background-color: #a05f22 !important; }
-html[data-theme="console-noir"] .hover\:bg-\[\#5558e3\]:hover { background-color: #a05f22 !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\] { background-color: #a05f22 !important; }
+html[data-theme="console-noir"] .bg-\[\#5558e3\] { background-color: #844c18 !important; }
+html[data-theme="console-noir"] .hover\:bg-\[\#5558e3\]:hover { background-color: #844c18 !important; }
 html[data-theme="console-noir"] .border-\[\#6366f1\] { border-color: #d98e3f !important; }
 html[data-theme="console-noir"] .hover\:border-\[\#6366f1\]:hover { border-color: #d98e3f !important; }
 html[data-theme="console-noir"] .text-\[\#6366f1\] { color: #e0a25a !important; }
 html[data-theme="console-noir"] .text-\[\#818cf8\] { color: #e0a25a !important; }
-html[data-theme="console-noir"] .ring-\[\#6366f1\] { --tw-ring-color: #c2762f !important; }
-html[data-theme="console-noir"] .from-\[\#6366f1\] { --tw-gradient-from: #c2762f !important; }
-html[data-theme="console-noir"] .to-\[\#6366f1\] { --tw-gradient-to: #c2762f !important; }
-html[data-theme="console-noir"] .to-\[\#8b5cf6\] { --tw-gradient-to: #a05f22 !important; }
-html[data-theme="console-noir"] .via-\[\#7c3aed\] { --tw-gradient-via: #8a4f1c !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html[data-theme="console-noir"] .ring-\[\#6366f1\] { --tw-ring-color: #a05f22 !important; }
+html[data-theme="console-noir"] .from-\[\#6366f1\] { --tw-gradient-from: #a05f22 !important; }
+html[data-theme="console-noir"] .to-\[\#6366f1\] { --tw-gradient-to: #a05f22 !important; }
+html[data-theme="console-noir"] .to-\[\#8b5cf6\] { --tw-gradient-to: #844c18 !important; }
+html[data-theme="console-noir"] .via-\[\#7c3aed\] { --tw-gradient-via: #6f3f14 !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
 html[data-theme="console-noir"] .text-\[\#8b5cf6\] { color: #e0a25a !important; }
-html[data-theme="console-noir"] .bg-\[\#6366f1\]\/5 { background-color: color-mix(in oklab, #c2762f 5%, transparent) !important; }
-html[data-theme="console-noir"] .bg-\[\#6366f1\]\/10 { background-color: color-mix(in oklab, #c2762f 10%, transparent) !important; }
-html[data-theme="console-noir"] .bg-\[\#6366f1\]\/15 { background-color: color-mix(in oklab, #c2762f 15%, transparent) !important; }
-html[data-theme="console-noir"] .bg-\[\#6366f1\]\/20 { background-color: color-mix(in oklab, #c2762f 20%, transparent) !important; }
-html[data-theme="console-noir"] .bg-\[\#6366f1\]\/30 { background-color: color-mix(in oklab, #c2762f 30%, transparent) !important; }
-html[data-theme="console-noir"] .bg-\[\#6366f1\]\/50 { background-color: color-mix(in oklab, #c2762f 50%, transparent) !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\]\/5 { background-color: color-mix(in oklab, #a05f22 5%, transparent) !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\]\/10 { background-color: color-mix(in oklab, #a05f22 10%, transparent) !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\]\/15 { background-color: color-mix(in oklab, #a05f22 15%, transparent) !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\]\/20 { background-color: color-mix(in oklab, #a05f22 20%, transparent) !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\]\/30 { background-color: color-mix(in oklab, #a05f22 30%, transparent) !important; }
+html[data-theme="console-noir"] .bg-\[\#6366f1\]\/50 { background-color: color-mix(in oklab, #a05f22 50%, transparent) !important; }
 html[data-theme="console-noir"] .border-\[\#6366f1\]\/30 { border-color: color-mix(in oklab, #d98e3f 30%, transparent) !important; }
 html[data-theme="console-noir"] .border-\[\#6366f1\]\/50 { border-color: color-mix(in oklab, #d98e3f 50%, transparent) !important; }
-html[data-theme="console-noir"] [style*="background-color: rgb(99, 102, 241)"] { background-color: #c2762f !important; }
+html[data-theme="console-noir"] [style*="background-color: rgb(99, 102, 241)"] { background-color: #a05f22 !important; }
 html[data-theme="console-noir"] [style*="color: rgb(99, 102, 241)"]:not([style*="background-color: rgb(99, 102, 241)"]) { color: #e0a25a !important; }
 html[data-theme="console-noir"] .theme-glow {
   background-image:
@@ -423,28 +481,28 @@ html[data-theme="neon-studio"] {
   --sidebar-primary: #2563eb;
   --sidebar-ring: #2563eb;
 }
-html[data-theme="neon-studio"] .bg-\[\#6366f1\] { background-color: #2563eb !important; }
-html[data-theme="neon-studio"] .bg-\[\#5558e3\] { background-color: #1d4ed8 !important; }
-html[data-theme="neon-studio"] .hover\:bg-\[\#5558e3\]:hover { background-color: #1d4ed8 !important; }
+html[data-theme="neon-studio"] .bg-\[\#6366f1\] { background-color: #1d4ed8 !important; }
+html[data-theme="neon-studio"] .bg-\[\#5558e3\] { background-color: #1e40af !important; }
+html[data-theme="neon-studio"] .hover\:bg-\[\#5558e3\]:hover { background-color: #1e40af !important; }
 html[data-theme="neon-studio"] .border-\[\#6366f1\] { border-color: #3b82f6 !important; }
 html[data-theme="neon-studio"] .hover\:border-\[\#6366f1\]:hover { border-color: #60a5fa !important; }
 html[data-theme="neon-studio"] .text-\[\#6366f1\] { color: #60a5fa !important; }
 html[data-theme="neon-studio"] .text-\[\#818cf8\] { color: #93c5fd !important; }
-html[data-theme="neon-studio"] .ring-\[\#6366f1\] { --tw-ring-color: #2563eb !important; }
-html[data-theme="neon-studio"] .from-\[\#6366f1\] { --tw-gradient-from: #2563eb !important; }
-html[data-theme="neon-studio"] .to-\[\#6366f1\] { --tw-gradient-to: #2563eb !important; }
-html[data-theme="neon-studio"] .to-\[\#8b5cf6\] { --tw-gradient-to: #8b5cf6 !important; }
-html[data-theme="neon-studio"] .via-\[\#7c3aed\] { --tw-gradient-via: #7c3aed !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html[data-theme="neon-studio"] .ring-\[\#6366f1\] { --tw-ring-color: #1d4ed8 !important; }
+html[data-theme="neon-studio"] .from-\[\#6366f1\] { --tw-gradient-from: #1d4ed8 !important; }
+html[data-theme="neon-studio"] .to-\[\#6366f1\] { --tw-gradient-to: #1d4ed8 !important; }
+html[data-theme="neon-studio"] .to-\[\#8b5cf6\] { --tw-gradient-to: #7c3aed !important; }
+html[data-theme="neon-studio"] .via-\[\#7c3aed\] { --tw-gradient-via: #6d28d9 !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
 html[data-theme="neon-studio"] .text-\[\#8b5cf6\] { color: #a78bfa !important; }
-html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/5 { background-color: color-mix(in oklab, #2563eb 5%, transparent) !important; }
-html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/10 { background-color: color-mix(in oklab, #2563eb 10%, transparent) !important; }
-html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/15 { background-color: color-mix(in oklab, #2563eb 15%, transparent) !important; }
-html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/20 { background-color: color-mix(in oklab, #2563eb 20%, transparent) !important; }
-html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/30 { background-color: color-mix(in oklab, #2563eb 30%, transparent) !important; }
-html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/50 { background-color: color-mix(in oklab, #2563eb 50%, transparent) !important; }
+html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/5 { background-color: color-mix(in oklab, #1d4ed8 5%, transparent) !important; }
+html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/10 { background-color: color-mix(in oklab, #1d4ed8 10%, transparent) !important; }
+html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/15 { background-color: color-mix(in oklab, #1d4ed8 15%, transparent) !important; }
+html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/20 { background-color: color-mix(in oklab, #1d4ed8 20%, transparent) !important; }
+html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/30 { background-color: color-mix(in oklab, #1d4ed8 30%, transparent) !important; }
+html[data-theme="neon-studio"] .bg-\[\#6366f1\]\/50 { background-color: color-mix(in oklab, #1d4ed8 50%, transparent) !important; }
 html[data-theme="neon-studio"] .border-\[\#6366f1\]\/30 { border-color: color-mix(in oklab, #3b82f6 30%, transparent) !important; }
 html[data-theme="neon-studio"] .border-\[\#6366f1\]\/50 { border-color: color-mix(in oklab, #3b82f6 50%, transparent) !important; }
-html[data-theme="neon-studio"] [style*="background-color: rgb(99, 102, 241)"] { background-color: #2563eb !important; }
+html[data-theme="neon-studio"] [style*="background-color: rgb(99, 102, 241)"] { background-color: #1d4ed8 !important; }
 html[data-theme="neon-studio"] [style*="color: rgb(99, 102, 241)"]:not([style*="background-color: rgb(99, 102, 241)"]) { color: #60a5fa !important; }
 html[data-theme="neon-studio"] .theme-glow {
   background-image:
@@ -489,28 +547,28 @@ html[data-theme="minimal"] .border-\[\#2a2a2a\] { border-color: #1e1e1e !importa
 html[data-theme="minimal"] .border-\[\#3a3a3a\] { border-color: #282828 !important; }
 html[data-theme="minimal"] .hover\:border-\[\#3a3a3a\]:hover { border-color: #282828 !important; }
 html[data-theme="minimal"] .hover\:border-\[\#4a4a4a\]:hover { border-color: #333333 !important; }
-html[data-theme="minimal"] .bg-\[\#6366f1\] { background-color: #4f46e5 !important; }
-html[data-theme="minimal"] .bg-\[\#5558e3\] { background-color: #4338ca !important; }
-html[data-theme="minimal"] .hover\:bg-\[\#5558e3\]:hover { background-color: #4338ca !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\] { background-color: #4338ca !important; }
+html[data-theme="minimal"] .bg-\[\#5558e3\] { background-color: #3730a3 !important; }
+html[data-theme="minimal"] .hover\:bg-\[\#5558e3\]:hover { background-color: #3730a3 !important; }
 html[data-theme="minimal"] .border-\[\#6366f1\] { border-color: #6366f1 !important; }
 html[data-theme="minimal"] .hover\:border-\[\#6366f1\]:hover { border-color: #818cf8 !important; }
 html[data-theme="minimal"] .text-\[\#6366f1\] { color: #818cf8 !important; }
 html[data-theme="minimal"] .text-\[\#818cf8\] { color: #818cf8 !important; }
-html[data-theme="minimal"] .ring-\[\#6366f1\] { --tw-ring-color: #4f46e5 !important; }
-html[data-theme="minimal"] .from-\[\#6366f1\] { --tw-gradient-from: #4f46e5 !important; }
-html[data-theme="minimal"] .to-\[\#6366f1\] { --tw-gradient-to: #4f46e5 !important; }
-html[data-theme="minimal"] .to-\[\#8b5cf6\] { --tw-gradient-to: #4338ca !important; }
-html[data-theme="minimal"] .via-\[\#7c3aed\] { --tw-gradient-via: #4f46e5 !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
+html[data-theme="minimal"] .ring-\[\#6366f1\] { --tw-ring-color: #4338ca !important; }
+html[data-theme="minimal"] .from-\[\#6366f1\] { --tw-gradient-from: #4338ca !important; }
+html[data-theme="minimal"] .to-\[\#6366f1\] { --tw-gradient-to: #4338ca !important; }
+html[data-theme="minimal"] .to-\[\#8b5cf6\] { --tw-gradient-to: #3730a3 !important; }
+html[data-theme="minimal"] .via-\[\#7c3aed\] { --tw-gradient-via: #4338ca !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to) !important; }
 html[data-theme="minimal"] .text-\[\#8b5cf6\] { color: #818cf8 !important; }
-html[data-theme="minimal"] .bg-\[\#6366f1\]\/5 { background-color: color-mix(in oklab, #4f46e5 5%, transparent) !important; }
-html[data-theme="minimal"] .bg-\[\#6366f1\]\/10 { background-color: color-mix(in oklab, #4f46e5 10%, transparent) !important; }
-html[data-theme="minimal"] .bg-\[\#6366f1\]\/15 { background-color: color-mix(in oklab, #4f46e5 15%, transparent) !important; }
-html[data-theme="minimal"] .bg-\[\#6366f1\]\/20 { background-color: color-mix(in oklab, #4f46e5 20%, transparent) !important; }
-html[data-theme="minimal"] .bg-\[\#6366f1\]\/30 { background-color: color-mix(in oklab, #4f46e5 30%, transparent) !important; }
-html[data-theme="minimal"] .bg-\[\#6366f1\]\/50 { background-color: color-mix(in oklab, #4f46e5 50%, transparent) !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\]\/5 { background-color: color-mix(in oklab, #4338ca 5%, transparent) !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\]\/10 { background-color: color-mix(in oklab, #4338ca 10%, transparent) !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\]\/15 { background-color: color-mix(in oklab, #4338ca 15%, transparent) !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\]\/20 { background-color: color-mix(in oklab, #4338ca 20%, transparent) !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\]\/30 { background-color: color-mix(in oklab, #4338ca 30%, transparent) !important; }
+html[data-theme="minimal"] .bg-\[\#6366f1\]\/50 { background-color: color-mix(in oklab, #4338ca 50%, transparent) !important; }
 html[data-theme="minimal"] .border-\[\#6366f1\]\/30 { border-color: color-mix(in oklab, #6366f1 30%, transparent) !important; }
 html[data-theme="minimal"] .border-\[\#6366f1\]\/50 { border-color: color-mix(in oklab, #6366f1 50%, transparent) !important; }
-html[data-theme="minimal"] [style*="background-color: rgb(99, 102, 241)"] { background-color: #4f46e5 !important; }
+html[data-theme="minimal"] [style*="background-color: rgb(99, 102, 241)"] { background-color: #4338ca !important; }
 html[data-theme="minimal"] [style*="color: rgb(99, 102, 241)"]:not([style*="background-color: rgb(99, 102, 241)"]) { color: #818cf8 !important; }
 html[data-theme="minimal"] .theme-glow {
   background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
