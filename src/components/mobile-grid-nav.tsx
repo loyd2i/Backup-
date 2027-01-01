@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { LayoutGrid, Palette, X } from 'lucide-react';
+import { Palette, X } from 'lucide-react';
 import { PageType } from '@/lib/store';
 import { hexToRgba } from '@/lib/accent-color';
 
@@ -69,7 +69,7 @@ export default function MobileGridNav({ items, currentPage, isStudioMode = false
 
       {open && (
         <div className="lg:hidden fixed inset-x-6 bottom-24 z-50 tab-fade-in">
-          <div className="bg-[#1a1a1a]/80 backdrop-blur-xl border border-[#2a2a2a] rounded-3xl p-5 shadow-2xl max-w-sm mx-auto">
+          <div className="bg-[#1a1a1a]/55 backdrop-blur-xl border border-[#2a2a2a] rounded-3xl p-5 shadow-2xl max-w-sm mx-auto">
             <div className="grid grid-cols-3 gap-4">
               {items.map((item) => {
                 const Icon = item.icon;
@@ -120,10 +120,15 @@ export default function MobileGridNav({ items, currentPage, isStudioMode = false
 
       <button
         onClick={() => setOpen((v) => !v)}
-        className="lg:hidden fixed bottom-6 right-6 z-50 w-14 h-14 rounded-2xl bg-[#1a1a1a]/90 backdrop-blur-md border border-[#3a3a3a] shadow-2xl flex items-center justify-center active:scale-95 transition-transform"
+        className="lg:hidden fixed bottom-6 right-6 z-50 w-14 h-14 rounded-2xl bg-[#1a1a1a]/55 backdrop-blur-xl border border-[#3a3a3a] shadow-2xl flex items-center justify-center active:scale-95 transition-transform"
         aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
       >
-        {open ? <X className="w-6 h-6 text-white" /> : <LayoutGrid className="w-6 h-6" style={{ color: accent }} />}
+        {open ? (
+          <X className="w-6 h-6 text-white" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src="/logo-icon.png" alt="Studiolib" width={30} height={30} className="rounded-lg" />
+        )}
       </button>
     </>
   );
