@@ -239,7 +239,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
                     onClick={() => handleNavClick(item.id)}
                     className={`flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl transition-all ${
                       isActive
-                        ? 'bg-[#6366f1] text-white'
+                        ? 'bg-[#6366f1]/30 btn-glass text-white'
                         : 'text-gray-400 hover:bg-[#2a2a2a] hover:text-white'
                     }`}
                   >
@@ -371,7 +371,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
               onClick={() => handleNavClick('forum')}
               className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : 'hidden sm:inline-flex'} ${
                 currentPage === 'forum'
-                  ? 'bg-[#6366f1] text-white'
+                  ? 'bg-[#6366f1]/30 btn-glass text-white'
                   : 'text-gray-400 hover:text-white hover:bg-[#2a2a2a]'
               }`}
             >
@@ -384,7 +384,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
               onClick={() => handleNavClick('e-studio')}
               className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : 'hidden sm:inline-flex'} ${
                 currentPage === 'e-studio'
-                  ? 'bg-[#6366f1] text-white'
+                  ? 'bg-[#6366f1]/30 btn-glass text-white'
                   : 'text-gray-400 hover:text-white hover:bg-[#2a2a2a]'
               }`}
               title="E-Studio"
@@ -395,7 +395,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
               onClick={() => handleNavClick('onelib')}
               className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : 'hidden sm:inline-flex'} ${
                 currentPage === 'onelib'
-                  ? 'bg-[#6366f1] text-white'
+                  ? 'bg-[#6366f1]/30 btn-glass text-white'
                   : 'text-gray-400 hover:text-white hover:bg-[#2a2a2a]'
               }`}
               title="Onelib"
@@ -406,7 +406,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
               onClick={() => handleNavClick('marketplace')}
               className={`p-2 rounded-lg transition-colors ${navStyle === 'grid' ? 'hidden lg:inline-flex' : 'hidden sm:inline-flex'} ${
                 currentPage === 'marketplace'
-                  ? 'bg-[#6366f1] text-white'
+                  ? 'bg-[#6366f1]/30 btn-glass text-white'
                   : 'text-gray-400 hover:text-white hover:bg-[#2a2a2a]'
               }`}
               title="Marketplace"
@@ -466,7 +466,7 @@ export default function AppLayout({ children, isStudioMode = false }: Props) {
                     onClick={() => handleNavClick(item.id)}
                     className={`flex items-center gap-3 w-full px-3.5 py-2.5 rounded-xl transition-all ${
                       isActive
-                        ? 'bg-[#6366f1] text-white'
+                        ? 'bg-[#6366f1]/30 btn-glass text-white'
                         : 'text-gray-400 hover:bg-[#2a2a2a] hover:text-white'
                     }`}
                   >

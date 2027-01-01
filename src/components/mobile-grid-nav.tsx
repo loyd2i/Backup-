@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { LayoutGrid, Palette, X } from 'lucide-react';
 import { PageType } from '@/lib/store';
+import { hexToRgba } from '@/lib/accent-color';
 
 export interface GridNavItem {
   id: PageType;
@@ -64,8 +65,8 @@ export default function MobileGridNav({ items, currentPage, isStudioMode = false
                     className="flex flex-col items-center gap-1.5"
                   >
                     <span
-                      className="relative w-14 h-14 rounded-2xl flex items-center justify-center transition-colors"
-                      style={{ backgroundColor: isActive ? accent : '#2a2a2a' }}
+                      className={`relative w-14 h-14 rounded-2xl flex items-center justify-center transition-colors ${isActive ? 'btn-glass' : ''}`}
+                      style={{ backgroundColor: isActive ? hexToRgba(accent, 0.3) : '#2a2a2a' }}
                     >
                       <Icon className={`w-6 h-6 ${isActive ? 'text-white stroke-[2.5]' : 'text-gray-300'}`} />
                       {!!item.badge && item.badge > 0 && (

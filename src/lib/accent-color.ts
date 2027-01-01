@@ -31,6 +31,19 @@ export function darkenHex(hex: string, amount = 0.12): string {
   return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
 }
 
+// Version translucide d'une couleur hex - utilisée pour les boutons "effet
+// verre" des menus de navigation (voir .btn-glass dans globals.css), qui
+// doivent rester teintés de la couleur d'accent même sans classe Tailwind
+// dédiée (ex: menu carré mobile, dont la couleur vient d'un style inline).
+export function hexToRgba(hex: string, alpha: number): string {
+  if (!isValidHex(hex)) return hex;
+  const num = parseInt(hex.slice(1), 16);
+  const r = (num >> 16) & 0xff;
+  const g = (num >> 8) & 0xff;
+  const b = num & 0xff;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 export function getStudioAccentVars(accentColor?: string | null): { accent: string; accentHover: string } {
   const accent = accentColor && isValidHex(accentColor) ? accentColor : DEFAULT_STUDIO_ACCENT;
   const accentHover = accentColor && isValidHex(accentColor) ? darkenHex(accentColor) : DEFAULT_STUDIO_ACCENT_HOVER;
