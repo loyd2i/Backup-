@@ -618,7 +618,7 @@ export default function CreationsPage({ isStudioMode = false }: CreationsPagePro
           <div className="hidden md:flex gap-2">
             <button
               onClick={() => setShowNewTrack(true)}
-              className={`flex items-center gap-2 ${isStudioMode ? 'bg-[#f59e0b]' : 'bg-[#6366f1]'} text-white px-4 py-2 rounded-lg hover:opacity-90 transition-colors`}
+              className={`flex items-center gap-2 ${isStudioMode ? 'bg-[#f59e0b]/30' : 'bg-[#6366f1]/30'} btn-glass text-white px-4 py-2 rounded-lg transition-colors`}
             >
               <Music className="w-4 h-4" />
               {isStudioMode ? 'Nouveau projet' : 'Nouvelle track'}

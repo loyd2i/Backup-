@@ -158,7 +158,7 @@ export default function ForumPage() {
         action={
           <button
             onClick={() => setShowNewPost(true)}
-            className="hidden md:flex items-center gap-2 bg-[#6366f1] text-white px-4 py-2 rounded-lg hover:bg-[#5558e3] transition-colors"
+            className="hidden md:flex items-center gap-2 bg-[#6366f1]/30 btn-glass text-white px-4 py-2 rounded-lg transition-colors"
           >
             <Plus className="w-5 h-5" />
             Nouveau sujet

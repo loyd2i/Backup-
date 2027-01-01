@@ -7,6 +7,7 @@ import OnelibCollectionDetail from './onelib-collection-detail';
 import CoverDropzone from './cover-dropzone';
 import EmptyState from './ui/empty-state';
 import PageHeader from './page-header';
+import { hexToRgba } from '@/lib/accent-color';
 import {
   Share2, Music2, ArrowLeft, Eye, CheckCircle2, PenLine, Trash2,
   Link2, Check, Music, Youtube, QrCode, Download, Plus, X, FileSignature, Package, Users, ExternalLink, Clock,
@@ -1211,8 +1212,8 @@ export default function OnelibPage() {
         action={
           <button
             onClick={() => setShowCreateCollection(true)}
-            style={{ backgroundColor: accentColor }}
-            className="flex items-center gap-2 text-white px-4 py-2.5 rounded-xl font-medium hover:opacity-90 transition-opacity"
+            style={{ backgroundColor: hexToRgba(accentColor, 0.3) }}
+            className="flex items-center gap-2 text-white px-4 py-2.5 rounded-xl font-medium btn-glass transition-opacity"
           >
             <Plus className="w-5 h-5" />
             Créer un album/playlist
