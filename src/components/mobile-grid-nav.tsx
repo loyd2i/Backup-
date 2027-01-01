@@ -82,10 +82,10 @@ export default function MobileGridNav({ items, currentPage, isStudioMode = false
                     className="flex flex-col items-center gap-1.5"
                   >
                     <span
-                      className={`relative w-16 h-16 rounded-2xl flex items-center justify-center transition-colors grid-tile ${isActive ? 'btn-glass' : ''}`}
+                      className={`relative w-[3.75rem] h-[3.75rem] rounded-2xl flex items-center justify-center transition-colors grid-tile ${isActive ? 'btn-glass' : ''}`}
                       style={{ backgroundColor: hexToRgba(tileColor, isActive ? 0.32 : 0.16) }}
                     >
-                      <Icon className={`w-7 h-7 ${isActive ? 'text-white stroke-[2.5]' : 'text-gray-200'}`} />
+                      <Icon className={`w-[1.625rem] h-[1.625rem] ${isActive ? 'text-white stroke-[2.5]' : 'text-gray-200'}`} />
                       {!!item.badge && item.badge > 0 && (
                         <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-[#ef4444] text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                           {item.badge > 9 ? '9+' : item.badge}
@@ -103,8 +103,8 @@ export default function MobileGridNav({ items, currentPage, isStudioMode = false
                   onClick={themeAction.onClick}
                   className="flex flex-col items-center gap-1.5"
                 >
-                  <span className="relative w-16 h-16 rounded-2xl flex items-center justify-center bg-[#2a2a2a] transition-colors grid-tile">
-                    <Palette className="w-7 h-7 text-gray-200" />
+                  <span className="relative w-[3.75rem] h-[3.75rem] rounded-2xl flex items-center justify-center bg-[#2a2a2a] transition-colors grid-tile">
+                    <Palette className="w-[1.625rem] h-[1.625rem] text-gray-200" />
                     <span
                       className="absolute bottom-1.5 right-1.5 w-2.5 h-2.5 rounded-full border border-[#1a1a1a]"
                       style={{ background: themeAction.swatch }}
