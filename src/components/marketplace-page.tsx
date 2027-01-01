@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/store';
 import { MARKETPLACE_COMMISSION_RATE } from '@/lib/tax-config';
+import { MUSICAL_KEYS } from '@/lib/music-keys';
 import EmptyState from './ui/empty-state';
-import { ShoppingBag, Music4, Disc3, Upload, X, Wallet, Download, User as UserIcon } from 'lucide-react';
+import { ShoppingBag, Music4, Disc3, Upload, X, Wallet, Download, User as UserIcon, Search, SlidersHorizontal } from 'lucide-react';
 
 interface MarketplaceItem {
   id: string;
@@ -12,6 +13,9 @@ interface MarketplaceItem {
   description: string | null;
   category: string;
   price: number;
+  bpm: number | null;
+  key: string | null;
+  genre: string | null;
   audioUrl: string;
   coverUrl: string | null;
   createdAt: string;
@@ -35,6 +39,28 @@ function categoryLabel(value: string) {
   return CATEGORIES.find((c) => c.value === value)?.label || value;
 }
 
+type SortOption = 'recent' | 'price_asc' | 'price_desc' | 'popular';
+
+interface MarketplaceFilters {
+  category: string;
+  priceMax: number;
+  bpmMin: string;
+  bpmMax: string;
+  key: string;
+  genres: string[];
+  sort: SortOption;
+}
+
+const EMPTY_MARKETPLACE_FILTERS: MarketplaceFilters = {
+  category: 'all',
+  priceMax: 200,
+  bpmMin: '',
+  bpmMax: '',
+  key: '',
+  genres: [],
+  sort: 'recent',
+};
+
 export default function MarketplacePage() {
   const user = useAppStore((state) => state.user);
   const [activeTab, setActiveTab] = useState<'browse' | 'purchases' | 'sell'>('browse');
@@ -42,7 +68,9 @@ export default function MarketplacePage() {
   const [myListings, setMyListings] = useState<MarketplaceItem[]>([]);
   const [purchases, setPurchases] = useState<Purchase[]>([]);
   const [ownedItemIds, setOwnedItemIds] = useState<Set<string>>(new Set());
-  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
+  const [filters, setFilters] = useState<MarketplaceFilters>(EMPTY_MARKETPLACE_FILTERS);
   const [isLoading, setIsLoading] = useState(true);
   const [purchasingId, setPurchasingId] = useState<string | null>(null);
   const [walletBalance, setWalletBalance] = useState(0);
@@ -53,6 +81,9 @@ export default function MarketplacePage() {
   const [newDescription, setNewDescription] = useState('');
   const [newCategory, setNewCategory] = useState<'sample_pack' | 'instru'>('sample_pack');
   const [newPrice, setNewPrice] = useState('');
+  const [newBpm, setNewBpm] = useState('');
+  const [newKey, setNewKey] = useState('');
+  const [newGenre, setNewGenre] = useState('');
   const [newFile, setNewFile] = useState<File | null>(null);
   const [isPublishing, setIsPublishing] = useState(false);
   const [publishError, setPublishError] = useState('');
@@ -137,6 +168,9 @@ export default function MarketplacePage() {
       formData.append('description', newDescription);
       formData.append('category', newCategory);
       formData.append('price', newPrice);
+      if (newBpm) formData.append('bpm', newBpm);
+      if (newKey) formData.append('key', newKey);
+      if (newGenre) formData.append('genre', newGenre);
       formData.append('audioFile', newFile);
 
       const res = await fetch('/api/marketplace', { method: 'POST', body: formData });
@@ -144,6 +178,9 @@ export default function MarketplacePage() {
         setNewTitle('');
         setNewDescription('');
         setNewPrice('');
+        setNewBpm('');
+        setNewKey('');
+        setNewGenre('');
         setNewFile(null);
         fetchMyListings();
         fetchItems();
@@ -163,10 +200,42 @@ export default function MarketplacePage() {
     fetchItems();
   };
 
-  const filteredItems = items.filter((item) => {
-    if (item.seller.id === user?.id) return false;
-    return categoryFilter === 'all' || item.category === categoryFilter;
-  });
+  // Tags de genre réellement utilisés par au moins une annonce - pour
+  // n'afficher que des filtres pouvant réellement donner un résultat.
+  const allGenres = Array.from(
+    new Set(
+      items.flatMap((item) => (item.genre || '').split(',').map((g) => g.trim()).filter(Boolean))
+    )
+  ).sort((a, b) => a.localeCompare(b));
+
+  const browsableItems = items.filter((item) => item.seller.id !== user?.id);
+
+  const filteredItems = browsableItems
+    .filter((item) => {
+      const q = searchQuery.toLowerCase();
+      const matchesSearch =
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        (item.description || '').toLowerCase().includes(q) ||
+        (item.genre || '').toLowerCase().includes(q) ||
+        item.seller.name.toLowerCase().includes(q);
+
+      const matchesCategory = filters.category === 'all' || item.category === filters.category;
+      const matchesPrice = item.price <= filters.priceMax;
+      const matchesBpmMin = !filters.bpmMin || (item.bpm !== null && item.bpm >= Number(filters.bpmMin));
+      const matchesBpmMax = !filters.bpmMax || (item.bpm !== null && item.bpm <= Number(filters.bpmMax));
+      const matchesKey = !filters.key || item.key === filters.key;
+      const itemGenres = (item.genre || '').split(',').map((g) => g.trim());
+      const matchesGenre = filters.genres.length === 0 || filters.genres.some((g) => itemGenres.includes(g));
+
+      return matchesSearch && matchesCategory && matchesPrice && matchesBpmMin && matchesBpmMax && matchesKey && matchesGenre;
+    })
+    .sort((a, b) => {
+      if (filters.sort === 'price_asc') return a.price - b.price;
+      if (filters.sort === 'price_desc') return b.price - a.price;
+      if (filters.sort === 'popular') return (b._count?.purchases || 0) - (a._count?.purchases || 0);
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
 
   const renderItemCard = (item: MarketplaceItem, options?: { showBuy?: boolean }) => {
     const isOwned = ownedItemIds.has(item.id);
@@ -187,6 +256,19 @@ export default function MarketplacePage() {
           <p className="text-gray-500 text-xs flex items-center gap-1 mt-0.5">
             <UserIcon className="w-3 h-3" /> {item.seller.name}
           </p>
+          {(item.bpm || item.key || item.genre) && (
+            <div className="flex flex-wrap gap-1 mt-2">
+              {item.bpm && (
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#2a2a2a] text-gray-400">{item.bpm} BPM</span>
+              )}
+              {item.key && (
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#2a2a2a] text-gray-400">{item.key}</span>
+              )}
+              {(item.genre || '').split(',').map((g) => g.trim()).filter(Boolean).map((g) => (
+                <span key={g} className="text-[11px] px-2 py-0.5 rounded-full bg-[#2a2a2a] text-gray-400">{g}</span>
+              ))}
+            </div>
+          )}
           {item.description && (
             <p className="text-gray-500 text-sm mt-2 line-clamp-2">{item.description}</p>
           )}
@@ -254,13 +336,47 @@ export default function MarketplacePage() {
 
       {activeTab === 'browse' && (
         <div>
+          <div className="flex gap-2 mb-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Rechercher un sample pack, une instru, un style..."
+                className="w-full bg-[#1a1a1a] text-white placeholder:text-gray-500 h-11 rounded-xl pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-[#6366f1] text-sm border border-[#2a2a2a] focus:border-[#6366f1]"
+              />
+            </div>
+            <select
+              value={filters.sort}
+              onChange={(e) => setFilters({ ...filters, sort: e.target.value as SortOption })}
+              className="bg-[#1a1a1a] text-gray-400 border border-[#2a2a2a] rounded-xl px-3 text-sm focus:outline-none focus:border-[#6366f1]"
+            >
+              <option value="recent">Plus récents</option>
+              <option value="price_asc">Prix croissant</option>
+              <option value="price_desc">Prix décroissant</option>
+              <option value="popular">Plus vendus</option>
+            </select>
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className={`flex items-center gap-2 px-4 h-11 rounded-xl transition-all font-medium text-sm ${
+                showFilters
+                  ? 'bg-[#6366f1] text-white'
+                  : 'bg-[#1a1a1a] text-gray-400 hover:text-white border border-[#2a2a2a] hover:border-[#6366f1]'
+              }`}
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+              <span className="hidden sm:inline">Filtres</span>
+            </button>
+          </div>
+
           <div className="flex items-center gap-2 mb-5">
             {[{ value: 'all', label: 'Tout' }, ...CATEGORIES].map((c) => (
               <button
                 key={c.value}
-                onClick={() => setCategoryFilter(c.value)}
+                onClick={() => setFilters({ ...filters, category: c.value })}
                 className={`text-sm px-3 py-1.5 rounded-lg transition-colors ${
-                  categoryFilter === c.value
+                  filters.category === c.value
                     ? 'bg-[#6366f1]/20 text-[#6366f1]'
                     : 'text-gray-500 hover:text-white'
                 }`}
@@ -269,6 +385,112 @@ export default function MarketplacePage() {
               </button>
             ))}
           </div>
+
+          {showFilters && (
+            <div className="mb-5 bg-[#1a1a1a] rounded-2xl p-5 border border-[#2a2a2a] space-y-5">
+              <div>
+                <label className="text-gray-400 text-sm mb-3 block font-medium">Prix max</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="200"
+                  step="5"
+                  value={filters.priceMax}
+                  onChange={(e) => setFilters({ ...filters, priceMax: parseInt(e.target.value) })}
+                  className="w-full accent-[#6366f1] h-2"
+                />
+                <div className="flex justify-between text-xs text-gray-500 mt-2">
+                  <span>0€</span>
+                  <span className="text-[#6366f1] font-bold text-sm">{filters.priceMax}€</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-gray-400 text-sm mb-3 block font-medium">BPM</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={0}
+                    value={filters.bpmMin}
+                    onChange={(e) => setFilters({ ...filters, bpmMin: e.target.value })}
+                    placeholder="Min"
+                    className="w-24 bg-[#2a2a2a] text-white rounded-lg p-2.5 border border-[#3a3a3a] focus:border-[#6366f1] focus:outline-none text-sm"
+                  />
+                  <span className="text-gray-500 text-sm">à</span>
+                  <input
+                    type="number"
+                    min={0}
+                    value={filters.bpmMax}
+                    onChange={(e) => setFilters({ ...filters, bpmMax: e.target.value })}
+                    placeholder="Max"
+                    className="w-24 bg-[#2a2a2a] text-white rounded-lg p-2.5 border border-[#3a3a3a] focus:border-[#6366f1] focus:outline-none text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-gray-400 text-sm mb-3 block font-medium">Tonalité</label>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    onClick={() => setFilters({ ...filters, key: '' })}
+                    className={`py-1.5 px-3 rounded-full text-sm font-medium transition-all ${
+                      filters.key === '' ? 'bg-[#6366f1] text-white' : 'bg-[#2a2a2a] text-gray-400 hover:text-white'
+                    }`}
+                  >
+                    Toutes
+                  </button>
+                  {MUSICAL_KEYS.map((k) => (
+                    <button
+                      key={k}
+                      onClick={() => setFilters({ ...filters, key: k })}
+                      className={`py-1.5 px-3 rounded-full text-sm font-medium transition-all ${
+                        filters.key === k ? 'bg-[#6366f1] text-white' : 'bg-[#2a2a2a] text-gray-400 hover:text-white'
+                      }`}
+                    >
+                      {k}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {allGenres.length > 0 && (
+                <div>
+                  <label className="text-gray-400 text-sm mb-3 block font-medium">Style</label>
+                  <div className="flex flex-wrap gap-2">
+                    {allGenres.map((genre) => {
+                      const active = filters.genres.includes(genre);
+                      return (
+                        <button
+                          key={genre}
+                          onClick={() => setFilters({
+                            ...filters,
+                            genres: active ? filters.genres.filter((g) => g !== genre) : [...filters.genres, genre],
+                          })}
+                          className={`py-1.5 px-3 rounded-full text-sm font-medium transition-all ${
+                            active ? 'bg-[#6366f1] text-white' : 'bg-[#2a2a2a] text-gray-400 hover:text-white'
+                          }`}
+                        >
+                          {genre}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-between items-center pt-4 border-t border-[#2a2a2a]">
+                <p className="text-gray-500 text-sm">
+                  {filteredItems.length} article{filteredItems.length !== 1 ? 's' : ''} trouvé{filteredItems.length !== 1 ? 's' : ''}
+                </p>
+                <button
+                  onClick={() => setFilters(EMPTY_MARKETPLACE_FILTERS)}
+                  className="text-[#6366f1] text-sm font-medium hover:underline"
+                >
+                  Réinitialiser
+                </button>
+              </div>
+            </div>
+          )}
 
           {isLoading ? (
             <p className="text-gray-500 text-sm">Chargement...</p>
@@ -357,6 +579,32 @@ export default function MarketplacePage() {
                   onChange={(e) => setNewPrice(e.target.value)}
                   placeholder="Prix (€)"
                   className="w-32 bg-[#2a2a2a] text-white rounded-lg p-3 border border-[#3a3a3a] focus:border-[#6366f1] focus:outline-none text-sm"
+                />
+                <input
+                  type="number"
+                  min={0}
+                  max={999}
+                  value={newBpm}
+                  onChange={(e) => setNewBpm(e.target.value)}
+                  placeholder="BPM (optionnel)"
+                  className="w-36 bg-[#2a2a2a] text-white rounded-lg p-3 border border-[#3a3a3a] focus:border-[#6366f1] focus:outline-none text-sm"
+                />
+                <select
+                  value={newKey}
+                  onChange={(e) => setNewKey(e.target.value)}
+                  className="bg-[#2a2a2a] text-white rounded-lg p-3 border border-[#3a3a3a] focus:border-[#6366f1] focus:outline-none text-sm"
+                >
+                  <option value="">Tonalité (optionnel)</option>
+                  {MUSICAL_KEYS.map((k) => (
+                    <option key={k} value={k}>{k}</option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  value={newGenre}
+                  onChange={(e) => setNewGenre(e.target.value)}
+                  placeholder="Styles (ex: Trap, Boom Bap)"
+                  className="w-56 bg-[#2a2a2a] text-white rounded-lg p-3 border border-[#3a3a3a] focus:border-[#6366f1] focus:outline-none text-sm"
                 />
                 <label className="flex items-center gap-2 text-sm px-3 py-3 rounded-lg bg-[#2a2a2a] text-gray-300 hover:text-white cursor-pointer border border-[#3a3a3a]">
                   <Upload className="w-4 h-4" />

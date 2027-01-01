@@ -1091,6 +1091,9 @@ model MarketplaceItem {
   description String?
   category    String   // sample_pack, instru
   price       Float
+  bpm         Int?     // tempo du sample pack/instru, déclaré par le vendeur
+  key         String?  // tonalité (ex: "C", "F#m"), déclarée par le vendeur
+  genre       String?  // tags de style séparés par virgule (ex: "Trap, Boom Bap")
   audioUrl    String
   coverUrl    String?
   isActive    Boolean  @default(true) // soft delete : les achats déjà faits restent valides
