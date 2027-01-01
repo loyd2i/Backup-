@@ -14,7 +14,7 @@ export const MUSIC_GENRES: GenreCategory[] = [
   },
   {
     category: 'Électronique',
-    genres: ['House', 'Deep House', 'Tech House', 'Techno', 'Trance', 'Dubstep', 'Drum and Bass', 'Électro', 'EDM', 'Ambient', 'Synthwave', 'Future Bass', 'UK Garage', 'Hardstyle', 'Breakbeat', 'Downtempo'],
+    genres: ['Électronique', 'House', 'Deep House', 'Tech House', 'Techno', 'Trance', 'Dubstep', 'Drum and Bass', 'Électro', 'Électronica', 'EDM', 'Ambient', 'Synthwave', 'Future Bass', 'UK Garage', 'Hardstyle', 'Breakbeat', 'Downtempo'],
   },
   {
     category: 'R&B / Soul / Funk',
@@ -30,7 +30,7 @@ export const MUSIC_GENRES: GenreCategory[] = [
   },
   {
     category: 'World / Afro / Latino',
-    genres: ['Afrobeat', 'Afro Trap', 'Amapiano', 'Reggae', 'Dancehall', 'Reggaeton', 'Dembow', 'Salsa', 'Latino', 'Musique orientale', 'Musique africaine', 'Musique asiatique', 'Bollywood', 'Flamenco', 'Ska'],
+    genres: ['Afrobeat', 'Afro Trap', 'Amapiano', 'Reggae', 'Dancehall', 'Reggaeton', 'Dembow', 'Salsa', 'Latino', 'Musique latino-américaine', 'Musique orientale', 'Musique africaine', 'Musique asiatique', 'Musique carnatique', 'Bollywood', 'Flamenco', 'Ska'],
   },
   {
     category: 'Jazz / Blues',

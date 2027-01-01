@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { Music, FileText, Pencil, Plus, X, Save, Globe, Lock, Upload, Loader2, Zap, Disc, Building2, Eye, MessageCircle, Trash2, User, BarChart3, Coins } from 'lucide-react';
 import CoverDropzone from './cover-dropzone';
+import GenrePicker from './genre-picker';
 import AudioPlayer from './audio-player';
 import AudioPlayerWithVersions from './audio-player-with-versions';
 import TrackShareButton from './track-share-button';
@@ -895,15 +896,9 @@ export default function CreationsPage({ isStudioMode = false }: CreationsPagePro
                     className="w-full bg-[#2a2a2a] text-white rounded-lg p-3 border border-[#3a3a3a]"
                   />
                 </div>
-                <div>
+                <div className="col-span-2">
                   <label className="text-gray-400 text-sm mb-2 block">Genre</label>
-                  <input
-                    type="text"
-                    value={newTrack.genre}
-                    onChange={(e) => setNewTrack({...newTrack, genre: e.target.value})}
-                    placeholder="Auto"
-                    className="w-full bg-[#2a2a2a] text-white rounded-lg p-3 border border-[#3a3a3a]"
-                  />
+                  <GenrePicker value={newTrack.genre} onChange={(v) => setNewTrack({...newTrack, genre: v})} maxHeightClassName="max-h-40" />
                 </div>
                 <div>
                   <label className="text-gray-400 text-sm mb-2 block">Statut</label>

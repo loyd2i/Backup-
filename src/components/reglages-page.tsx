@@ -35,6 +35,7 @@ import { PLATFORM_COMMISSION_RATE, ARTIST_COMMISSION_RATE } from '@/lib/tax-conf
 import { SUBSCRIPTION_PLANS, type SubscriptionPlan } from '@/lib/subscription-config';
 import { ONELIB_SUBSCRIPTION_PLANS, type OnelibSubscriptionPlan } from '@/lib/onelib-config';
 import { isPushSupported, getCurrentPushSubscription, subscribeToPush, unsubscribeFromPush } from '@/lib/push-client';
+import GenrePicker from './genre-picker';
 
 interface StudioSubscriptionState {
   plan: SubscriptionPlan;
@@ -627,27 +628,19 @@ export default function ReglagesPage() {
                     placeholder="Courte présentation visible sur votre fiche publique..."
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-gray-400 text-sm mb-2 block">Ville</label>
-                    <input
-                      type="text"
-                      value={editProfile.city}
-                      onChange={(e) => setEditProfile({ ...editProfile, city: e.target.value })}
-                      className="bg-[#2a2a2a] text-white rounded-lg px-3 py-2 w-full"
-                      placeholder="Paris"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-gray-400 text-sm mb-2 block">Genre musical</label>
-                    <input
-                      type="text"
-                      value={editProfile.genre}
-                      onChange={(e) => setEditProfile({ ...editProfile, genre: e.target.value })}
-                      className="bg-[#2a2a2a] text-white rounded-lg px-3 py-2 w-full"
-                      placeholder="Rap, Pop, Electro..."
-                    />
-                  </div>
+                <div>
+                  <label className="text-gray-400 text-sm mb-2 block">Ville</label>
+                  <input
+                    type="text"
+                    value={editProfile.city}
+                    onChange={(e) => setEditProfile({ ...editProfile, city: e.target.value })}
+                    className="bg-[#2a2a2a] text-white rounded-lg px-3 py-2 w-full"
+                    placeholder="Paris"
+                  />
+                </div>
+                <div>
+                  <label className="text-gray-400 text-sm mb-2 block">Genre musical</label>
+                  <GenrePicker value={editProfile.genre} onChange={(v) => setEditProfile({ ...editProfile, genre: v })} />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
