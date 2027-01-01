@@ -69,7 +69,7 @@ export default function MobileGridNav({ items, currentPage, isStudioMode = false
 
       {open && (
         <div className="lg:hidden fixed inset-x-6 bottom-24 z-50 tab-fade-in">
-          <div className="bg-[#1a1a1a]/55 backdrop-blur-xl border border-[#2a2a2a] rounded-3xl p-5 shadow-2xl max-w-sm mx-auto">
+          <div className="bg-[#1a1a1a]/55 backdrop-blur-2xl backdrop-saturate-150 border border-[#2a2a2a] rounded-3xl p-5 shadow-2xl max-w-sm mx-auto">
             <div className="grid grid-cols-3 gap-4">
               {items.map((item) => {
                 const Icon = item.icon;
@@ -120,7 +120,7 @@ export default function MobileGridNav({ items, currentPage, isStudioMode = false
 
       <button
         onClick={() => setOpen((v) => !v)}
-        className="lg:hidden fixed bottom-6 right-6 z-50 w-14 h-14 rounded-2xl bg-[#1a1a1a]/55 backdrop-blur-xl border border-[#3a3a3a] shadow-2xl flex items-center justify-center active:scale-95 transition-transform"
+        className="lg:hidden fixed bottom-6 right-6 z-50 w-14 h-14 rounded-2xl bg-[#1a1a1a]/55 backdrop-blur-2xl backdrop-saturate-150 border border-[#3a3a3a] shadow-2xl flex items-center justify-center active:scale-95 transition-transform"
         aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
       >
         {open ? (
