@@ -6,6 +6,7 @@ import { Search, Sparkles, MapPin, Star, Filter, List, X, SlidersHorizontal, Use
 import { useAppStore } from '@/lib/store';
 import { STUDIO_TYPES, getStudioTypeInfo } from '@/lib/studio-types';
 import StudioDetail from './studio-detail';
+import PageHeader from './page-header';
 import EmptyState from './ui/empty-state';
 import VerifiedBadge from './ui/verified-badge';
 import AdBanners from './ad-banners';
@@ -269,14 +270,11 @@ export default function AccueilPage() {
   return (
     <div className="p-6 lg:p-8 pb-24 lg:pb-8">
       {/* Hero Section */}
-      <div className="mb-8">
-        <h1 className="text-2xl lg:text-4xl font-bold text-white mb-2">
-          Trouvez votre studio
-        </h1>
-        <p className="text-gray-400 text-base lg:text-lg">
-          et <span className="text-[#6366f1] font-medium">enregistrez</span> vos créations dès aujourd'hui
-        </p>
-      </div>
+      <PageHeader
+        titleSize="xl"
+        title="Trouvez votre studio"
+        subtitle={<>et <span className="text-[#6366f1] font-medium">enregistrez</span> vos créations dès aujourd'hui</>}
+      />
 
       {/* Search and Filter Bar */}
       <div className="mb-6">

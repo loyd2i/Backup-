@@ -243,6 +243,7 @@ export default function StudioShowcasePage({ studioId, isOwner = false, onBook }
             style={{ backgroundImage: `url(${studio.backgroundUrl || studio.imageUrl || '/background-studio.jpg'})` }}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-transparent to-transparent" />
+          <div className="absolute inset-0 header-relief pointer-events-none" />
 
           {/* Photo count badge */}
           {allPhotos.length > 1 && (

@@ -6,6 +6,7 @@ import { MARKETPLACE_COMMISSION_RATE } from '@/lib/tax-config';
 import { MUSICAL_KEYS } from '@/lib/music-keys';
 import GenrePicker from './genre-picker';
 import EmptyState from './ui/empty-state';
+import PageHeader from './page-header';
 import { ShoppingBag, Music4, Disc3, Upload, X, Wallet, Download, User as UserIcon, Search, SlidersHorizontal } from 'lucide-react';
 
 interface MarketplaceItem {
@@ -305,15 +306,15 @@ export default function MarketplacePage() {
 
   return (
     <div className="p-4 lg:p-6 max-w-5xl mx-auto">
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-11 h-11 bg-[#6366f1] rounded-xl flex items-center justify-center">
-          <ShoppingBag className="w-6 h-6 text-white" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold text-white">Marketplace</h1>
-          <p className="text-gray-500 text-sm">Sample packs et instrus entre artistes</p>
-        </div>
-      </div>
+      <PageHeader
+        icon={
+          <div className="w-11 h-11 bg-[#6366f1] rounded-xl flex items-center justify-center">
+            <ShoppingBag className="w-6 h-6 text-white" />
+          </div>
+        }
+        title="Marketplace"
+        subtitle="Sample packs et instrus entre artistes"
+      />
 
       <div className="flex items-center gap-2 mb-6 overflow-x-auto">
         {[

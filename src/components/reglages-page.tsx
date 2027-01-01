@@ -36,6 +36,7 @@ import { SUBSCRIPTION_PLANS, type SubscriptionPlan } from '@/lib/subscription-co
 import { ONELIB_SUBSCRIPTION_PLANS, type OnelibSubscriptionPlan } from '@/lib/onelib-config';
 import { isPushSupported, getCurrentPushSubscription, subscribeToPush, unsubscribeFromPush } from '@/lib/push-client';
 import GenrePicker from './genre-picker';
+import PageHeader from './page-header';
 
 interface StudioSubscriptionState {
   plan: SubscriptionPlan;
@@ -511,9 +512,7 @@ export default function ReglagesPage() {
   return (
     <div className="p-6 lg:p-8">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl lg:text-3xl font-bold text-white">Réglages</h1>
-      </div>
+      <PageHeader title="Réglages" />
 
       {/* Message */}
       {message && (

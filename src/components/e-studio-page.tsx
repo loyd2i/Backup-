@@ -8,6 +8,7 @@ import {
   MessageSquare, PenLine, CircleDot, Mic, ArrowLeft, Link2, Check,
   Play, Square, UserX, Send, Crown, MicOff, Volume2, ExternalLink,
 } from 'lucide-react';
+import PageHeader from './page-header';
 
 // Serveurs ICE par défaut (STUN public) si la session n'en précise pas
 const DEFAULT_ICE_SERVERS: RTCIceServer[] = [{ urls: 'stun:stun.l.google.com:19302' }];
@@ -1074,25 +1075,21 @@ export default function EStudioPage() {
   // ─── List view ───
   return (
     <div className="p-6 lg:p-8">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-white flex items-center gap-3">
-            <Cast className="w-7 h-7" style={{ color: accentColor }} />
-            E-Studio
-          </h1>
-          <p className="text-gray-400 mt-1">
-            Sessions collaboratives à distance : écoute partagée, écran partagé, chat
-          </p>
-        </div>
-        <button
-          onClick={() => setShowCreate(true)}
-          style={{ backgroundColor: accentColor }}
-          className="flex items-center gap-2 text-white px-4 py-2.5 rounded-xl font-medium hover:opacity-90 transition-opacity"
-        >
-          <Plus className="w-5 h-5" />
-          Nouvelle session
-        </button>
-      </div>
+      <PageHeader
+        icon={<Cast className="w-7 h-7" style={{ color: accentColor }} />}
+        title="E-Studio"
+        subtitle="Sessions collaboratives à distance : écoute partagée, écran partagé, chat"
+        action={
+          <button
+            onClick={() => setShowCreate(true)}
+            style={{ backgroundColor: accentColor }}
+            className="flex items-center gap-2 text-white px-4 py-2.5 rounded-xl font-medium hover:opacity-90 transition-opacity"
+          >
+            <Plus className="w-5 h-5" />
+            Nouvelle session
+          </button>
+        }
+      />
 
       {joinError && (
         <div className="bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl p-4 text-sm mb-6">

@@ -8,6 +8,7 @@ import HelpTip, { HelpPoint } from './help-tip';
 import { ARTIST_COMMISSION_RATE, PLATFORM_COMMISSION_RATE } from '@/lib/tax-config';
 import EmptyState from './ui/empty-state';
 import StudioShowcasePage from './studio-showcase-page';
+import PageHeader from './page-header';
 import AudioPlayer from './audio-player';
 import AudioPlayerWithVersions from './audio-player-with-versions';
 import ReviewModal from './review-modal';
@@ -728,14 +729,10 @@ export default function StudioDashboard() {
   return (
     <div className="p-6 lg:p-8">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl lg:text-3xl font-bold text-white mb-2">
-          Tableau de bord Studio
-        </h1>
-        <p className="text-gray-400">
-          {studio?.name || 'Mon Studio'} • {studio?.location}
-        </p>
-      </div>
+      <PageHeader
+        title="Tableau de bord Studio"
+        subtitle={<>{studio?.name || 'Mon Studio'} • {studio?.location}</>}
+      />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">

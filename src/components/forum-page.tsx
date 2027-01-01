@@ -5,6 +5,7 @@ import { useAppStore } from '@/lib/store';
 import { MessageCircle, Heart, Eye, Clock, Plus, X, Send } from 'lucide-react';
 import EmptyState from './ui/empty-state';
 import PublicForumPostPage from './public-forum-post-page';
+import PageHeader from './page-header';
 
 interface ForumCategory {
   id: string;
@@ -150,24 +151,20 @@ export default function ForumPage() {
   return (
     <div className="p-6 lg:p-8">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-white flex items-center gap-3">
-            <MessageCircle className="w-8 h-8 text-[#6366f1]" />
-            Forum Amateurs de Son
-          </h1>
-          <p className="text-gray-400 text-sm mt-2">
-            Échangez avec la communauté sur le mixage, le mastering et la production
-          </p>
-        </div>
-        <button
-          onClick={() => setShowNewPost(true)}
-          className="hidden md:flex items-center gap-2 bg-[#6366f1] text-white px-4 py-2 rounded-lg hover:bg-[#5558e3] transition-colors"
-        >
-          <Plus className="w-5 h-5" />
-          Nouveau sujet
-        </button>
-      </div>
+      <PageHeader
+        icon={<MessageCircle className="w-8 h-8 text-[#6366f1]" />}
+        title="Forum Amateurs de Son"
+        subtitle="Échangez avec la communauté sur le mixage, le mastering et la production"
+        action={
+          <button
+            onClick={() => setShowNewPost(true)}
+            className="hidden md:flex items-center gap-2 bg-[#6366f1] text-white px-4 py-2 rounded-lg hover:bg-[#5558e3] transition-colors"
+          >
+            <Plus className="w-5 h-5" />
+            Nouveau sujet
+          </button>
+        }
+      />
 
       {/* Mobile New Post Button */}
       <button

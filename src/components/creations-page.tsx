@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import { Music, FileText, Pencil, Plus, X, Save, Globe, Lock, Upload, Loader2, Zap, Disc, Building2, Eye, MessageCircle, Trash2, User, BarChart3, Coins } from 'lucide-react';
 import CoverDropzone from './cover-dropzone';
 import GenrePicker from './genre-picker';
+import PageHeader from './page-header';
 import AudioPlayer from './audio-player';
 import AudioPlayerWithVersions from './audio-player-with-versions';
 import TrackShareButton from './track-share-button';
@@ -608,34 +609,30 @@ export default function CreationsPage({ isStudioMode = false }: CreationsPagePro
   return (
     <div className="p-6 lg:p-8">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-white">
-            {isStudioMode ? 'Projets du Studio' : 'Mes Créations'}
-          </h1>
-          <p className="text-gray-500 text-sm mt-1">
-            {isStudioMode 
-              ? 'Gérez les projets travaillés dans votre studio' 
-              : 'Stockage sécurisé de vos titres musicaux'}
-          </p>
-        </div>
-        <div className="hidden md:flex gap-2">
-          <button
-            onClick={() => setShowNewTrack(true)}
-            className={`flex items-center gap-2 ${isStudioMode ? 'bg-[#f59e0b]' : 'bg-[#6366f1]'} text-white px-4 py-2 rounded-lg hover:opacity-90 transition-colors`}
-          >
-            <Music className="w-4 h-4" />
-            {isStudioMode ? 'Nouveau projet' : 'Nouvelle track'}
-          </button>
-          <button
-            onClick={() => setShowNewText(true)}
-            className="flex items-center gap-2 bg-[#2a2a2a] text-white px-4 py-2 rounded-lg hover:bg-[#3a3a3a] transition-colors"
-          >
-            <FileText className="w-4 h-4" />
-            Nouveau texte
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title={isStudioMode ? 'Projets du Studio' : 'Mes Créations'}
+        subtitle={isStudioMode
+          ? 'Gérez les projets travaillés dans votre studio'
+          : 'Stockage sécurisé de vos titres musicaux'}
+        action={
+          <div className="hidden md:flex gap-2">
+            <button
+              onClick={() => setShowNewTrack(true)}
+              className={`flex items-center gap-2 ${isStudioMode ? 'bg-[#f59e0b]' : 'bg-[#6366f1]'} text-white px-4 py-2 rounded-lg hover:opacity-90 transition-colors`}
+            >
+              <Music className="w-4 h-4" />
+              {isStudioMode ? 'Nouveau projet' : 'Nouvelle track'}
+            </button>
+            <button
+              onClick={() => setShowNewText(true)}
+              className="flex items-center gap-2 bg-[#2a2a2a] text-white px-4 py-2 rounded-lg hover:bg-[#3a3a3a] transition-colors"
+            >
+              <FileText className="w-4 h-4" />
+              Nouveau texte
+            </button>
+          </div>
+        }
+      />
 
       {/* Tabs for public/private */}
       <div className="flex gap-2 mb-6 overflow-x-auto pb-2">

@@ -227,6 +227,7 @@ export default function PublicVitrinePage({ studioId, onBack }: PublicVitrinePag
           style={{ backgroundImage: `url(${allPhotos[0]?.url || '/background-studio.jpg'})` }}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-[#121212] via-[#121212]/60 to-transparent" />
+        <div className="absolute inset-0 header-relief pointer-events-none" />
 
         {/* Back Button / Studiolib home link */}
         {onBack ? (

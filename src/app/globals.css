@@ -389,6 +389,17 @@ body, .overflow-y-auto, .overflow-auto {
   filter: brightness(0.94);
 }
 
+/* Même sheen glossy que les boutons (voir bloc ci-dessus), adapté à un
+   grand panneau d'en-tête plutôt qu'à un bouton cliquable : pas d'état
+   pressé, juste le dégradé + une ombre portée donnant un effet de relief. */
+.header-relief {
+  background-image: linear-gradient(to bottom, rgba(255,255,255,0.14), rgba(255,255,255,0) 40%, rgba(0,0,0,0.22) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.12),
+    inset 0 -1px 0 rgba(0,0,0,0.3),
+    0 4px 10px rgba(0,0,0,0.35);
+}
+
 /* ============================================================
    THÈMES OPTIONNELS (Réglages > Apparence)
    Le thème par défaut ("bleu nuit", ci-dessus) reste inchangé et
