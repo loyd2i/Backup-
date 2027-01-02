@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
       where: { userId: user.id },
       include: {
         studio: {
-          select: { id: true, name: true, location: true, pricePerHour: true }
+          select: { id: true, name: true, location: true, pricePerHour: true, ownerId: true }
         },
         eStudioSession: { select: { id: true, status: true } }
       },

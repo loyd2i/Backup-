@@ -49,6 +49,9 @@ interface FilePreview {
 
 export default function MessageriePage() {
   const currentUser = useAppStore((state) => state.user);
+  const pendingConversationUserId = useAppStore((state) => state.pendingConversationUserId);
+  const pendingConversationUserName = useAppStore((state) => state.pendingConversationUserName);
+  const setPendingConversationUserId = useAppStore((state) => state.setPendingConversationUserId);
   const [messages, setMessages] = useState<Message[]>([]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -58,6 +61,7 @@ export default function MessageriePage() {
   const [selectedFiles, setSelectedFiles] = useState<FilePreview[]>([]);
   const [messageInput, setMessageInput] = useState('');
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
+  const [pendingContactName, setPendingContactName] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -71,6 +75,19 @@ export default function MessageriePage() {
     const interval = setInterval(fetchConversations, 15_000);
     return () => clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    // Bouton "Contacter" depuis une réservation (Rendez-vous) - ouvre
+    // directement la conversation avec le studio ou l'artiste concerné.
+    // Le nom est gardé à part (pendingContactName) pour s'afficher tout de
+    // suite même sans message échangé, sans dépendre du sondage de la
+    // liste qui écraserait une entrée provisoire ajoutée à `conversations`.
+    if (!pendingConversationUserId) return;
+    setPendingContactName(pendingConversationUserName || null);
+    handleSelectConversation(pendingConversationUserId);
+    setPendingConversationUserId(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingConversationUserId]);
 
   useEffect(() => {
     // Tant qu'une conversation est ouverte, on la re-sonde pour faire
@@ -393,12 +410,12 @@ export default function MessageriePage() {
                 </button>
                 <div className="relative">
                   <div className="w-11 h-11 bg-gradient-to-br from-[#6366f1] to-[#8b5cf6] rounded-full flex items-center justify-center text-white font-bold">
-                    {allConversations.find(c => c.id === selectedConversation)?.name[0]}
+                    {(allConversations.find(c => c.id === selectedConversation)?.name || pendingContactName || '?')[0]}
                   </div>
                 </div>
                 <div>
                   <p className="text-white font-medium">
-                    {allConversations.find(c => c.id === selectedConversation)?.name}
+                    {allConversations.find(c => c.id === selectedConversation)?.name || pendingContactName}
                   </p>
                 </div>
               </div>

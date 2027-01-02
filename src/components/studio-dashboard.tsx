@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useAppStore } from '@/lib/store';
-import { Calendar, FileText, Music, Users, Clock, Euro, TrendingUp, ChevronRight, ChevronLeft, Plus, Download, Send, Settings, Globe, Wallet, ArrowDownCircle, ArrowUpCircle, Check, X, Eye, Star, Flag, Percent, Moon, Sun, Mail, Phone, User, Radio, CreditCard, ShieldCheck, Loader2 } from 'lucide-react';
+import { Calendar, FileText, Music, Users, Clock, Euro, TrendingUp, ChevronRight, ChevronLeft, Plus, Download, Send, Settings, Globe, Wallet, ArrowDownCircle, ArrowUpCircle, Check, X, Eye, Star, Flag, Percent, Moon, Sun, Mail, Phone, User, Radio, CreditCard, ShieldCheck, Loader2, MessageCircle } from 'lucide-react';
 import StudioHoursSettings from './studio-hours-settings';
 import HelpTip, { HelpPoint } from './help-tip';
 import { ARTIST_COMMISSION_RATE, PLATFORM_COMMISSION_RATE } from '@/lib/tax-config';
@@ -186,6 +186,12 @@ export default function StudioDashboard() {
   const user = useAppStore((state) => state.user);
   const setCurrentPage = useAppStore((state) => state.setCurrentPage);
   const setPendingEStudioSessionId = useAppStore((state) => state.setPendingEStudioSessionId);
+  const setPendingConversationUserId = useAppStore((state) => state.setPendingConversationUserId);
+
+  const contactArtist = (artistId: string, artistName?: string) => {
+    setPendingConversationUserId(artistId, artistName);
+    setCurrentPage('messagerie');
+  };
   const [studio, setStudio] = useState<Studio | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -472,6 +478,13 @@ export default function StudioDashboard() {
       </td>
       <td className="p-4">
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => contactArtist(apt.user.id, apt.user.name)}
+            className="flex items-center gap-1 px-3 py-1.5 bg-[#2a2a2a] text-gray-300 hover:text-white hover:bg-[#3a3a3a] rounded-lg text-xs font-medium transition-colors"
+            title="Envoyer un message à l'artiste"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+          </button>
           {apt.status === 'pending' && (
             <>
               <button
@@ -1172,6 +1185,14 @@ export default function StudioDashboard() {
                           </p>
                           <p className="text-[#6366f1] text-sm font-semibold">{totalRevenue}€</p>
                         </div>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); contactArtist(artist.id, artist.name); }}
+                          className="flex items-center gap-1.5 px-3 py-1.5 bg-[#2a2a2a] text-gray-300 hover:text-white hover:bg-[#3a3a3a] rounded-lg text-xs font-medium transition-colors"
+                          title="Envoyer un message à l'artiste"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          <span className="hidden md:inline">Contacter</span>
+                        </button>
                         <a
                           href={`/artiste/${artist.id}`}
                           target="_blank"

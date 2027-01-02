@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Calendar, Clock, MapPin, ChevronLeft, ChevronRight, Star, AlertCircle, Check, X, Download, Flag } from 'lucide-react';
+import { Calendar, Clock, MapPin, ChevronLeft, ChevronRight, Star, AlertCircle, Check, X, Download, Flag, MessageCircle } from 'lucide-react';
 import { useAppStore } from '@/lib/store';
 import EmptyState from './ui/empty-state';
 import ReviewModal from './review-modal';
@@ -39,13 +39,20 @@ interface Appointment {
   type?: string;
   notes?: string | null;
   totalPrice?: number | null;
-  studio: { id: string; name: string; location: string };
+  studio: { id: string; name: string; location: string; ownerId?: string };
   eStudioSession?: { id: string; status: string } | null;
 }
 
 export default function RendezvousPage() {
   const setCurrentPage = useAppStore((state) => state.setCurrentPage);
   const setPendingEStudioSessionId = useAppStore((state) => state.setPendingEStudioSessionId);
+  const setPendingConversationUserId = useAppStore((state) => state.setPendingConversationUserId);
+
+  const contactStudio = (ownerId: string | undefined, studioName: string) => {
+    if (!ownerId) return;
+    setPendingConversationUserId(ownerId, studioName);
+    setCurrentPage('messagerie');
+  };
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [studios, setStudios] = useState<Studio[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -624,6 +631,13 @@ export default function RendezvousPage() {
                     <span className="text-sm">{rdv.duration}h</span>
                   </div>
                   <div className="flex items-center gap-4">
+                    <button
+                      onClick={() => contactStudio(rdv.studio.ownerId, rdv.studio.name)}
+                      className="flex items-center gap-1 text-sm text-gray-400 hover:text-white hover:underline transition-colors"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      Contacter
+                    </button>
                     {rdv.status === 'confirmed' && rdv.type === 'e_studio' && rdv.eStudioSession && (
                       <button
                         onClick={() => handleJoinEStudio(rdv.eStudioSession!.id)}

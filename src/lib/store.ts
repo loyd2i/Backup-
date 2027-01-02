@@ -114,6 +114,14 @@ interface AppState {
   pendingProfileEdit: boolean;
   setPendingProfileEdit: (pending: boolean) => void;
 
+  // Conversation à ouvrir directement en arrivant sur Messagerie (bouton
+  // "Contacter" depuis une réservation, côté studio comme côté artiste).
+  // Le nom est fourni pour afficher tout de suite l'en-tête de la
+  // conversation même si aucun message n'a encore été échangé.
+  pendingConversationUserId: string | null;
+  pendingConversationUserName: string | null;
+  setPendingConversationUserId: (userId: string | null, userName?: string | null) => void;
+
   // User
   user: User | null;
   setUser: (user: User | null) => void;
@@ -170,6 +178,10 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   pendingProfileEdit: false,
   setPendingProfileEdit: (pending) => set({ pendingProfileEdit: pending }),
+
+  pendingConversationUserId: null,
+  pendingConversationUserName: null,
+  setPendingConversationUserId: (userId, userName) => set({ pendingConversationUserId: userId, pendingConversationUserName: userName ?? null }),
 
   // User
   user: null,

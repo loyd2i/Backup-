@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
+import { useAppStore } from '@/lib/store';
 import {
   Search, Send, Plus, X, Paperclip, Image as ImageIcon, Music, File, Download,
   Video, Mic, CheckCheck, Smile, Phone, VideoIcon, MoreVertical,
@@ -34,6 +35,9 @@ interface Message {
 }
 
 export default function StudioMessages() {
+  const pendingConversationUserId = useAppStore((state) => state.pendingConversationUserId);
+  const pendingConversationUserName = useAppStore((state) => state.pendingConversationUserName);
+  const setPendingConversationUserId = useAppStore((state) => state.setPendingConversationUserId);
   const [clients, setClients] = useState<Client[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
@@ -67,6 +71,17 @@ export default function StudioMessages() {
     const interval = setInterval(() => fetchMessages(selectedClient.id), 8_000);
     return () => clearInterval(interval);
   }, [selectedClient]);
+
+  useEffect(() => {
+    // Bouton "Contacter" depuis une réservation (Rendez-vous) - ouvre
+    // directement la conversation avec l'artiste concerné, même si la
+    // liste des clients n'a pas encore rechargé ce nouveau contact.
+    if (!pendingConversationUserId) return;
+    const existing = clients.find(c => c.id === pendingConversationUserId);
+    handleSelectClient(existing || { id: pendingConversationUserId, name: pendingConversationUserName || '', email: '' });
+    setPendingConversationUserId(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingConversationUserId]);
 
   useEffect(() => {
     scrollToBottom();
