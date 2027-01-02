@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState, useRef } from 'react';
-import { Music, FileText, Pencil, Plus, X, Save, Globe, Lock, Upload, Loader2, Zap, Disc, Building2, Eye, MessageCircle, Trash2, User, BarChart3, Coins } from 'lucide-react';
+import { Music, FileText, Pencil, Plus, X, Save, Globe, Lock, Upload, Loader2, Zap, Disc, Building2, Eye, MessageCircle, Trash2, User, BarChart3, Coins, Mic2 } from 'lucide-react';
+import LyricsSyncEditor from './lyrics-sync-editor';
 import CoverDropzone from './cover-dropzone';
 import GenrePicker from './genre-picker';
 import PageHeader from './page-header';
@@ -90,6 +91,8 @@ interface TextItem {
   artist: string;
   content?: string | null;
   createdAt: string;
+  trackId?: string | null;
+  syncedLines?: string | null;
 }
 
 interface CreationsPageProps {
@@ -136,6 +139,7 @@ export default function CreationsPage({ isStudioMode = false }: CreationsPagePro
   const [newText, setNewText] = useState({ title: '', artist: '', content: '' });
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
   const [editText, setEditText] = useState({ title: '', artist: '', content: '' });
+  const [syncingText, setSyncingText] = useState<TextItem | null>(null);
   const [masterDraft, setMasterDraft] = useState<Record<string, string>>({});
   const [showRevisionFor, setShowRevisionFor] = useState<Record<string, boolean>>({});
   const [revisionDraft, setRevisionDraft] = useState<Record<string, string>>({});
@@ -1586,12 +1590,25 @@ export default function CreationsPage({ isStudioMode = false }: CreationsPagePro
                             <p className="text-white font-medium truncate">{text.artist}</p>
                             <p className="text-gray-400 text-sm truncate">{text.title}</p>
                           </div>
+                          <button
+                            onClick={() => setSyncingText(text)}
+                            className="p-2 hover:bg-[#2a2a2a] rounded-lg"
+                            title="Synchroniser les paroles sur un morceau"
+                          >
+                            <Mic2 className={`w-4 h-4 ${text.trackId ? 'text-[#6366f1]' : 'text-gray-400'}`} />
+                          </button>
                           <button onClick={() => startEditText(text)} className="p-2 hover:bg-[#2a2a2a] rounded-lg">
                             <Pencil className="w-4 h-4 text-gray-400" />
                           </button>
                         </div>
                         {text.content && (
                           <p className="text-gray-500 text-sm mt-3 line-clamp-2">{text.content}</p>
+                        )}
+                        {text.trackId && (
+                          <p className="text-[#6366f1] text-xs mt-2 flex items-center gap-1">
+                            <Mic2 className="w-3 h-3" />
+                            Paroles synchronisées
+                          </p>
                         )}
                       </>
                     )}
@@ -1602,6 +1619,15 @@ export default function CreationsPage({ isStudioMode = false }: CreationsPagePro
           </div>
         </>
       ))}
+
+      {syncingText && (
+        <LyricsSyncEditor
+          text={syncingText}
+          tracks={finishedTracks}
+          onClose={() => setSyncingText(null)}
+          onSaved={() => { setSyncingText(null); fetchData(); }}
+        />
+      )}
     </div>
   );
 }

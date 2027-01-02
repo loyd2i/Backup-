@@ -506,6 +506,7 @@ model Track {
   onelibRelease   OnelibRelease?
   collectionEntries OnelibCollectionTrack[]
   masterValidation  MasterValidation?
+  lyrics            Text?
 }
 
 // Version d'une track (V1, V2, etc.)
@@ -590,6 +591,12 @@ model Text {
   content   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  // Synchronisation karaoké : texte calé sur un morceau terminé, pour
+  // l'affichage des paroles en défilement sur la page publique Onelib.
+  trackId     String? @unique
+  track       Track?  @relation(fields: [trackId], references: [id], onDelete: SetNull)
+  syncedLines String? // JSON: [{ "time": 12.4, "text": "..." }, ...]
 }
 
 // Message

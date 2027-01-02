@@ -55,7 +55,10 @@ export function promoteReleaseIfDue(
 }
 
 const TRACK_WITH_STUDIO_INCLUDE = {
-  include: { studio: { select: { id: true, name: true, location: true } } },
+  include: {
+    studio: { select: { id: true, name: true, location: true } },
+    lyrics: { select: { syncedLines: true } },
+  },
 } as const;
 
 function promoteReleaseIfDueOwner(release: { id: string; status: string; scheduledAt: Date | null }) {

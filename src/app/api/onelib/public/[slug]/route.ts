@@ -23,6 +23,7 @@ export async function GET(
             normalizedTruePeak: true, previewAudioUrl: true, previewStartSeconds: true,
             audioUrl: true, duration: true, waveformPeaks: true,
             studio: { select: { id: true, name: true, location: true } },
+            lyrics: { select: { syncedLines: true } },
           }
         },
         collaborators: {

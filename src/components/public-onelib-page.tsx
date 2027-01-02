@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Music2, ExternalLink, Music, Youtube, Apple, Disc3, Disc, ListMusic, Play, Pause, Building2 } from 'lucide-react';
 import OnelibShareImageButton from './onelib-share-image-button';
 import PublicTrackPlayer from './public-track-player';
+import SyncedLyrics, { LyricLine } from './synced-lyrics';
 import { isSafeHttpUrl } from '@/lib/url-safety';
 
 interface PublicCollaborator {
@@ -91,6 +92,7 @@ interface PublicTrackLinks {
   duration?: number | null;
   waveformPeaks?: string | null;
   studio?: { id: string; name: string; location: string } | null;
+  lyrics?: { syncedLines: string | null } | null;
 }
 
 interface PublicRelease {
@@ -173,6 +175,8 @@ export default function PublicOnelibPage({ slug, onBack }: PublicOnelibPageProps
   const previewAudioRef = useRef<HTMLAudioElement>(null);
   const [playingTrackIndex, setPlayingTrackIndex] = useState<number | null>(null);
   const collectionAudioRef = useRef<HTMLAudioElement>(null);
+  const [playerTime, setPlayerTime] = useState(0);
+  const [lyricsSeek, setLyricsSeek] = useState<number | undefined>(undefined);
 
   useEffect(() => {
     (async () => {
@@ -361,6 +365,16 @@ export default function PublicOnelibPage({ slug, onBack }: PublicOnelibPageProps
     { key: 'soundcloud', label: 'SoundCloud', url: release!.soundcloudUrl, icon: Music2, color: '#FF7700' },
   ].filter(p => !!p.url && isSafeHttpUrl(p.url));
 
+  let lyricLines: LyricLine[] = [];
+  if (track.lyrics?.syncedLines) {
+    try {
+      const parsed = JSON.parse(track.lyrics.syncedLines);
+      if (Array.isArray(parsed)) lyricLines = parsed;
+    } catch {
+      // Données corrompues : pas de paroles affichées
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[#121212]">
       {BackButton}
@@ -393,8 +407,18 @@ export default function PublicOnelibPage({ slug, onBack }: PublicOnelibPageProps
               audioUrl={track.audioUrl}
               duration={track.duration}
               waveformPeaks={track.waveformPeaks}
+              onTimeUpdate={setPlayerTime}
+              seekTo={lyricsSeek}
             />
           </div>
+        )}
+
+        {lyricLines.length > 0 && (
+          <SyncedLyrics
+            lines={lyricLines}
+            currentTime={playerTime}
+            onSeek={(time) => setLyricsSeek(time)}
+          />
         )}
 
         {track.normalizationStatus === 'done' && track.previewAudioUrl && (

@@ -8,6 +8,8 @@ interface PublicTrackPlayerProps {
   duration?: number | null;
   waveformPeaks?: string | null;
   onPlay?: () => void;
+  onTimeUpdate?: (time: number) => void;
+  seekTo?: number;
 }
 
 function formatTime(seconds: number) {
@@ -20,7 +22,7 @@ function formatTime(seconds: number) {
 // Lecteur audio public en lecture native (pas un simple lien vers une
 // plateforme tierce) - première brique du streaming Onelib façon
 // "SoundCloud personnel" sur la fiche artiste publique.
-export default function PublicTrackPlayer({ audioUrl, duration, waveformPeaks, onPlay }: PublicTrackPlayerProps) {
+export default function PublicTrackPlayer({ audioUrl, duration, waveformPeaks, onPlay, onTimeUpdate, seekTo }: PublicTrackPlayerProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -50,6 +52,15 @@ export default function PublicTrackPlayer({ audioUrl, duration, waveformPeaks, o
     setIsPlaying(false);
     setCurrentTime(0);
   }, [audioUrl]);
+
+  useEffect(() => {
+    // Clic sur une ligne de paroles synchronisées (public-onelib-page) :
+    // déplace la lecture sans changer l'état play/pause en cours.
+    if (seekTo === undefined || !audioRef.current) return;
+    audioRef.current.currentTime = seekTo;
+    setCurrentTime(seekTo);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seekTo]);
 
   const togglePlay = () => {
     const audio = audioRef.current;
@@ -127,7 +138,10 @@ export default function PublicTrackPlayer({ audioUrl, duration, waveformPeaks, o
         onLoadedMetadata={(e) => {
           if (!duration) setTrackDuration(e.currentTarget.duration);
         }}
-        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+        onTimeUpdate={(e) => {
+          setCurrentTime(e.currentTarget.currentTime);
+          onTimeUpdate?.(e.currentTarget.currentTime);
+        }}
         onEnded={() => { setIsPlaying(false); setCurrentTime(0); }}
       />
     </div>
